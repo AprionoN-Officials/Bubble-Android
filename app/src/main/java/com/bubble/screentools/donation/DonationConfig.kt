@@ -11,7 +11,8 @@ object DonationConfig {
     const val REMINDER_INTERVAL_HOURS = 72L
     const val CONTINUE_DELAY_SECONDS = 5L
     const val SHOW_COUNTDOWN = false
-    const val SHOW_ON_FIRST_USE = true
+    // Respectful 3-day (72h) policy: never show on fresh install or immediate update/reinstall.
+    const val SHOW_ON_FIRST_USE = false
     const val RESET_COOLDOWN_ON_DISMISS = false
     const val RESET_COOLDOWN_ON_DONATE = false
     const val RESET_COOLDOWN_ON_CONTINUE = true

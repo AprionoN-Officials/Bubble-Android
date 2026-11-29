@@ -6,6 +6,7 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.graphics.RectF
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.text.SpannableString
 import android.text.Spanned
@@ -26,8 +27,11 @@ import com.bubble.screentools.model.TextBlockResult
 import com.bubble.screentools.qr.DetectedQrResult
 import com.bubble.screentools.qr.QrActionHelper
 import com.bubble.screentools.qr.QrCodeParser
+import com.bubble.screentools.theme.ThemeManager
 import com.bubble.screentools.translation.SupportedLanguages
+import com.bubble.screentools.util.CurrencyRateManager
 import com.bubble.screentools.util.ScreenLinkDetector
+import com.bubble.screentools.util.SmartContentDetector
 
 /**
  * Bilingual (EN/ID) shared controller for Language Bar, Visual Search Engine Pill,
@@ -41,6 +45,9 @@ class OverlayLanguageBarHelper(
     private val onLanguagePairChanged: () -> Unit,
     private val onSearchEngineChanged: () -> Unit = {},
     private val onTranslateSelectedBlocksRequested: (List<TextBlockResult>) -> Unit = {},
+    private val onRequestRescanTextBlocks: (() -> Unit)? = null,
+    private val onEnterTextSelectRequested: (() -> Unit)? = null,
+    private val onTextSelectStatusHint: ((String?) -> Unit)? = null,
     private val onDismissOverlayRequested: () -> Unit = {}
 ) {
     private val topControlsBar: View = rootView.findViewById(R.id.topControlsBar)
@@ -82,24 +89,53 @@ class OverlayLanguageBarHelper(
     private val linkResultCard: View = rootView.findViewById(R.id.linkResultCard)
     private val tvLinkTitle: TextView = rootView.findViewById(R.id.tvLinkTitle)
     private val tvLinkSubtitle: TextView = rootView.findViewById(R.id.tvLinkSubtitle)
+    private val btnLinkViewAll: TextView = rootView.findViewById(R.id.btnLinkViewAll)
     private val btnLinkPrimary: TextView = rootView.findViewById(R.id.btnLinkPrimaryAction)
     private val btnLinkSecondary: TextView = rootView.findViewById(R.id.btnLinkSecondaryAction)
     private val btnDismissLink: View = rootView.findViewById(R.id.btnDismissLink)
 
+    private val smartContentCard: View = rootView.findViewById(R.id.smartContentCard)
+    private val tvSmartBadge: TextView = rootView.findViewById(R.id.tvSmartBadge)
+    private val tvSmartTitle: TextView = rootView.findViewById(R.id.tvSmartTitle)
+    private val tvSmartSubtitle: TextView = rootView.findViewById(R.id.tvSmartSubtitle)
+    private val btnSmartViewAll: TextView = rootView.findViewById(R.id.btnSmartViewAll)
+    private val btnSmartPrimary: TextView = rootView.findViewById(R.id.btnSmartPrimaryAction)
+    private val btnSmartSecondary: TextView = rootView.findViewById(R.id.btnSmartSecondaryAction)
+    private val btnDismissSmart: View = rootView.findViewById(R.id.btnDismissSmart)
+
     private val pickerOverlay: View = rootView.findViewById(R.id.languagePickerOverlay)
     private val pickerTitle: TextView = rootView.findViewById(R.id.tvLanguagePickerTitle)
+    private val btnPickerCloseIcon: View = rootView.findViewById(R.id.btnPickerCloseIcon)
+    private val pickerFilterScroll: View = rootView.findViewById(R.id.pickerFilterScroll)
+    private val pickerFilterRow: LinearLayout = rootView.findViewById(R.id.pickerFilterRow)
     private val pickerList: LinearLayout = rootView.findViewById(R.id.languagePickerList)
+    private val pickerFooterRow: View = rootView.findViewById(R.id.pickerFooterRow)
+    private val btnPickerCopyAll: TextView = rootView.findViewById(R.id.btnPickerCopyAll)
+    private val btnPickerDone: TextView = rootView.findViewById(R.id.btnPickerDone)
+
+    // Session-cached offline rate table (avoids repeated JSON parsing on every selection drag)
+    private val sessionRateTable: CurrencyRateManager.RateTable = CurrencyRateManager.resolveRateTable(
+        cachedJson = preferences.cachedCurrencyRatesJson,
+        cachedDate = preferences.cachedCurrencyRatesDate
+    )
 
     var lastDetectedSourceLang: String? = null
     private var activeQr: DetectedQrResult? = null
     private var snapshotProvider: (() -> Bitmap?)? = null
     private var detectedLinks: List<ScreenLinkDetector.DetectedLink> = emptyList()
     private var userDismissedLinkCard: Boolean = false
+    private var detectedSmartItems: List<SmartContentDetector.SmartItem> = emptyList()
+    private var userDismissedSmartCard: Boolean = false
+    private var regionPrefersSmartCard: Boolean = false
     private var selectedLinks: List<ScreenLinkDetector.DetectedLink> = emptyList()
     private var fullScreenTextBlocks: List<TextBlockResult> = emptyList()
+    private var activeSelectTextBlocks: List<TextBlockResult> = emptyList()
+    private var currentSelectionScopeBounds: RectF? = null
+    private var hasHighResRegionDetectionForCurrentScope: Boolean = false
     private var currentMode: ActionMode = preferences.lastActionMode
     private var hasTranslationResult: Boolean = false
     private var userManuallyExpandedControls: Boolean = false
+    private var isScanningFullScreenText: Boolean = false
 
     var isTextSelectMode: Boolean = false
         private set
@@ -117,7 +153,12 @@ class OverlayLanguageBarHelper(
             if (isTextSelectMode) {
                 exitTextSelectMode()
             } else {
-                enterTextSelectMode()
+                val customEnter = onEnterTextSelectRequested
+                if (customEnter != null) {
+                    customEnter.invoke()
+                } else {
+                    enterTextSelectMode()
+                }
             }
         }
 
@@ -125,41 +166,64 @@ class OverlayLanguageBarHelper(
             override fun onTextSelectionChanged(selectedBlocks: List<TextBlockResult>, combinedText: String) {
                 selectedLinks = ScreenLinkDetector.extractLinks(combinedText)
                 if (selectedBlocks.isEmpty()) {
+                    // Auto-hide the selected text card & bottom container when nothing is selected
+                    // so it NEVER covers selectable text underneath!
+                    selectedTextCard.visibility = View.GONE
+                    if (isTextSelectMode) {
+                        bottomActionRow.visibility = View.GONE
+                        onTextSelectStatusHint?.invoke(
+                            context.getString(
+                                R.string.overlay_tap_text_header_fmt,
+                                activeSelectTextBlocks.size
+                            )
+                        )
+                    }
                     tvSelectedTextHeader.text = context.getString(
                         R.string.overlay_tap_text_header_fmt,
-                        fullScreenTextBlocks.size
+                        activeSelectTextBlocks.size
                     )
                     tvSelectedTextPreview.text = context.getString(R.string.overlay_tap_text_hint)
                     btnTextCopy.text = context.getString(R.string.overlay_copy)
                     btnTextWebSearch.text = context.getString(R.string.overlay_web_search)
-                } else if (selectedLinks.isNotEmpty()) {
-                    tvSelectedTextHeader.text = context.getString(
-                        R.string.overlay_selected_links_fmt,
-                        selectedBlocks.size,
-                        selectedLinks.size
-                    )
-                    val allOccurrences = ScreenLinkDetector.extractAllLinkOccurrences(combinedText)
-                    tvSelectedTextPreview.text = buildClickableLinkPreview(combinedText, allOccurrences)
-                    btnTextCopy.text = if (ScreenLinkDetector.isPrimarilyLink(combinedText)) {
-                        context.getString(R.string.overlay_copy_link)
-                    } else {
-                        context.getString(R.string.overlay_copy)
-                    }
-                    btnTextWebSearch.text = context.getString(R.string.overlay_open_link)
                 } else {
-                    tvSelectedTextHeader.text = context.getString(
-                        R.string.overlay_selected_blocks_fmt,
-                        selectedBlocks.size
-                    )
-                    tvSelectedTextPreview.text = combinedText
-                    btnTextCopy.text = context.getString(R.string.overlay_copy)
-                    btnTextWebSearch.text = context.getString(R.string.overlay_web_search)
+                    if (isTextSelectMode) {
+                        bottomActionRow.visibility = View.VISIBLE
+                        selectedTextCard.visibility = View.VISIBLE
+                        onTextSelectStatusHint?.invoke(null)
+                    }
+                    if (selectedLinks.isNotEmpty()) {
+                        tvSelectedTextHeader.text = context.getString(
+                            R.string.overlay_selected_links_fmt,
+                            selectedBlocks.size,
+                            selectedLinks.size
+                        )
+                        val allOccurrences = ScreenLinkDetector.extractAllLinkOccurrences(combinedText)
+                        tvSelectedTextPreview.text = buildClickableLinkPreview(combinedText, allOccurrences)
+                        btnTextCopy.text = if (ScreenLinkDetector.isPrimarilyLink(combinedText)) {
+                            context.getString(R.string.overlay_copy_link)
+                        } else {
+                            context.getString(R.string.overlay_copy)
+                        }
+                        btnTextWebSearch.text = context.getString(R.string.overlay_open_link)
+                    } else {
+                        tvSelectedTextHeader.text = context.getString(
+                            R.string.overlay_selected_blocks_fmt,
+                            selectedBlocks.size
+                        )
+                        tvSelectedTextPreview.text = combinedText
+                        btnTextCopy.text = context.getString(R.string.overlay_copy)
+                        btnTextWebSearch.text = context.getString(R.string.overlay_web_search)
+                    }
                 }
             }
         }
 
         btnSelectAllText.setOnClickListener {
-            selectableTextOverlayView.selectAll()
+            if (selectableTextOverlayView.isAllSelected()) {
+                selectableTextOverlayView.clearSelection()
+            } else {
+                selectableTextOverlayView.selectAll()
+            }
         }
 
         btnTextCopy.setOnClickListener {
@@ -177,7 +241,7 @@ class OverlayLanguageBarHelper(
         }
 
         btnTextTranslate.setOnClickListener {
-            val selected = selectableTextOverlayView.getSelectedBlocks().ifEmpty { fullScreenTextBlocks }
+            val selected = selectableTextOverlayView.getSelectedBlocks().ifEmpty { activeSelectTextBlocks }
             if (selected.isEmpty()) {
                 Toast.makeText(context, context.getString(R.string.overlay_select_text_first), Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
@@ -201,11 +265,14 @@ class OverlayLanguageBarHelper(
             val activeTextEngine = registry.getActiveTextEngine()
             val url = com.bubble.screentools.lens.SearchEngineRegistry.buildTextSearchUrl(activeTextEngine, text)
                 ?: "https://www.google.com/search?q=${Uri.encode(text)}"
-            val searchIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            val chooser = Intent.createChooser(searchIntent, context.getString(R.string.overlay_pick_app_open_title))
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            runCatching { context.startActivity(chooser) }
+            val (opened, _) = com.bubble.screentools.lens.BrowserIntegrationHelper.openUrl(context, url, preferences)
+            if (!opened) {
+                val searchIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                val chooser = Intent.createChooser(searchIntent, context.getString(R.string.overlay_pick_app_open_title))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                runCatching { context.startActivity(chooser) }
+            }
             onDismissOverlayRequested()
         }
 
@@ -278,9 +345,13 @@ class OverlayLanguageBarHelper(
         }
 
         tvLinkSubtitle.setOnClickListener {
-            if (detectedLinks.size > 1) {
-                openLinkPicker(detectedLinks)
+            if (totalDetectedItemsCount() > 1) {
+                openUnifiedDetectedItemsPicker(initialFilter = "all")
             }
+        }
+
+        btnLinkViewAll.setOnClickListener {
+            openUnifiedDetectedItemsPicker(initialFilter = "all")
         }
 
         btnLinkPrimary.setOnClickListener {
@@ -298,45 +369,605 @@ class OverlayLanguageBarHelper(
             )
         }
 
+        btnDismissSmart.setOnClickListener {
+            userDismissedSmartCard = true
+            regionPrefersSmartCard = false
+            updateFloatingCardsVisibility()
+        }
+
+        tvSmartSubtitle.setOnClickListener {
+            if (totalDetectedItemsCount() > 1) {
+                openUnifiedDetectedItemsPicker(initialFilter = "all")
+            }
+        }
+
+        btnSmartViewAll.setOnClickListener {
+            openUnifiedDetectedItemsPicker(initialFilter = "all")
+        }
+
+        btnSmartPrimary.setOnClickListener {
+            val item = detectedSmartItems.firstOrNull() ?: return@setOnClickListener
+            executeSmartPrimaryAction(item)
+        }
+
+        btnSmartSecondary.setOnClickListener {
+            val item = detectedSmartItems.firstOrNull() ?: return@setOnClickListener
+            executeSmartSecondaryAction(item)
+        }
+
+        btnPickerCloseIcon.setOnClickListener { closePicker() }
+        btnPickerDone.setOnClickListener { closePicker() }
+
         pickerOverlay.setOnClickListener {
             closePicker()
         }
     }
 
+    fun getFullScreenTextBlocks(): List<TextBlockResult> = fullScreenTextBlocks
+
+    fun updateSelectionScopePreview(regionBounds: RectF?) {
+        val nextScope = regionBounds?.takeIf { !it.isEmpty }?.let { RectF(it) }
+        if (currentSelectionScopeBounds != nextScope) {
+            hasHighResRegionDetectionForCurrentScope = false
+        }
+        currentSelectionScopeBounds = nextScope
+        if (!isTextSelectMode) {
+            refreshSelectTextButtonLabel()
+        }
+    }
+
+    private fun refreshSelectTextButtonLabel() {
+        btnSelectTextMode.visibility = View.VISIBLE
+        if (isTextSelectMode) {
+            btnSelectTextMode.text = context.getString(R.string.overlay_done)
+            return
+        }
+        val scope = currentSelectionScopeBounds
+        val scopedCount = if (scope != null && !scope.isEmpty && fullScreenTextBlocks.isNotEmpty()) {
+            val marginPx = 4f * context.resources.displayMetrics.density
+            com.bubble.screentools.ocr.TextBlockRegionFilter.filterBlocksInRegion(
+                fullScreenTextBlocks,
+                scope,
+                marginPx
+            ).size
+        } else {
+            fullScreenTextBlocks.size
+        }
+        btnSelectTextMode.text = when {
+            isScanningFullScreenText && fullScreenTextBlocks.isEmpty() ->
+                context.getString(R.string.overlay_select_text_scanning)
+            scopedCount > 0 ->
+                context.getString(R.string.overlay_select_text_count, scopedCount)
+            else ->
+                context.getString(R.string.overlay_select_text)
+        }
+    }
+
+    fun setScanningFullScreenText(scanning: Boolean) {
+        isScanningFullScreenText = scanning
+        refreshSelectTextButtonLabel()
+    }
+
+    private fun buildSessionSmartConfig(): SmartContentDetector.DetectionConfig {
+        return SmartContentDetector.DetectionConfig(
+            detectEmails = preferences.autoEmailDetectEnabled,
+            detectPhones = preferences.autoPhoneDetectEnabled,
+            detectUnits = preferences.autoUnitConvertEnabled,
+            detectCurrencies = preferences.autoCurrencyConvertEnabled,
+            targetCurrencyCode = preferences.targetCurrencyCode,
+            rateTable = sessionRateTable
+        )
+    }
+
+    private fun totalDetectedItemsCount(): Int {
+        val linkCount = if (preferences.autoLinkDetectEnabled) detectedLinks.size else 0
+        val smartCount = if (preferences.hasAnyExtraSmartDetectorEnabled()) detectedSmartItems.size else 0
+        return linkCount + smartCount
+    }
+
+    private fun refreshViewAllPills() {
+        val total = totalDetectedItemsCount()
+        if (total > 1) {
+            val label = context.getString(R.string.overlay_view_all_pill_fmt, total)
+            btnLinkViewAll.text = label
+            btnLinkViewAll.visibility = View.VISIBLE
+            btnSmartViewAll.text = label
+            btnSmartViewAll.visibility = View.VISIBLE
+        } else {
+            btnLinkViewAll.visibility = View.GONE
+            btnSmartViewAll.visibility = View.GONE
+        }
+    }
+
+    fun clearDetectedCards() {
+        detectedLinks = emptyList()
+        detectedSmartItems = emptyList()
+        userDismissedLinkCard = false
+        userDismissedSmartCard = false
+        regionPrefersSmartCard = false
+        hasHighResRegionDetectionForCurrentScope = false
+        refreshViewAllPills()
+        updateFloatingCardsVisibility()
+    }
+
+    /**
+     * Stores full-screen text blocks ONLY for Select Text count previews & instant drag feedback.
+     * STRICTLY NEVER detects links or smart items outside [currentSelectionScopeBounds]!
+     */
     fun setDetectedFullScreenTextBlocks(blocks: List<TextBlockResult>) {
         fullScreenTextBlocks = blocks
-        if (blocks.isNotEmpty()) {
-            btnSelectTextMode.visibility = View.VISIBLE
-            btnSelectTextMode.text = if (isTextSelectMode) {
-                context.getString(R.string.overlay_done)
-            } else {
-                context.getString(R.string.overlay_select_text_count, blocks.size)
-            }
-            if (isTextSelectMode) {
-                selectableTextOverlayView.setDetectedBlocks(blocks)
-            }
-            if (preferences.autoLinkDetectEnabled) {
-                val links = ScreenLinkDetector.extractLinksFromBlocks(blocks)
-                if (links.isNotEmpty()) {
-                    showDetectedLinks(links, resetDismiss = false)
-                }
-            }
-        } else if (!isTextSelectMode) {
-            btnSelectTextMode.visibility = View.GONE
+        refreshSelectTextButtonLabel()
+        val scope = currentSelectionScopeBounds
+        if (blocks.isNotEmpty() && scope != null && !scope.isEmpty && !hasHighResRegionDetectionForCurrentScope) {
+            updateLinksForRegion(scope)
         }
     }
 
     /**
-     * Checks whether the user's selected region intersects detected links and surfaces
-     * them cleanly on the non-blocking link card (yielding to QR if present).
+     * Strictly checks ONLY text blocks inside [regionBounds] (via [TextBlockRegionFilter]) for
+     * links and smart items (email, phone, unit/temperature, offline currency).
+     * Never leaks content from outside the selection frame.
      */
     fun updateLinksForRegion(regionBounds: RectF) {
-        if (!preferences.autoLinkDetectEnabled || fullScreenTextBlocks.isEmpty()) return
-        val intersecting = fullScreenTextBlocks.filter { RectF.intersects(it.boundingBox, regionBounds) }
-        val regionLinks = ScreenLinkDetector.extractLinksFromBlocks(intersecting)
-        if (regionLinks.isNotEmpty()) {
-            showDetectedLinks(regionLinks, resetDismiss = true)
+        if (regionBounds.isEmpty) {
+            clearDetectedCards()
+            return
         }
+        if (fullScreenTextBlocks.isEmpty()) return
+        val marginPx = 4f * context.resources.displayMetrics.density
+        val scopedBlocks = com.bubble.screentools.ocr.TextBlockRegionFilter.filterBlocksInRegion(
+            blocks = fullScreenTextBlocks,
+            regionBounds = regionBounds,
+            marginPx = marginPx
+        )
+        applyDetectedFromScopedBlocks(scopedBlocks, markHighRes = false)
+    }
+
+    /**
+     * Feeds crisp high-resolution OCR blocks cropped strictly from the active selection region
+     * directly into Link & Smart Content detection (fixes missed small URLs/emails while
+     * guaranteeing zero leakage outside the selection box).
+     */
+    fun updateDetectedFromRegionBlocks(regionBlocks: List<TextBlockResult>) {
+        applyDetectedFromScopedBlocks(regionBlocks, markHighRes = true)
+    }
+
+    private fun applyDetectedFromScopedBlocks(
+        scopedBlocks: List<TextBlockResult>,
+        markHighRes: Boolean
+    ) {
+        if (markHighRes) {
+            hasHighResRegionDetectionForCurrentScope = true
+        }
+        val regionLinks = if (preferences.autoLinkDetectEnabled && scopedBlocks.isNotEmpty()) {
+            ScreenLinkDetector.extractLinksFromBlocks(scopedBlocks)
+        } else {
+            emptyList()
+        }
+        val regionSmart = if (preferences.hasAnyExtraSmartDetectorEnabled() && scopedBlocks.isNotEmpty()) {
+            SmartContentDetector.extractFromBlocks(
+                blocks = scopedBlocks,
+                config = buildSessionSmartConfig()
+            )
+        } else {
+            emptyList()
+        }
+
+        when {
+            regionLinks.isNotEmpty() -> {
+                regionPrefersSmartCard = false
+                detectedSmartItems = regionSmart
+                if (regionSmart.isNotEmpty()) {
+                    userDismissedSmartCard = false
+                    bindPrimarySmartItem(regionSmart.first(), extraCount = regionSmart.size - 1)
+                }
+                showDetectedLinks(regionLinks, resetDismiss = true)
+            }
+            regionSmart.isNotEmpty() -> {
+                regionPrefersSmartCard = true
+                detectedLinks = emptyList()
+                showDetectedSmartItems(regionSmart, resetDismiss = true)
+            }
+            else -> {
+                // Moved selection over an empty area -> clear stale cards from prior selection
+                detectedLinks = emptyList()
+                detectedSmartItems = emptyList()
+                userDismissedLinkCard = false
+                userDismissedSmartCard = false
+                regionPrefersSmartCard = false
+                updateFloatingCardsVisibility()
+            }
+        }
+        refreshViewAllPills()
+    }
+
+    /**
+     * Merges Accessibility / AssistStructure blocks STRICTLY INSIDE [currentSelectionScopeBounds]
+     * to boost Link & Email detection without ever leaking anything outside the selection box.
+     */
+    fun mergeRegionScopedFallbackBlocks(fallbackBlocks: List<TextBlockResult>) {
+        val scope = currentSelectionScopeBounds ?: return
+        if (scope.isEmpty || fallbackBlocks.isEmpty()) return
+        val marginPx = 4f * context.resources.displayMetrics.density
+        val strictlyInside = com.bubble.screentools.ocr.TextBlockRegionFilter.filterFallbackBlocksInRegion(
+            blocks = fallbackBlocks,
+            regionBounds = scope,
+            marginPx = marginPx
+        )
+        if (strictlyInside.isEmpty()) return
+
+        if (preferences.autoLinkDetectEnabled) {
+            val extraLinks = ScreenLinkDetector.extractLinksFromBlocks(strictlyInside)
+            if (extraLinks.isNotEmpty()) {
+                mergeExtraDetectedLinks(extraLinks)
+            }
+        }
+        if (preferences.hasAnyExtraSmartDetectorEnabled()) {
+            val extraSmart = SmartContentDetector.extractFromBlocks(
+                blocks = strictlyInside,
+                config = buildSessionSmartConfig()
+            )
+            if (extraSmart.isNotEmpty()) {
+                val seen = HashSet<String>(detectedSmartItems.size + extraSmart.size)
+                val merged = ArrayList<SmartContentDetector.SmartItem>(detectedSmartItems.size + extraSmart.size)
+                for (item in detectedSmartItems) {
+                    if (seen.add(item.dedupeKey)) merged.add(item)
+                }
+                for (item in extraSmart) {
+                    if (seen.add(item.dedupeKey)) merged.add(item)
+                }
+                if (merged.size > detectedSmartItems.size) {
+                    merged.sortBy { it.priorityRank }
+                    showDetectedSmartItems(merged, resetDismiss = false)
+                }
+            }
+        }
+        refreshViewAllPills()
+    }
+
+    fun showDetectedSmartItems(items: List<SmartContentDetector.SmartItem>, resetDismiss: Boolean = false) {
+        if (!preferences.hasAnyExtraSmartDetectorEnabled() || items.isEmpty()) return
+        detectedSmartItems = items
+        if (resetDismiss) {
+            userDismissedSmartCard = false
+        }
+        bindPrimarySmartItem(items.first(), extraCount = items.size - 1)
+        refreshViewAllPills()
+        updateFloatingCardsVisibility()
+    }
+
+    private fun bindPrimarySmartItem(item: SmartContentDetector.SmartItem, extraCount: Int) {
+        val moreSuffix = if (extraCount > 0) {
+            " • " + context.getString(R.string.smart_more_items_fmt, extraCount)
+        } else {
+            ""
+        }
+        when (item) {
+            is SmartContentDetector.SmartItem.Email -> {
+                tvSmartBadge.text = context.getString(R.string.smart_badge_email)
+                tvSmartTitle.text = item.address
+                tvSmartSubtitle.text = context.getString(R.string.smart_subtitle_email) + moreSuffix
+                btnSmartPrimary.text = context.getString(R.string.smart_action_send_email)
+                btnSmartSecondary.text = context.getString(R.string.overlay_copy)
+            }
+            is SmartContentDetector.SmartItem.Phone -> {
+                tvSmartBadge.text = context.getString(R.string.smart_badge_phone)
+                tvSmartTitle.text = item.displayNumber
+                tvSmartSubtitle.text = context.getString(R.string.smart_subtitle_phone) + moreSuffix
+                btnSmartPrimary.text = context.getString(R.string.smart_action_call)
+                btnSmartSecondary.text = context.getString(R.string.overlay_copy)
+            }
+            is SmartContentDetector.SmartItem.UnitConversion -> {
+                tvSmartBadge.text = when (item.category) {
+                    SmartContentDetector.UnitCategory.TEMPERATURE -> context.getString(R.string.smart_badge_temperature)
+                    else -> context.getString(R.string.smart_badge_unit)
+                }
+                tvSmartTitle.text = "${item.originalDisplay} = ${item.convertedDisplay}"
+                tvSmartSubtitle.text = context.getString(R.string.smart_subtitle_unit_offline) + moreSuffix
+                btnSmartPrimary.text = context.getString(R.string.smart_action_copy_result)
+                btnSmartSecondary.text = context.getString(R.string.smart_action_copy_full)
+            }
+            is SmartContentDetector.SmartItem.CurrencyConversion -> {
+                val res = item.result
+                tvSmartBadge.text = context.getString(R.string.smart_badge_currency)
+                tvSmartTitle.text = "${res.formattedSource} ≈ ${res.formattedTarget}"
+                val isEstimated = CurrencyRateManager.isRateStaleOrEstimated(res.rateDateLabel, res.isBundledBaseline)
+                val rateNote = context.getString(
+                    if (isEstimated) R.string.smart_subtitle_currency_estimated_fmt
+                    else R.string.smart_subtitle_currency_date_fmt,
+                    res.rateDateLabel
+                )
+                tvSmartSubtitle.text = rateNote + moreSuffix
+                btnSmartPrimary.text = context.getString(R.string.smart_action_copy_result)
+                btnSmartSecondary.text = context.getString(R.string.smart_action_copy_full)
+            }
+        }
+    }
+
+    private fun executeSmartPrimaryAction(item: SmartContentDetector.SmartItem) {
+        when (item) {
+            is SmartContentDetector.SmartItem.Email -> {
+                if (SmartContentDetector.openEmailComposer(context, item.address)) {
+                    onDismissOverlayRequested()
+                }
+            }
+            is SmartContentDetector.SmartItem.Phone -> {
+                if (SmartContentDetector.openDialer(context, item.dialNumber)) {
+                    onDismissOverlayRequested()
+                }
+            }
+            is SmartContentDetector.SmartItem.UnitConversion -> {
+                QrActionHelper.copyToClipboard(context, tvSmartBadge.text.toString(), item.copyValue)
+            }
+            is SmartContentDetector.SmartItem.CurrencyConversion -> {
+                QrActionHelper.copyToClipboard(context, tvSmartBadge.text.toString(), item.result.formattedTarget)
+            }
+        }
+    }
+
+    private fun executeSmartSecondaryAction(item: SmartContentDetector.SmartItem) {
+        when (item) {
+            is SmartContentDetector.SmartItem.Email -> {
+                QrActionHelper.copyToClipboard(context, context.getString(R.string.smart_badge_email), item.address)
+            }
+            is SmartContentDetector.SmartItem.Phone -> {
+                QrActionHelper.copyToClipboard(context, context.getString(R.string.smart_badge_phone), item.dialNumber)
+            }
+            is SmartContentDetector.SmartItem.UnitConversion -> {
+                QrActionHelper.copyToClipboard(
+                    context,
+                    tvSmartBadge.text.toString(),
+                    "${item.originalDisplay} = ${item.convertedDisplay}"
+                )
+            }
+            is SmartContentDetector.SmartItem.CurrencyConversion -> {
+                val r = item.result
+                QrActionHelper.copyToClipboard(
+                    context,
+                    context.getString(R.string.smart_badge_currency),
+                    "${r.formattedSource} ≈ ${r.formattedTarget}"
+                )
+            }
+        }
+    }
+
+    private data class UnifiedDetectedRow(
+        val categoryKey: String,
+        val badgeText: String,
+        val badgeColor: Int,
+        val title: String,
+        val subtitle: String,
+        val copyPayload: String,
+        val onPrimaryAction: () -> Unit
+    )
+
+    private fun openUnifiedDetectedItemsPicker(initialFilter: String = "all") {
+        val accent = ThemeManager.resolveOverlayAccentColor(context, preferences)
+        val density = context.resources.displayMetrics.density
+        val dp = { v: Float -> (v * density).toInt() }
+
+        val rows = ArrayList<UnifiedDetectedRow>()
+        if (preferences.autoLinkDetectEnabled) {
+            for (link in detectedLinks) {
+                rows.add(
+                    UnifiedDetectedRow(
+                        categoryKey = "link",
+                        badgeText = context.getString(R.string.overlay_link_badge),
+                        badgeColor = Color.parseColor("#4DD0E1"),
+                        title = link.host,
+                        subtitle = link.displayUrl,
+                        copyPayload = link.normalizedUrl,
+                        onPrimaryAction = {
+                            closePicker()
+                            if (ScreenLinkDetector.openLink(context, link.normalizedUrl)) {
+                                onDismissOverlayRequested()
+                            }
+                        }
+                    )
+                )
+            }
+        }
+        if (preferences.hasAnyExtraSmartDetectorEnabled()) {
+            for (item in detectedSmartItems) {
+                when (item) {
+                    is SmartContentDetector.SmartItem.Email -> rows.add(
+                        UnifiedDetectedRow(
+                            categoryKey = "email",
+                            badgeText = context.getString(R.string.smart_badge_email),
+                            badgeColor = Color.parseColor("#FFD54F"),
+                            title = item.address,
+                            subtitle = context.getString(R.string.smart_subtitle_email),
+                            copyPayload = item.address,
+                            onPrimaryAction = {
+                                closePicker()
+                                executeSmartPrimaryAction(item)
+                            }
+                        )
+                    )
+                    is SmartContentDetector.SmartItem.Phone -> rows.add(
+                        UnifiedDetectedRow(
+                            categoryKey = "phone",
+                            badgeText = context.getString(R.string.smart_badge_phone),
+                            badgeColor = Color.parseColor("#81C784"),
+                            title = item.displayNumber,
+                            subtitle = context.getString(R.string.smart_subtitle_phone),
+                            copyPayload = item.dialNumber,
+                            onPrimaryAction = {
+                                closePicker()
+                                executeSmartPrimaryAction(item)
+                            }
+                        )
+                    )
+                    is SmartContentDetector.SmartItem.UnitConversion -> rows.add(
+                        UnifiedDetectedRow(
+                            categoryKey = "unit",
+                            badgeText = if (item.category == SmartContentDetector.UnitCategory.TEMPERATURE) {
+                                context.getString(R.string.smart_badge_temperature)
+                            } else {
+                                context.getString(R.string.smart_badge_unit)
+                            },
+                            badgeColor = Color.parseColor("#FF8A80"),
+                            title = "${item.originalDisplay} = ${item.convertedDisplay}",
+                            subtitle = context.getString(R.string.smart_subtitle_unit_offline),
+                            copyPayload = item.copyValue,
+                            onPrimaryAction = {
+                                closePicker()
+                                executeSmartPrimaryAction(item)
+                            }
+                        )
+                    )
+                    is SmartContentDetector.SmartItem.CurrencyConversion -> {
+                        val r = item.result
+                        val isEst = CurrencyRateManager.isRateStaleOrEstimated(r.rateDateLabel, r.isBundledBaseline)
+                        rows.add(
+                            UnifiedDetectedRow(
+                                categoryKey = "currency",
+                                badgeText = context.getString(R.string.smart_badge_currency),
+                                badgeColor = Color.parseColor("#A5D6A7"),
+                                title = "${r.formattedSource} ≈ ${r.formattedTarget}",
+                                subtitle = context.getString(
+                                    if (isEst) R.string.smart_subtitle_currency_estimated_fmt
+                                    else R.string.smart_subtitle_currency_date_fmt,
+                                    r.rateDateLabel
+                                ),
+                                copyPayload = r.formattedTarget,
+                                onPrimaryAction = {
+                                    closePicker()
+                                    executeSmartPrimaryAction(item)
+                                }
+                            )
+                        )
+                    }
+                }
+            }
+        }
+        if (rows.isEmpty()) return
+
+        pickerTitle.text = context.getString(R.string.overlay_all_detected_title_fmt, rows.size)
+        var currentFilter = initialFilter
+
+        val distinctCategories = rows.map { it.categoryKey }.distinct()
+
+        fun categoryChipLabel(key: String, count: Int): String = when (key) {
+            "all" -> "${context.getString(R.string.diagnostic_filter_all)} ($count)"
+            "link" -> "${context.getString(R.string.overlay_filter_links)} ($count)"
+            "email" -> "${context.getString(R.string.overlay_filter_email)} ($count)"
+            "phone" -> "${context.getString(R.string.overlay_filter_phone)} ($count)"
+            "unit" -> "${context.getString(R.string.overlay_filter_units)} ($count)"
+            "currency" -> "${context.getString(R.string.overlay_filter_currency)} ($count)"
+            else -> "$key ($count)"
+        }
+
+        fun renderFilteredRows() {
+            // Render category chips if > 1 category
+            if (distinctCategories.size > 1) {
+                pickerFilterScroll.visibility = View.VISIBLE
+                pickerFilterRow.removeAllViews()
+                val filterKeys = listOf("all") + distinctCategories
+                for (key in filterKeys) {
+                    val count = if (key == "all") rows.size else rows.count { it.categoryKey == key }
+                    val selected = (key == currentFilter)
+                    pickerFilterRow.addView(TextView(context).apply {
+                        text = categoryChipLabel(key, count)
+                        textSize = 11.5f
+                        setTypeface(typeface, Typeface.BOLD)
+                        setTextColor(Color.WHITE)
+                        background = GradientDrawable().apply {
+                            shape = GradientDrawable.RECTANGLE
+                            cornerRadius = dp(14f).toFloat()
+                            setColor(if (selected) accent else Color.parseColor("#24FFFFFF"))
+                        }
+                        setPadding(dp(11f), dp(6f), dp(11f), dp(6f))
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { marginEnd = dp(6f) }
+                        setOnClickListener {
+                            currentFilter = key
+                            renderFilteredRows()
+                        }
+                    })
+                }
+            } else {
+                pickerFilterScroll.visibility = View.GONE
+            }
+
+            pickerList.removeAllViews()
+            val visibleRows = if (currentFilter == "all") rows else rows.filter { it.categoryKey == currentFilter }
+            for ((idx, item) in visibleRows.withIndex()) {
+                if (idx > 0) {
+                    pickerList.addView(View(context).apply {
+                        setBackgroundColor(Color.parseColor("#22FFFFFF"))
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT,
+                            dp(1f).coerceAtLeast(1)
+                        )
+                    })
+                }
+                val row = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(6f), dp(10f), dp(4f), dp(10f))
+                }
+                val infoCol = LinearLayout(context).apply {
+                    orientation = LinearLayout.VERTICAL
+                    isClickable = true
+                    isFocusable = true
+                    layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                        marginEnd = dp(8f)
+                    }
+                    setOnClickListener { item.onPrimaryAction() }
+                }
+                infoCol.addView(TextView(context).apply {
+                    text = item.badgeText
+                    textSize = 10.5f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(item.badgeColor)
+                })
+                infoCol.addView(TextView(context).apply {
+                    text = item.title
+                    textSize = 14f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                    maxLines = 2
+                })
+                infoCol.addView(TextView(context).apply {
+                    text = item.subtitle
+                    textSize = 12f
+                    setTextColor(Color.parseColor("#B8FFFFFF"))
+                    maxLines = 2
+                })
+                row.addView(infoCol)
+
+                row.addView(TextView(context).apply {
+                    text = context.getString(R.string.overlay_copy)
+                    textSize = 11.5f
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(Color.WHITE)
+                    gravity = Gravity.CENTER
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = dp(14f).toFloat()
+                        setColor(Color.parseColor("#26FFFFFF"))
+                        setStroke(dp(1f), Color.parseColor("#38FFFFFF"))
+                    }
+                    setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
+                    setOnClickListener {
+                        QrActionHelper.copyToClipboard(context, item.badgeText, item.copyPayload)
+                    }
+                })
+                pickerList.addView(row)
+            }
+
+            pickerFooterRow.visibility = View.VISIBLE
+            btnPickerCopyAll.setOnClickListener {
+                val combined = visibleRows.joinToString("\n") { it.copyPayload }
+                QrActionHelper.copyToClipboard(context, pickerTitle.text.toString(), combined)
+            }
+        }
+
+        renderFilteredRows()
+        pickerOverlay.visibility = View.VISIBLE
     }
 
     fun showDetectedLinks(links: List<ScreenLinkDetector.DetectedLink>, resetDismiss: Boolean = false) {
@@ -352,6 +983,7 @@ class OverlayLanguageBarHelper(
         } else {
             context.getString(R.string.overlay_link_more_fmt, first.displayUrl, links.size - 1)
         }
+        refreshViewAllPills()
         updateFloatingCardsVisibility()
     }
 
@@ -411,24 +1043,48 @@ class OverlayLanguageBarHelper(
         if (isTextSelectMode || hasTranslationResult) {
             qrResultCard.visibility = View.GONE
             linkResultCard.visibility = View.GONE
+            smartContentCard.visibility = View.GONE
             return
         }
-        if (activeQr != null) {
-            qrResultCard.visibility = View.VISIBLE
-            linkResultCard.visibility = View.GONE
-        } else if (detectedLinks.isNotEmpty() && !userDismissedLinkCard && preferences.autoLinkDetectEnabled) {
-            qrResultCard.visibility = View.GONE
-            linkResultCard.visibility = View.VISIBLE
-        } else {
-            qrResultCard.visibility = View.GONE
-            linkResultCard.visibility = View.GONE
+        val showQr = activeQr != null
+        val canShowLink = detectedLinks.isNotEmpty() && !userDismissedLinkCard && preferences.autoLinkDetectEnabled
+        val canShowSmart = detectedSmartItems.isNotEmpty() && !userDismissedSmartCard && preferences.hasAnyExtraSmartDetectorEnabled()
+        when {
+            showQr -> {
+                qrResultCard.visibility = View.VISIBLE
+                linkResultCard.visibility = View.GONE
+                smartContentCard.visibility = View.GONE
+            }
+            canShowSmart && regionPrefersSmartCard -> {
+                qrResultCard.visibility = View.GONE
+                linkResultCard.visibility = View.GONE
+                smartContentCard.visibility = View.VISIBLE
+            }
+            canShowLink -> {
+                qrResultCard.visibility = View.GONE
+                linkResultCard.visibility = View.VISIBLE
+                smartContentCard.visibility = View.GONE
+            }
+            canShowSmart -> {
+                qrResultCard.visibility = View.GONE
+                linkResultCard.visibility = View.GONE
+                smartContentCard.visibility = View.VISIBLE
+            }
+            else -> {
+                qrResultCard.visibility = View.GONE
+                linkResultCard.visibility = View.GONE
+                smartContentCard.visibility = View.GONE
+            }
         }
     }
 
     private fun applyControlsVisibility() {
         if (isTextSelectMode) {
+            val hasSelected = selectableTextOverlayView.getSelectedBlocks().isNotEmpty()
             bottomControlsPanel.visibility = View.GONE
             btnToggleBottomControls.visibility = View.GONE
+            selectedTextCard.visibility = if (hasSelected) View.VISIBLE else View.GONE
+            bottomActionRow.visibility = if (hasSelected) View.VISIBLE else View.GONE
             updateFloatingCardsVisibility()
             return
         }
@@ -454,20 +1110,44 @@ class OverlayLanguageBarHelper(
         updateFloatingCardsVisibility()
     }
 
-    fun enterTextSelectMode() {
-        if (fullScreenTextBlocks.isEmpty()) {
-            Toast.makeText(context, context.getString(R.string.overlay_no_text_to_select), Toast.LENGTH_SHORT).show()
+    fun enterTextSelectMode(
+        scopedBlocks: List<TextBlockResult>? = null,
+        scopeBounds: RectF? = null
+    ) {
+        val blocksToUse = scopedBlocks ?: fullScreenTextBlocks
+        if (blocksToUse.isEmpty()) {
+            if (scopedBlocks == null) {
+                val rescan = onRequestRescanTextBlocks
+                if (rescan != null) {
+                    btnSelectTextMode.text = context.getString(R.string.overlay_select_text_scanning)
+                    rescan.invoke()
+                    return
+                }
+            }
+            Toast.makeText(
+                context,
+                context.getString(
+                    if (scopeBounds != null && !scopeBounds.isEmpty) {
+                        R.string.overlay_no_text_in_selection
+                    } else {
+                        R.string.overlay_no_text_to_select
+                    }
+                ),
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
+        activeSelectTextBlocks = blocksToUse
         isTextSelectMode = true
         closePicker()
         topControlsBar.visibility = View.VISIBLE
-        bottomActionRow.visibility = View.VISIBLE
+        // Keep bottom card & container hidden until at least 1 text block is actually tapped!
+        bottomActionRow.visibility = View.GONE
+        selectedTextCard.visibility = View.GONE
         selectionOverlayView.visibility = View.INVISIBLE
         btnFullScreenSelect.visibility = View.GONE
         selectableTextOverlayView.visibility = View.VISIBLE
-        selectableTextOverlayView.setDetectedBlocks(fullScreenTextBlocks)
-        selectedTextCard.visibility = View.VISIBLE
+        selectableTextOverlayView.setDetectedBlocks(blocksToUse, scopeBounds)
         applyControlsVisibility()
         btnSelectTextMode.text = context.getString(R.string.overlay_done)
         btnSelectTextMode.setBackgroundResource(R.drawable.bg_action_button_active)
@@ -477,17 +1157,16 @@ class OverlayLanguageBarHelper(
         if (!isTextSelectMode) return false
         isTextSelectMode = false
         selectedLinks = emptyList()
+        activeSelectTextBlocks = emptyList()
+        onTextSelectStatusHint?.invoke(null)
         selectableTextOverlayView.clearSelection()
         selectableTextOverlayView.visibility = View.GONE
         selectionOverlayView.visibility = View.VISIBLE
         btnFullScreenSelect.visibility = View.VISIBLE
         selectedTextCard.visibility = View.GONE
+        bottomActionRow.visibility = View.VISIBLE
         applyControlsVisibility()
-        btnSelectTextMode.text = if (fullScreenTextBlocks.isNotEmpty()) {
-            context.getString(R.string.overlay_select_text_count, fullScreenTextBlocks.size)
-        } else {
-            context.getString(R.string.overlay_select_text)
-        }
+        refreshSelectTextButtonLabel()
         btnSelectTextMode.setBackgroundResource(R.drawable.bg_action_button_inactive)
         return true
     }
@@ -576,16 +1255,38 @@ class OverlayLanguageBarHelper(
     }
 
     private fun openLinkPicker(links: List<ScreenLinkDetector.DetectedLink>) {
+        // Use the unified Material 3 Expressive picker (includes per-row Copy, dividers & Copy All)
+        if (links === detectedLinks || links.isEmpty()) {
+            openUnifiedDetectedItemsPicker(initialFilter = "link")
+            return
+        }
+        pickerFilterScroll.visibility = View.GONE
+        pickerFooterRow.visibility = View.VISIBLE
         pickerTitle.text = context.getString(R.string.overlay_pick_link_title)
         pickerList.removeAllViews()
         val density = context.resources.displayMetrics.density
-        val padH = (12 * density).toInt()
-        val padV = (12 * density).toInt()
+        val dp = { v: Float -> (v * density).toInt() }
 
-        for (link in links) {
+        for ((idx, link) in links.withIndex()) {
+            if (idx > 0) {
+                pickerList.addView(View(context).apply {
+                    setBackgroundColor(Color.parseColor("#22FFFFFF"))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        dp(1f).coerceAtLeast(1)
+                    )
+                })
+            }
             val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(6f), dp(10f), dp(4f), dp(10f))
+            }
+            val infoCol = LinearLayout(context).apply {
                 orientation = LinearLayout.VERTICAL
-                setPadding(padH, padV, padH, padV)
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginEnd = dp(8f)
+                }
                 setOnClickListener {
                     closePicker()
                     if (ScreenLinkDetector.openLink(context, link.normalizedUrl)) {
@@ -593,24 +1294,48 @@ class OverlayLanguageBarHelper(
                     }
                 }
             }
-            row.addView(TextView(context).apply {
+            infoCol.addView(TextView(context).apply {
                 text = link.host
                 textSize = 14f
                 setTextColor(Color.parseColor("#4DD0E1"))
                 setTypeface(typeface, Typeface.BOLD)
             })
-            row.addView(TextView(context).apply {
+            infoCol.addView(TextView(context).apply {
                 text = link.displayUrl
                 textSize = 12f
                 maxLines = 2
                 setTextColor(Color.WHITE)
             })
+            row.addView(infoCol)
+            row.addView(TextView(context).apply {
+                text = context.getString(R.string.overlay_copy)
+                textSize = 11.5f
+                setTypeface(typeface, Typeface.BOLD)
+                setTextColor(Color.WHITE)
+                gravity = Gravity.CENTER
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(14f).toFloat()
+                    setColor(Color.parseColor("#26FFFFFF"))
+                    setStroke(dp(1f), Color.parseColor("#38FFFFFF"))
+                }
+                setPadding(dp(12f), dp(7f), dp(12f), dp(7f))
+                setOnClickListener {
+                    QrActionHelper.copyToClipboard(context, context.getString(R.string.overlay_label_link), link.normalizedUrl)
+                }
+            })
             pickerList.addView(row)
+        }
+        btnPickerCopyAll.setOnClickListener {
+            val combined = links.joinToString("\n") { it.normalizedUrl }
+            QrActionHelper.copyToClipboard(context, context.getString(R.string.overlay_label_link), combined)
         }
         pickerOverlay.visibility = View.VISIBLE
     }
 
     private fun openPaymentAppPicker(detected: DetectedQrResult) {
+        pickerFilterScroll.visibility = View.GONE
+        pickerFooterRow.visibility = View.GONE
         val installedApps = QrActionHelper.getInstalledPaymentApps(context)
         if (installedApps.isEmpty()) {
             if (QrActionHelper.openQrWithAndroidOpenWith(context, detected, snapshotProvider?.invoke())) {
@@ -680,6 +1405,8 @@ class OverlayLanguageBarHelper(
     }
 
     private fun openLanguagePicker(pickingSource: Boolean) {
+        pickerFilterScroll.visibility = View.GONE
+        pickerFooterRow.visibility = View.GONE
         pickerTitle.text = if (pickingSource) {
             context.getString(R.string.dialog_pick_source_lang)
         } else {
@@ -729,6 +1456,8 @@ class OverlayLanguageBarHelper(
     }
 
     private fun openSearchEnginePicker() {
+        pickerFilterScroll.visibility = View.GONE
+        pickerFooterRow.visibility = View.GONE
         pickerTitle.text = context.getString(R.string.overlay_pick_engine_title)
         pickerList.removeAllViews()
         val density = context.resources.displayMetrics.density

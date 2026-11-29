@@ -3,6 +3,7 @@ package com.bubble.screentools.ui.main
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.projection.MediaProjectionManager
 import android.net.Uri
@@ -11,6 +12,7 @@ import android.view.View
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,8 +25,10 @@ import androidx.lifecycle.lifecycleScope
 import com.bubble.screentools.BuildConfig
 import com.bubble.screentools.R
 import com.bubble.screentools.data.BubblePreferences
+import com.bubble.screentools.data.ChangelogBadgeManager
 import com.bubble.screentools.donation.DonationReminderDialog
 import com.bubble.screentools.donation.DonationReminderManager
+import com.bubble.screentools.qr.QrActionHelper
 import com.bubble.screentools.service.BubbleAccessibilityService
 import com.bubble.screentools.service.MediaProjectionService
 import com.bubble.screentools.theme.ThemeManager
@@ -32,6 +36,7 @@ import com.bubble.screentools.theme.ThemePaletteGenerator
 import com.bubble.screentools.translation.LanguageDetectionManager
 import com.bubble.screentools.translation.TranslationManager
 import com.bubble.screentools.ui.main.tabs.AppearanceTabBuilder
+import com.bubble.screentools.ui.main.tabs.DetectionTabBuilder
 import com.bubble.screentools.ui.main.tabs.GeneralTabBuilder
 import com.bubble.screentools.ui.main.tabs.MoreTabBuilder
 import com.bubble.screentools.ui.main.tabs.PanelTabBuilder
@@ -39,11 +44,15 @@ import com.bubble.screentools.ui.main.tabs.SearchTabBuilder
 import com.bubble.screentools.ui.main.tabs.SelectionTabBuilder
 import com.bubble.screentools.ui.main.tabs.TranslationTabBuilder
 import com.bubble.screentools.update.UpdateManager
+import com.bubble.screentools.util.BubbleLogger
 import com.bubble.screentools.util.CompatibilityHelper
+import com.bubble.screentools.util.CurrencyRateManager
 import com.bubble.screentools.util.LocaleHelper
 import com.bubble.screentools.util.PerformanceManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -55,6 +64,7 @@ import kotlinx.coroutines.launch
 class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
 
     private lateinit var preferences: BubblePreferences
+    private lateinit var changelogBadgeManager: ChangelogBadgeManager
     private lateinit var donationManager: DonationReminderManager
     private lateinit var updateManager: UpdateManager
     private lateinit var palette: ThemePaletteGenerator.BubblePalette
@@ -72,6 +82,9 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
     private var offlineModels: Set<String> = emptySet()
     private var updateUiState = MoreTabBuilder.UpdateUiState()
     private var pendingGatedAction: (() -> Unit)? = null
+    private var tabBadgeDismissJob: Job? = null
+    private var exportLogsErrorsOnly: Boolean = false
+    private var isSyncingCurrencyRates: Boolean = false
 
     private val projectionLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -84,6 +97,30 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
         renderActiveAndGeneralTabs()
     }
 
+    private val exportBackupLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("application/json")
+    ) { uri ->
+        if (uri != null) {
+            writeBackupToUri(uri)
+        }
+    }
+
+    private val importBackupLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri != null) {
+            readAndConfirmBackupFromUri(uri)
+        }
+    }
+
+    private val exportLogsLauncher = registerForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri != null) {
+            writeDiagnosticLogsToUri(uri)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         preferences = BubblePreferences(this)
         ThemeManager.applyToActivityBeforeContent(this, preferences)
@@ -92,6 +129,10 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         CompatibilityHelper.applySystemBarAppearance(window, this)
         setContentView(R.layout.activity_main)
+
+        // IMPORTANT: Evaluate upgrade/fresh-install BEFORE recording first usage timestamp!
+        changelogBadgeManager = ChangelogBadgeManager.fromPreferences(preferences)
+        val startupEval = changelogBadgeManager.evaluateOnAppStart(BuildConfig.VERSION_CODE)
 
         donationManager = DonationReminderManager.fromPreferences(preferences)
         donationManager.recordFirstUsageIfNeeded()
@@ -120,15 +161,34 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
             insets
         }
 
+        applyThemeAndHeader()
         setupTopTabs()
         setupTabPages()
-        applyThemeAndHeader()
         selectTabInternal(activeTabIndex, animate = false)
         refreshOfflineModelsAsync()
+
+        if (startupEval.shouldShowWhatsNewDialog && savedInstanceState == null) {
+            val releases = startupEval.includedReleaseLabels
+            mainContainer.post {
+                if (!isFinishing && !isDestroyed) {
+                    showWhatsNewDialog(includedReleaseLabels = releases)
+                }
+            }
+        }
 
         // Optional silent launch check if enabled and interval has elapsed
         if (updateManager.shouldRunLaunchCheck()) {
             triggerUpdateCheck(manual = false)
+        }
+
+        // Optional silent daily offline currency rate cache refresh (NEVER runs in overlay!)
+        if (preferences.autoCurrencyConvertEnabled &&
+            CurrencyRateManager.shouldAutoRefresh(
+                lastUpdatedAtMs = preferences.cachedCurrencyRatesUpdatedAtMs,
+                autoSyncEnabled = preferences.autoCurrencyRateSyncEnabled
+            )
+        ) {
+            refreshCurrencyRatesAsync(manual = false)
         }
     }
 
@@ -146,20 +206,60 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
         }
     }
 
-    private fun setupTopTabs() {
-        val titles = listOf(
-            getString(R.string.tab_general),
-            getString(R.string.tab_translation),
-            getString(R.string.tab_search),
-            getString(R.string.tab_selection),
-            getString(R.string.tab_panel),
-            getString(R.string.tab_appearance),
-            getString(R.string.tab_more)
-        )
-        topNavigationTabs.removeAllTabs()
-        for (title in titles) {
-            topNavigationTabs.addTab(topNavigationTabs.newTab().setText(title))
+    private fun baseTabTitle(index: Int): String = when (index) {
+        TAB_GENERAL -> getString(R.string.tab_general)
+        TAB_TRANSLATION -> getString(R.string.tab_translation)
+        TAB_SEARCH -> getString(R.string.tab_search)
+        TAB_DETECTION -> getString(R.string.tab_detection)
+        TAB_SELECTION -> getString(R.string.tab_selection)
+        TAB_PANEL -> getString(R.string.tab_panel)
+        TAB_APPEARANCE -> getString(R.string.tab_appearance)
+        else -> getString(R.string.tab_more)
+    }
+
+    private fun badgesForTab(index: Int): List<String> = when (index) {
+        TAB_GENERAL -> ChangelogBadgeManager.TAB_GENERAL_BADGES
+        TAB_TRANSLATION -> ChangelogBadgeManager.TAB_TRANSLATION_BADGES
+        TAB_DETECTION -> ChangelogBadgeManager.TAB_DETECTION_BADGES
+        TAB_PANEL -> ChangelogBadgeManager.TAB_PANEL_BADGES
+        TAB_APPEARANCE -> ChangelogBadgeManager.TAB_APPEARANCE_BADGES
+        TAB_MORE -> ChangelogBadgeManager.TAB_MORE_BADGES
+        else -> emptyList()
+    }
+
+    private fun refreshTabTitles() {
+        for (i in 0 until TAB_COUNT) {
+            val tab = topNavigationTabs.getTabAt(i) ?: continue
+            val hasBadge = changelogBadgeManager.hasAnyVisibleBadge(badgesForTab(i))
+            val selected = (i == activeTabIndex)
+            tab.customView = UiKit.createTabPillView(
+                context = this,
+                title = baseTabTitle(i),
+                palette = palette,
+                selected = selected,
+                showNewPill = hasBadge
+            )
         }
+    }
+
+    private fun scheduleTabBadgeAutoDismiss(tabIndex: Int) {
+        tabBadgeDismissJob?.cancel()
+        val badges = badgesForTab(tabIndex)
+        if (badges.isEmpty() || !changelogBadgeManager.hasAnyVisibleBadge(badges)) return
+        tabBadgeDismissJob = lifecycleScope.launch {
+            delay(ChangelogBadgeManager.TAB_VIEW_AUTO_DISMISS_DELAY_MS)
+            changelogBadgeManager.dismissBadges(badges)
+            refreshTabTitles()
+        }
+    }
+
+    private fun setupTopTabs() {
+        topNavigationTabs.removeAllTabs()
+        for (i in 0 until TAB_COUNT) {
+            val tab = topNavigationTabs.newTab().setText(baseTabTitle(i))
+            topNavigationTabs.addTab(tab)
+        }
+        refreshTabTitles()
         topNavigationTabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
             override fun onTabSelected(tab: TabLayout.Tab) {
                 if (suppressTabSelectionCallback) return
@@ -247,6 +347,8 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
             }
         }
         renderTab(safeIndex)
+        refreshTabTitles()
+        scheduleTabBadgeAutoDismiss(safeIndex)
     }
 
     private fun navigateWithOptionalGate(tabIndex: Int) {
@@ -307,6 +409,7 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
 
     private fun renderAllPopulatedTabs() {
         applyThemeAndHeader()
+        refreshTabTitles()
         for (i in 0 until TAB_COUNT) {
             if (i == activeTabIndex || (tabContainers[i]?.childCount ?: 0) > 0) {
                 renderTab(i)
@@ -333,11 +436,6 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
                         projectionLauncher.launch(mpm.createScreenCaptureIntent())
                     }
                     override fun onNavigateToTab(tabIndex: Int) = navigateWithOptionalGate(tabIndex)
-                    override fun onSafeModeToggled(enabled: Boolean) {
-                        preferences.safeModeEnabled = enabled
-                        renderTab(TAB_MORE)
-                    }
-                    override fun onOpenExcludedApps() = showExcludedAppsDialog()
                     override fun onAppLanguageChanged(langCode: String) {
                         if (langCode != preferences.appLanguageCode) {
                             preferences.appLanguageCode = langCode
@@ -356,6 +454,7 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
                 preferences = preferences,
                 palette = palette,
                 offlineModels = offlineModels,
+                badgeManager = changelogBadgeManager,
                 callbacks = object : TranslationTabBuilder.Callbacks {
                     override fun onChanged() = renderTab(TAB_TRANSLATION)
                     override fun onOpenOfflineLanguageManager(initialTab: Int) {
@@ -365,6 +464,10 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
                         )
                     }
                     override fun onDeleteUnusedOfflineModels() = deleteUnusedOfflineModels()
+                    override fun onDismissBadge(badgeKey: String) {
+                        changelogBadgeManager.dismissBadge(badgeKey)
+                        refreshTabTitles()
+                    }
                 }
             )
 
@@ -383,6 +486,23 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
                             DonationReminderManager.GateDestination.CUSTOM_SEARCH_ENGINE_EDITOR,
                             action
                         )
+                    }
+                }
+            )
+
+            TAB_DETECTION -> DetectionTabBuilder.render(
+                context = this,
+                container = container,
+                preferences = preferences,
+                palette = palette,
+                badgeManager = changelogBadgeManager,
+                isSyncingRates = isSyncingCurrencyRates,
+                callbacks = object : DetectionTabBuilder.Callbacks {
+                    override fun onChanged() = renderTab(TAB_DETECTION)
+                    override fun onRefreshCurrencyRates() = refreshCurrencyRatesAsync(manual = true)
+                    override fun onDismissBadge(badgeKey: String) {
+                        changelogBadgeManager.dismissBadge(badgeKey)
+                        refreshTabTitles()
                     }
                 }
             )
@@ -428,6 +548,8 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
                 preferences = preferences,
                 palette = palette,
                 updateUiState = updateUiState,
+                badgeManager = changelogBadgeManager,
+                diagnosticLogCount = BubbleLogger.getEntryCount(),
                 callbacks = object : MoreTabBuilder.Callbacks {
                     override fun onChanged() {
                         renderTab(TAB_MORE)
@@ -446,13 +568,255 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
                     override fun onUpdateScheduleChanged() {
                         updateManager.syncBackgroundSchedule()
                     }
+                    override fun onShowWhatsNew() = showWhatsNewDialog()
                     override fun onOpenExcludedApps() = showExcludedAppsDialog()
                     override fun onClearCache() {
                         PerformanceManager.clearVolatileCaches(this@MainActivity)
                         Toast.makeText(this@MainActivity, getString(R.string.toast_cache_cleared), Toast.LENGTH_SHORT).show()
                     }
+                    override fun onExportSettingsBackup() {
+                        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US)
+                            .format(java.util.Date())
+                        exportBackupLauncher.launch("bubble-settings-backup-$stamp.json")
+                    }
+                    override fun onImportSettingsBackup() {
+                        importBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*"))
+                    }
+                    override fun onOpenDiagnosticLogs() = showDiagnosticLogDialog()
+                    override fun onExportDiagnosticLogs() = launchDiagnosticLogExport(errorsOnly = false)
+                    override fun onDismissBadge(badgeKey: String) {
+                        changelogBadgeManager.dismissBadge(badgeKey)
+                        refreshTabTitles()
+                    }
                 }
             )
+        }
+    }
+
+    private fun writeBackupToUri(uri: Uri) {
+        val ok = runCatching {
+            val json = com.bubble.screentools.data.SettingsBackupManager.exportToJson(
+                preferences = preferences,
+                appVersion = BuildConfig.VERSION_NAME
+            )
+            contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(json.toByteArray(Charsets.UTF_8))
+                out.flush()
+            } ?: error("Cannot open output stream")
+            true
+        }.getOrDefault(false)
+        Toast.makeText(
+            this,
+            getString(if (ok) R.string.toast_backup_exported else R.string.toast_backup_export_failed),
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    private fun launchDiagnosticLogExport(errorsOnly: Boolean) {
+        exportLogsErrorsOnly = errorsOnly
+        val stamp = java.text.SimpleDateFormat("yyyyMMdd-HHmm", java.util.Locale.US)
+            .format(java.util.Date())
+        exportLogsLauncher.launch("bubble-diagnostic-$stamp.txt")
+    }
+
+    private fun writeDiagnosticLogsToUri(uri: Uri) {
+        val ok = runCatching {
+            val report = BubbleLogger.buildExportReport(errorsOnly = exportLogsErrorsOnly)
+            contentResolver.openOutputStream(uri)?.use { out ->
+                out.write(report.toByteArray(Charsets.UTF_8))
+                out.flush()
+            } ?: error("Cannot open output stream")
+            true
+        }.getOrDefault(false)
+        Toast.makeText(
+            this,
+            getString(if (ok) R.string.toast_logs_exported else R.string.toast_logs_export_failed),
+            Toast.LENGTH_LONG
+        ).show()
+    }
+
+    private fun showWhatsNewDialog(includedReleaseLabels: List<String> = emptyList()) {
+        val message = if ("v1.1" in includedReleaseLabels) {
+            "${getString(R.string.whats_new_body)}\n\n${getString(R.string.whats_new_v11_highlights)}"
+        } else {
+            getString(R.string.whats_new_body)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.whats_new_title, BuildConfig.VERSION_NAME))
+            .setMessage(message)
+            .setPositiveButton(getString(R.string.btn_got_it), null)
+            .show()
+    }
+
+    private fun showDiagnosticLogDialog() {
+        val dp = { v: Float -> UiKit.dp(this, v) }
+        var errorsOnly = false
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = dp(16f)
+            setPadding(pad, dp(10f), pad, dp(4f))
+        }
+
+        val logTextView = TextView(this).apply {
+            typeface = Typeface.MONOSPACE
+            textSize = 11f
+            setTextColor(palette.onSurface)
+            setTextIsSelectable(true)
+            setPadding(dp(10f), dp(10f), dp(10f), dp(10f))
+        }
+
+        fun refreshLogContent() {
+            val lines = BubbleLogger.getDisplayLines(errorsOnly)
+            logTextView.text = if (lines.isEmpty()) {
+                getString(R.string.diagnostic_logs_empty)
+            } else {
+                lines.joinToString("\n")
+            }
+        }
+
+        root.addView(
+            UiKit.createChoiceChips(
+                context = this,
+                items = listOf(
+                    false to getString(R.string.diagnostic_filter_all),
+                    true to getString(R.string.diagnostic_filter_errors)
+                ),
+                selected = false,
+                palette = palette
+            ) { pickedErrorsOnly ->
+                errorsOnly = pickedErrorsOnly
+                refreshLogContent()
+            }
+        )
+
+        val scroll = ScrollView(this).apply {
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(12f).toFloat()
+                setColor(palette.surfaceContainerHigh)
+                setStroke(dp(1f), palette.outlineVariant)
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                dp(280f)
+            ).apply {
+                topMargin = dp(8f)
+                bottomMargin = dp(8f)
+            }
+            addView(logTextView)
+        }
+        root.addView(scroll)
+
+        val actionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        actionRow.addView(
+            UiKit.createPillButton(this, getString(R.string.btn_copy_logs), UiKit.ButtonVariant.TONAL, palette) {
+                val report = BubbleLogger.buildExportReport(errorsOnly)
+                QrActionHelper.copyToClipboard(this, getString(R.string.label_diagnostic_logs), report)
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(4f) }
+            }
+        )
+        actionRow.addView(
+            UiKit.createPillButton(this, getString(R.string.btn_export_logs), UiKit.ButtonVariant.OUTLINED, palette) {
+                launchDiagnosticLogExport(errorsOnly)
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                    marginStart = dp(4f)
+                    marginEnd = dp(4f)
+                }
+            }
+        )
+        actionRow.addView(
+            UiKit.createPillButton(this, getString(R.string.btn_clear_logs), UiKit.ButtonVariant.TEXT, palette) {
+                BubbleLogger.clear()
+                refreshLogContent()
+                renderTab(TAB_MORE)
+                Toast.makeText(this, getString(R.string.toast_logs_cleared), Toast.LENGTH_SHORT).show()
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            }
+        )
+        root.addView(actionRow)
+
+        refreshLogContent()
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.dialog_diagnostic_logs_title))
+            .setView(root)
+            .setPositiveButton(getString(R.string.btn_close), null)
+            .show()
+    }
+
+    private fun readAndConfirmBackupFromUri(uri: Uri) {
+        val raw = runCatching {
+            contentResolver.openInputStream(uri)?.use { input ->
+                val bytes = input.readBytes()
+                if (bytes.size > com.bubble.screentools.data.SettingsBackupManager.MAX_BACKUP_BYTES) {
+                    return@runCatching null
+                }
+                bytes.toString(Charsets.UTF_8)
+            }
+        }.getOrNull()
+
+        if (raw == null) {
+            Toast.makeText(
+                this,
+                getString(R.string.toast_backup_invalid_fmt, "File unreadable or too large"),
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
+        when (val parsed = com.bubble.screentools.data.SettingsBackupManager.parseAndValidate(raw)) {
+            is com.bubble.screentools.data.SettingsBackupManager.ParseResult.Invalid -> {
+                Toast.makeText(
+                    this,
+                    getString(R.string.toast_backup_invalid_fmt, parsed.reason),
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+            is com.bubble.screentools.data.SettingsBackupManager.ParseResult.Valid -> {
+                val p = parsed.preview
+                val dateStr = if (p.exportedAtMs > 0L) {
+                    java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)
+                        .format(java.util.Date(p.exportedAtMs))
+                } else "—"
+                val msg = getString(
+                    R.string.dialog_restore_summary_fmt,
+                    p.appVersion,
+                    dateStr,
+                    p.sectionCount,
+                    p.excludedAppsCount,
+                    p.themeMode.name
+                )
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(getString(R.string.dialog_restore_title))
+                    .setMessage(msg)
+                    .setPositiveButton(getString(R.string.btn_restore_now)) { _, _ ->
+                        val summary = com.bubble.screentools.data.SettingsBackupManager.applyToPreferences(
+                            parsed.snapshot,
+                            preferences
+                        )
+                        updateManager.syncBackgroundSchedule()
+                        Toast.makeText(this, getString(R.string.toast_backup_restored), Toast.LENGTH_LONG).show()
+                        if (summary.languageChanged) {
+                            LocaleHelper.applyAppLocale(preferences.appLanguageCode)
+                        } else if (summary.themeChanged) {
+                            recreate()
+                        } else {
+                            renderAllPopulatedTabs()
+                        }
+                    }
+                    .setNegativeButton(getString(R.string.btn_cancel), null)
+                    .show()
+            }
         }
     }
 
@@ -485,11 +849,47 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
             val tm = TranslationManager(LanguageDetectionManager())
             val models = tm.getDownloadedModels()
             tm.release()
-            offlineModels = models
-            renderTab(TAB_GENERAL)
-            if (activeTabIndex == TAB_TRANSLATION) {
-                renderTab(TAB_TRANSLATION)
+            if (models != offlineModels) {
+                offlineModels = models
+                renderTab(TAB_GENERAL)
+                if (activeTabIndex == TAB_TRANSLATION) {
+                    renderTab(TAB_TRANSLATION)
+                }
             }
+        }
+    }
+
+    private fun refreshCurrencyRatesAsync(manual: Boolean) {
+        if (isSyncingCurrencyRates) return
+        isSyncingCurrencyRates = true
+        if (manual && activeTabIndex == TAB_DETECTION) renderTab(TAB_DETECTION)
+        lifecycleScope.launch {
+            val outcome = CurrencyRateManager.fetchLatestRates()
+            isSyncingCurrencyRates = false
+            when (outcome) {
+                is CurrencyRateManager.SyncOutcome.Updated -> {
+                    preferences.cachedCurrencyRatesJson = outcome.ratesJson
+                    preferences.cachedCurrencyRatesDate = outcome.dateLabel
+                    preferences.cachedCurrencyRatesUpdatedAtMs = System.currentTimeMillis()
+                    if (manual) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            getString(R.string.toast_currency_rates_updated_fmt, outcome.currencyCount, outcome.dateLabel),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+                is CurrencyRateManager.SyncOutcome.Failed -> {
+                    if (manual) {
+                        Toast.makeText(
+                            this@MainActivity,
+                            getString(R.string.toast_currency_rates_failed),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }
+            }
+            if (activeTabIndex == TAB_DETECTION) renderTab(TAB_DETECTION)
         }
     }
 
@@ -557,25 +957,19 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
     }
 
     private fun showExcludedAppsDialog() {
-        val current = preferences.excludedPackages.sorted()
-        MaterialAlertDialogBuilder(this)
-            .setTitle(getString(R.string.dialog_excluded_title))
-            .setItems(current.toTypedArray()) { _, which ->
-                val pkg = current[which]
-                MaterialAlertDialogBuilder(this)
-                    .setTitle(getString(R.string.dialog_remove_excluded_title))
-                    .setMessage(getString(R.string.dialog_remove_excluded_msg, pkg))
-                    .setPositiveButton(getString(R.string.btn_remove)) { _, _ ->
-                        preferences.removeExcludedPackage(pkg)
-                        Toast.makeText(this, getString(R.string.toast_pkg_removed, pkg), Toast.LENGTH_SHORT).show()
-                        renderActiveAndGeneralTabs()
-                    }
-                    .setNegativeButton(getString(R.string.btn_cancel), null)
-                    .show()
-            }
-            .setPositiveButton(getString(R.string.btn_add_package)) { _, _ -> showAddExcludedPackageDialog() }
-            .setNegativeButton(getString(R.string.btn_close), null)
-            .show()
+        changelogBadgeManager.dismissBadge(ChangelogBadgeManager.BADGE_SAFE_MODE_APP_PICKER)
+        refreshTabTitles()
+        ExcludedAppsPickerDialog.show(
+            context = this,
+            lifecycleScope = lifecycleScope,
+            preferences = preferences,
+            palette = palette,
+            onChanged = {
+                renderTab(TAB_MORE)
+                renderTab(TAB_GENERAL)
+            },
+            onRequestManualAdd = { showAddExcludedPackageDialog() }
+        )
     }
 
     private fun showAddExcludedPackageDialog() {
@@ -604,6 +998,7 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
         TAB_APPEARANCE -> DonationReminderManager.GateDestination.APPEARANCE_THEME_CUSTOMIZATION
         TAB_TRANSLATION -> DonationReminderManager.GateDestination.BASIC_TRANSLATION_SETTINGS
         TAB_SEARCH -> DonationReminderManager.GateDestination.SEARCH_SETTINGS_MAIN
+        TAB_DETECTION -> DonationReminderManager.GateDestination.GENERAL_DASHBOARD
         TAB_MORE -> DonationReminderManager.GateDestination.SAFE_MODE_AND_PRIVACY
         else -> DonationReminderManager.GateDestination.GENERAL_DASHBOARD
     }
@@ -612,11 +1007,12 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
         private const val TAB_GENERAL = 0
         private const val TAB_TRANSLATION = 1
         private const val TAB_SEARCH = 2
-        private const val TAB_SELECTION = 3
-        private const val TAB_PANEL = 4
-        private const val TAB_APPEARANCE = 5
-        private const val TAB_MORE = 6
-        private const val TAB_COUNT = 7
+        private const val TAB_DETECTION = 3
+        private const val TAB_SELECTION = 4
+        private const val TAB_PANEL = 5
+        private const val TAB_APPEARANCE = 6
+        private const val TAB_MORE = 7
+        private const val TAB_COUNT = 8
         private const val STATE_ACTIVE_TAB = "state_active_tab"
     }
 }

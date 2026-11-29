@@ -335,6 +335,10 @@ class ExtremeStressAndEdgeCaseTest {
         val manager = DonationReminderManager(storage, clockMs = { now })
         manager.recordFirstUsageIfNeeded()
 
+        // Fresh install must remain silent during the initial 72-hour grace window (Update-07)
+        assertEquals(AccessDecision.AllowImmediately, manager.evaluateAccess(GateDestination.SEARCH_SETTINGS_MAIN))
+        now += 72 * hourMs
+
         // 100x dismiss / back / donate spam must NEVER reset cooldown
         repeat(100) {
             assertTrue(manager.evaluateAccess(GateDestination.SEARCH_SETTINGS_MAIN) is AccessDecision.ShowReminder)

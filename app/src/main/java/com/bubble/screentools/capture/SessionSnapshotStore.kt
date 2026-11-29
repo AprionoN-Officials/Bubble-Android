@@ -12,9 +12,15 @@ object SessionSnapshotStore {
     data class SnapshotPayload(
         val screenshot: Bitmap?,
         val assistTextBlocks: List<TextBlockResult>,
-        val foregroundPackage: String?
-    )
+        val foregroundPackage: String?,
+        val createdAtMs: Long = System.currentTimeMillis()
+    ) {
+        fun isStale(nowMs: Long = System.currentTimeMillis()): Boolean {
+            return (nowMs - createdAtMs) > MAX_PAYLOAD_AGE_MS
+        }
+    }
 
+    private const val MAX_PAYLOAD_AGE_MS = 15_000L
     private val lock = Any()
     private var pendingPayload: SnapshotPayload? = null
 
@@ -32,6 +38,11 @@ object SessionSnapshotStore {
         synchronized(lock) {
             val payload = pendingPayload
             pendingPayload = null
+            if (payload != null && payload.isStale()) {
+                val bmp = payload.screenshot
+                if (bmp != null && !bmp.isRecycled) bmp.recycle()
+                return null
+            }
             return payload
         }
     }

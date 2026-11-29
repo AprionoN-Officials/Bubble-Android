@@ -251,6 +251,17 @@ class SelectionOverlayView @JvmOverloads constructor(
         invalidate()
     }
 
+    fun clearSelection() {
+        selectionRect.setEmpty()
+        freeformPath.reset()
+        freeformPoints.clear()
+        reusableShapePath.reset()
+        activeHandle = SelectionGestureHandler.HandleType.NONE
+        isDrawingNew = false
+        hasMovedSignificantly = false
+        invalidate()
+    }
+
     private fun updateFillPaint() {
         fillPaint.color = if (fillOpacity <= 0.005f) {
             Color.TRANSPARENT

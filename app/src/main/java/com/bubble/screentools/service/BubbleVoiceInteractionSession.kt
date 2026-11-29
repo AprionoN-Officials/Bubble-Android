@@ -44,6 +44,11 @@ class BubbleVoiceInteractionSession(context: Context) : VoiceInteractionSession(
 
     override fun onShow(args: Bundle?, showFlags: Int) {
         super.onShow(args, showFlags)
+        // Always terminate any lingering previous overlay/assistant session so old scans never reopen
+        BubbleAssistantActivity.finishActiveSession()
+        BubbleAccessibilityService.dismissActiveOverlay()
+        SessionSnapshotStore.clear()
+
         // Reset session state
         capturedScreenshot?.let { if (!it.isRecycled) it.recycle() }
         capturedScreenshot = null
@@ -205,10 +210,16 @@ class BubbleVoiceInteractionSession(context: Context) : VoiceInteractionSession(
         val width = node.width
         val height = node.height
 
-        val rawText = (node.text ?: node.contentDescription)?.toString()?.trim()
-        if (!rawText.isNullOrEmpty() && rawText.length <= 600 && width > 4 && height > 4) {
+        val hasDirectText = !node.text.isNullOrBlank()
+        // Never treat non-leaf container contentDescription (WebView/ScrollView/etc.) as a giant text box
+        val rawText = when {
+            hasDirectText -> node.text?.toString()?.trim()
+            node.childCount == 0 -> node.contentDescription?.toString()?.trim()
+            else -> null
+        }
+        if (!rawText.isNullOrEmpty() && rawText.length <= 600 && width > 6 && height > 6) {
             val key = "$rawText@$absLeft,$absTop"
-            if ((node.childCount == 0 || !node.text.isNullOrBlank()) && seen.add(key)) {
+            if (seen.add(key)) {
                 out.add(
                     TextBlockResult(
                         text = rawText,

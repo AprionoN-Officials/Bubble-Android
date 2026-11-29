@@ -43,24 +43,37 @@ class ScreenTextExtractor {
         if (node.isPassword) return
 
         if (node.isVisibleToUser) {
-            val rawText = (node.text ?: node.contentDescription)?.toString()?.trim()
+            val hasDirectText = !node.text.isNullOrBlank()
+            // Never extract contentDescription from container views (e.g. WebView/ScrollView) -> prevents giant empty boxes
+            val rawText = when {
+                hasDirectText -> node.text?.toString()?.trim()
+                node.childCount == 0 -> node.contentDescription?.toString()?.trim()
+                else -> null
+            }
             if (!rawText.isNullOrEmpty() && rawText.length <= 600) {
                 val bounds = Rect()
                 node.getBoundsInScreen(bounds)
                 val rectF = RectF(bounds)
-                val intersects = entireScreen || RectF.intersects(rectF, region.bounds)
+                val withinScope = entireScreen || TextBlockRegionFilter.isFallbackBoxStrictlyWithinRegion(
+                    boxLeft = rectF.left,
+                    boxTop = rectF.top,
+                    boxRight = rectF.right,
+                    boxBottom = rectF.bottom,
+                    regionLeft = region.bounds.left,
+                    regionTop = region.bounds.top,
+                    regionRight = region.bounds.right,
+                    regionBottom = region.bounds.bottom,
+                    marginPx = 8f
+                )
                 val key = "$rawText@${bounds.left},${bounds.top}"
-                if (intersects && bounds.width() > 4 && bounds.height() > 4 && seen.add(key)) {
-                    // Prefer leaf-level text nodes to avoid duplicating container summaries
-                    if (node.childCount == 0 || !node.text.isNullOrBlank()) {
-                        out.add(
-                            TextBlockResult(
-                                text = rawText,
-                                boundingBox = rectF,
-                                fromAccessibility = true
-                            )
+                if (withinScope && bounds.width() > 6 && bounds.height() > 6 && seen.add(key)) {
+                    out.add(
+                        TextBlockResult(
+                            text = rawText,
+                            boundingBox = rectF,
+                            fromAccessibility = true
                         )
-                    }
+                    )
                 }
             }
         }

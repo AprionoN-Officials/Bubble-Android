@@ -1,12 +1,19 @@
 package com.bubble.screentools.ui.main.tabs
 
 import android.content.Context
+import android.content.res.ColorStateList
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
+import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
+import androidx.core.content.ContextCompat
 import com.bubble.screentools.BuildConfig
 import com.bubble.screentools.R
 import com.bubble.screentools.data.BubblePreferences
+import com.bubble.screentools.data.ChangelogBadgeManager
 import com.bubble.screentools.model.UpdateCheckInterval
 import com.bubble.screentools.theme.ThemePaletteGenerator
 import com.bubble.screentools.ui.main.UiKit
@@ -35,8 +42,14 @@ object MoreTabBuilder {
         fun onOpenUpdateRelease(update: UpdateManager.CheckResult.UpdateAvailable)
         fun onOpenUrl(url: String)
         fun onUpdateScheduleChanged()
+        fun onShowWhatsNew()
         fun onOpenExcludedApps()
         fun onClearCache()
+        fun onExportSettingsBackup()
+        fun onImportSettingsBackup()
+        fun onOpenDiagnosticLogs()
+        fun onExportDiagnosticLogs()
+        fun onDismissBadge(badgeKey: String)
     }
 
     fun render(
@@ -45,6 +58,8 @@ object MoreTabBuilder {
         preferences: BubblePreferences,
         palette: ThemePaletteGenerator.BubblePalette,
         updateUiState: UpdateUiState,
+        badgeManager: ChangelogBadgeManager,
+        diagnosticLogCount: Int,
         callbacks: Callbacks
     ) {
         container.removeAllViews()
@@ -145,6 +160,21 @@ object MoreTabBuilder {
             updBox.addView(row)
         }
 
+        updBox.addView(
+            UiKit.createPillButton(
+                context,
+                context.getString(R.string.btn_whats_new),
+                UiKit.ButtonVariant.TONAL,
+                palette,
+                callbacks::onShowWhatsNew
+            ).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(8f) }
+            }
+        )
+
         updBox.addView(UiKit.createDivider(context, palette))
         updBox.addView(UiKit.createSwitchRow(context, context.getString(R.string.switch_auto_update), preferences.autoUpdateCheckEnabled, palette) {
             preferences.autoUpdateCheckEnabled = it
@@ -180,7 +210,7 @@ object MoreTabBuilder {
         )
         container.addView(updCard)
 
-        // 2. Privacy & Safe Mode Card
+        // 2. Privacy & Safe Mode Card (single centralized home for Safe Mode & Excluded Apps)
         val (privCard, privBox) = UiKit.createExpressiveCard(context, palette)
         privBox.addView(UiKit.createSectionTitle(context, context.getString(R.string.section_privacy), palette))
         privBox.addView(
@@ -195,14 +225,7 @@ object MoreTabBuilder {
                 callbacks.onChanged()
             }
         )
-        val privRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-            isBaselineAligned = false
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                .apply { topMargin = dp(10f) }
-        }
-        privRow.addView(
+        privBox.addView(
             UiKit.createPillButton(
                 context,
                 context.getString(R.string.btn_excluded_apps_fmt, preferences.excludedPackages.size),
@@ -210,10 +233,63 @@ object MoreTabBuilder {
                 palette,
                 callbacks::onOpenExcludedApps
             ).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(10f) }
+            }
+        )
+        container.addView(privCard)
+
+        // 3. Storage, Backup & Diagnostics Card (JSON Backup + Clear Cache + Privacy-Safe Diagnostic Logs)
+        val (bakCard, bakBox) = UiKit.createExpressiveCard(context, palette)
+        bakBox.addView(
+            UiKit.createSectionHeaderRow(
+                context = context,
+                text = context.getString(R.string.section_storage_backup_diagnostics),
+                palette = palette,
+                showNewBadge = badgeManager.isBadgeVisible(ChangelogBadgeManager.BADGE_BACKUP_AND_LOGS)
+            )
+        )
+        bakBox.addView(UiKit.createSubtitle(context, context.getString(R.string.backup_restore_subtitle), palette))
+        val bakRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isBaselineAligned = false
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(4f) }
+        }
+        bakRow.addView(
+            UiKit.createPillButton(
+                context,
+                context.getString(R.string.btn_export_backup),
+                UiKit.ButtonVariant.TONAL,
+                palette
+            ) {
+                callbacks.onDismissBadge(ChangelogBadgeManager.BADGE_BACKUP_AND_LOGS)
+                callbacks.onExportSettingsBackup()
+            }.apply {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(6f) }
             }
         )
-        privRow.addView(
+        bakRow.addView(
+            UiKit.createPillButton(
+                context,
+                context.getString(R.string.btn_import_backup),
+                UiKit.ButtonVariant.OUTLINED,
+                palette
+            ) {
+                callbacks.onDismissBadge(ChangelogBadgeManager.BADGE_BACKUP_AND_LOGS)
+                callbacks.onImportSettingsBackup()
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = dp(6f) }
+            }
+        )
+        bakBox.addView(bakRow)
+
+        bakBox.addView(
             UiKit.createPillButton(
                 context,
                 context.getString(R.string.btn_clear_cache),
@@ -221,27 +297,161 @@ object MoreTabBuilder {
                 palette,
                 callbacks::onClearCache
             ).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = dp(8f) }
+            }
+        )
+
+        bakBox.addView(UiKit.createDivider(context, palette))
+        bakBox.addView(UiKit.createLabel(context, context.getString(R.string.label_diagnostic_logs), palette))
+        bakBox.addView(UiKit.createSubtitle(context, context.getString(R.string.diagnostic_logs_subtitle), palette))
+
+        val logRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isBaselineAligned = false
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        }
+        logRow.addView(
+            UiKit.createPillButton(
+                context,
+                context.getString(R.string.btn_view_logs_fmt, diagnosticLogCount),
+                UiKit.ButtonVariant.TONAL,
+                palette
+            ) {
+                callbacks.onDismissBadge(ChangelogBadgeManager.BADGE_BACKUP_AND_LOGS)
+                callbacks.onOpenDiagnosticLogs()
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(6f) }
+            }
+        )
+        logRow.addView(
+            UiKit.createPillButton(
+                context,
+                context.getString(R.string.btn_export_logs),
+                UiKit.ButtonVariant.OUTLINED,
+                palette
+            ) {
+                callbacks.onDismissBadge(ChangelogBadgeManager.BADGE_BACKUP_AND_LOGS)
+                callbacks.onExportDiagnosticLogs()
+            }.apply {
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = dp(6f) }
             }
         )
-        privBox.addView(privRow)
-        container.addView(privCard)
+        bakBox.addView(logRow)
+        container.addView(bakCard)
 
-        // 4. About Bubble Card
+        // 4. About Bubble Card (Centered GitHub + Telegram Logos & Developer Credit)
         val (aboutCard, aboutBox) = UiKit.createExpressiveCard(context, palette)
-        aboutBox.addView(UiKit.createSectionTitle(context, context.getString(R.string.section_about), palette))
+        aboutBox.addView(UiKit.createSectionTitle(context, context.getString(R.string.section_about), palette).apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        })
         aboutBox.addView(TextView(context).apply {
             text = context.getString(R.string.about_summary)
             textSize = 13f
+            gravity = Gravity.CENTER_HORIZONTAL
             setLineSpacing(dp(3f).toFloat(), 1f)
             setTextColor(palette.onSurfaceVariant)
-            setPadding(0, 0, 0, dp(10f))
+            setPadding(dp(4f), dp(2f), dp(4f), dp(14f))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
         })
-        aboutBox.addView(
-            UiKit.createPillButton(context, context.getString(R.string.btn_view_github), UiKit.ButtonVariant.TONAL, palette) {
-                callbacks.onOpenUrl(UpdateManager.REPO_URL)
+
+        // Centered GitHub & Telegram Logo Buttons
+        val socialRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { bottomMargin = dp(14f) }
+        }
+
+        fun createSocialIconButton(iconRes: Int, contentDesc: String, onClick: () -> Unit): ImageButton {
+            val bg = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(palette.primaryContainer)
+                setStroke(dp(1f), palette.outlineVariant)
             }
+            return ImageButton(context).apply {
+                setImageDrawable(ContextCompat.getDrawable(context, iconRes))
+                imageTintList = ColorStateList.valueOf(palette.onPrimaryContainer)
+                background = bg
+                scaleType = ImageView.ScaleType.CENTER_INSIDE
+                val pad = dp(13f)
+                setPadding(pad, pad, pad, pad)
+                contentDescription = contentDesc
+                isClickable = true
+                isFocusable = true
+                layoutParams = LinearLayout.LayoutParams(dp(52f), dp(52f)).apply {
+                    marginStart = dp(10f)
+                    marginEnd = dp(10f)
+                }
+                setOnClickListener { onClick() }
+            }
+        }
+
+        socialRow.addView(
+            createSocialIconButton(
+                iconRes = R.drawable.ic_github,
+                contentDesc = context.getString(R.string.about_github_cd)
+            ) { callbacks.onOpenUrl(UpdateManager.REPO_URL) }
         )
+        socialRow.addView(
+            createSocialIconButton(
+                iconRes = R.drawable.ic_telegram,
+                contentDesc = context.getString(R.string.about_telegram_cd)
+            ) { callbacks.onOpenUrl(UpdateManager.TELEGRAM_URL) }
+        )
+        aboutBox.addView(socialRow)
+
+        aboutBox.addView(UiKit.createDivider(context, palette))
+
+        // Centered Developer Name: Apriono Nurhakim
+        aboutBox.addView(TextView(context).apply {
+            text = context.getString(R.string.about_developer_label)
+            textSize = 11.5f
+            gravity = Gravity.CENTER_HORIZONTAL
+            setTextColor(palette.onSurfaceVariant)
+            setPadding(0, dp(4f), 0, dp(2f))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        })
+        aboutBox.addView(TextView(context).apply {
+            text = context.getString(R.string.about_developer_name)
+            textSize = 16f
+            gravity = Gravity.CENTER_HORIZONTAL
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(palette.onSurface)
+            setPadding(0, 0, 0, dp(2f))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        })
+        aboutBox.addView(TextView(context).apply {
+            text = "Bubble v${BuildConfig.VERSION_NAME}"
+            textSize = 12f
+            gravity = Gravity.CENTER_HORIZONTAL
+            setTextColor(palette.onSurfaceVariant)
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+        })
         container.addView(aboutCard)
     }
 }

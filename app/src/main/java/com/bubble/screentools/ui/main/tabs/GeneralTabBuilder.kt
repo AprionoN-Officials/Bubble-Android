@@ -24,10 +24,10 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
  * Tab 0 — General / Umum:
- * - Safe Mode Notice Banner (when triggered)
+ * - Safe Mode Notice Banner (when triggered, with quick jump to More -> Privacy & Safe Mode)
  * - Status & Activation Card (100% real OS checks, Try Bubble Now, Default Assistant, Accessibility, Overlay Permission)
- * - Quick Settings & Core Preferences Card (App Interface Language, Default Action Mode, Auto-Scan QR,
- *   Auto-Detect Links, Safe Mode toggle, Excluded Apps, Quick jumps, Usage Guide)
+ * - Quick Settings Card (App Interface Language, Default Action Mode, Quick Jumps, Usage Guide)
+ * - Smart Content Detection Card (Auto-Scan QR, Auto-Detect Links — ready for future auto detectors)
  * - Live Action Panel Preview Card reflecting the user's current saved Action Panel config
  */
 object GeneralTabBuilder {
@@ -39,8 +39,6 @@ object GeneralTabBuilder {
         fun onOpenOverlayPermission()
         fun onRequestLegacyCapture()
         fun onNavigateToTab(tabIndex: Int)
-        fun onSafeModeToggled(enabled: Boolean)
-        fun onOpenExcludedApps()
         fun onAppLanguageChanged(langCode: String)
         fun onGeneralSettingsChanged()
     }
@@ -65,6 +63,22 @@ object GeneralTabBuilder {
                 textSize = 13f
                 setTextColor(palette.onPrimaryContainer)
             })
+            noticeBox.addView(
+                UiKit.createPillButton(
+                    context,
+                    context.getString(R.string.section_privacy),
+                    UiKit.ButtonVariant.TEXT,
+                    palette
+                ) { callbacks.onNavigateToTab(7) }.apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        gravity = Gravity.END
+                        topMargin = dp(4f)
+                    }
+                }
+            )
             container.addView(noticeCard)
         }
 
@@ -130,6 +144,8 @@ object GeneralTabBuilder {
         // Two-button activation row
         val actRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isBaselineAligned = false
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -143,7 +159,7 @@ object GeneralTabBuilder {
                 palette,
                 callbacks::onOpenDefaultAssistant
             ).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                     marginEnd = dp(6f)
                 }
             }
@@ -156,7 +172,7 @@ object GeneralTabBuilder {
                 palette,
                 callbacks::onOpenAccessibility
             ).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                     marginStart = dp(6f)
                 }
             }
@@ -208,10 +224,12 @@ object GeneralTabBuilder {
                 items = listOf(
                     LocaleHelper.LANG_SYSTEM to context.getString(R.string.app_lang_system),
                     LocaleHelper.LANG_ENGLISH to context.getString(R.string.app_lang_english),
-                    LocaleHelper.LANG_INDONESIAN to context.getString(R.string.app_lang_indonesian)
+                    LocaleHelper.LANG_INDONESIAN to context.getString(R.string.app_lang_indonesian),
+                    LocaleHelper.LANG_ARABIC to context.getString(R.string.app_lang_arabic)
                 ),
                 selected = preferences.appLanguageCode,
-                palette = palette
+                palette = palette,
+                scrollable = true
             ) { code ->
                 callbacks.onAppLanguageChanged(code)
             }
@@ -236,47 +254,14 @@ object GeneralTabBuilder {
 
         quickBox.addView(UiKit.createDivider(context, palette))
 
-        // Auto-Scan QR & Auto-Detect Links (moved from More + new Auto-Link Detection)
-        quickBox.addView(
-            UiKit.createSwitchRow(
-                context = context,
-                label = context.getString(R.string.switch_auto_qr),
-                checked = preferences.autoQrScanEnabled,
-                palette = palette,
-                subtitle = context.getString(R.string.auto_qr_subtitle)
-            ) { preferences.autoQrScanEnabled = it }
-        )
-        quickBox.addView(
-            UiKit.createSwitchRow(
-                context = context,
-                label = context.getString(R.string.switch_auto_link_detect),
-                checked = preferences.autoLinkDetectEnabled,
-                palette = palette,
-                subtitle = context.getString(R.string.auto_link_detect_subtitle)
-            ) { preferences.autoLinkDetectEnabled = it }
-        )
-
-        quickBox.addView(UiKit.createDivider(context, palette))
-
-        // Safe Mode toggle & quick jumps
-        quickBox.addView(
-            UiKit.createSwitchRow(
-                context = context,
-                label = context.getString(R.string.switch_safe_mode),
-                checked = preferences.safeModeEnabled,
-                palette = palette,
-                subtitle = context.getString(R.string.safe_mode_subtitle)
-            ) { checked ->
-                callbacks.onSafeModeToggled(checked)
-            }
-        )
-
         val quickRow1 = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isBaselineAligned = false
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = dp(6f); bottomMargin = dp(6f) }
+            ).apply { topMargin = dp(4f); bottomMargin = dp(8f) }
         }
         quickRow1.addView(
             UiKit.createPillButton(
@@ -285,7 +270,7 @@ object GeneralTabBuilder {
                 UiKit.ButtonVariant.TONAL,
                 palette
             ) { callbacks.onNavigateToTab(1) }.apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                     marginEnd = dp(6f)
                 }
             }
@@ -297,7 +282,7 @@ object GeneralTabBuilder {
                 UiKit.ButtonVariant.TONAL,
                 palette
             ) { callbacks.onNavigateToTab(2) }.apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                     marginStart = dp(6f)
                 }
             }
@@ -306,16 +291,21 @@ object GeneralTabBuilder {
 
         val quickRow2 = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isBaselineAligned = false
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
         }
         quickRow2.addView(
             UiKit.createPillButton(
                 context,
-                context.getString(R.string.btn_excluded_apps_fmt, preferences.excludedPackages.size),
-                UiKit.ButtonVariant.OUTLINED,
-                palette,
-                callbacks::onOpenExcludedApps
-            ).apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                context.getString(R.string.tab_detection),
+                UiKit.ButtonVariant.TONAL,
+                palette
+            ) { callbacks.onNavigateToTab(3) }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                     marginEnd = dp(6f)
                 }
             }
@@ -333,7 +323,7 @@ object GeneralTabBuilder {
                     .setPositiveButton(context.getString(R.string.btn_close), null)
                     .show()
             }.apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply {
                     marginStart = dp(6f)
                 }
             }
@@ -369,7 +359,7 @@ object GeneralTabBuilder {
                 activeMode = preferences.lastActionMode,
                 themeAccentColor = accent
             )
-            onActionButtonClick = { callbacks.onNavigateToTab(4) }
+            onActionButtonClick = { callbacks.onNavigateToTab(5) }
         }
         stage.addView(
             panelPreview,
@@ -388,7 +378,7 @@ object GeneralTabBuilder {
                 context.getString(R.string.tab_panel),
                 UiKit.ButtonVariant.TEXT,
                 palette
-            ) { callbacks.onNavigateToTab(4) }.apply {
+            ) { callbacks.onNavigateToTab(5) }.apply {
                 layoutParams = LinearLayout.LayoutParams(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT

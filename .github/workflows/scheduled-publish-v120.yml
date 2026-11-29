@@ -1,0 +1,83 @@
+name: Scheduled Publish Release v1.2.0
+
+on:
+  schedule:
+    # 1 December 2026 at 12:00 WIB (UTC+7) = 05:00 UTC
+    - cron: "0 5 1 12 *"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Draft release tag to publish"
+        required: true
+        default: "v1.2.0"
+        type: string
+      close_issues:
+        description: "Close completed v1.2.0 issues after publishing"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  publish-draft-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check target release year (prevent re-trigger in future years)
+        id: guard
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            YEAR="$(date -u +%Y)"
+            if [ "$YEAR" != "2026" ]; then
+              echo "Skipping scheduled run outside target year 2026 (current: $YEAR)."
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Publish Draft GitHub Release v1.2.0
+        id: publish
+        if: steps.guard.outputs.should_run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TARGET_TAG: ${{ github.event.inputs.tag || 'v1.2.0' }}
+        run: |
+          RELEASE_ID="$(gh api "repos/${REPO}/releases?per_page=20" \
+            --jq ".[] | select(.draft == true and .tag_name == \"${TARGET_TAG}\") | .id" | head -n 1)"
+
+          if [ -z "$RELEASE_ID" ]; then
+            echo "No draft release found for tag ${TARGET_TAG} (already published or not created yet)."
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "Publishing draft release ID=${RELEASE_ID} for tag ${TARGET_TAG}..."
+          gh api -X PATCH "repos/${REPO}/releases/${RELEASE_ID}" \
+            -F draft=false \
+            -f make_latest=true >/dev/null
+
+          echo "published=true" >> "$GITHUB_OUTPUT"
+          echo "Successfully published https://github.com/${REPO}/releases/tag/${TARGET_TAG}"
+
+      - name: Close completed v1.2.0 GitHub Issues
+        if: steps.publish.outputs.published == 'true' && (github.event_name == 'schedule' || github.event.inputs.close_issues == 'true')
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          TARGET_TAG: ${{ github.event.inputs.tag || 'v1.2.0' }}
+        run: |
+          RELEASE_URL="https://github.com/${REPO}/releases/tag/${TARGET_TAG}"
+          COMMENT="Released in **Bubble Android ${TARGET_TAG}**! Download the official APKs (< 20 MB) here: ${RELEASE_URL}"
+
+          # Close completed v1.2.0 issues (#4 Community Localization stays open as ongoing tracker)
+          for ISSUE_NUM in 5 6 7 9 10 11 12 13 14 15; do
+            STATE="$(gh issue view "$ISSUE_NUM" --repo "$REPO" --json state --jq '.state' 2>/dev/null || echo '')"
+            if [ "$STATE" = "OPEN" ]; then
+              gh issue edit "$ISSUE_NUM" --repo "$REPO" --remove-label "status: ready for release" --remove-label "status: in progress" --add-label "status: completed" 2>/dev/null || true
+              gh issue close "$ISSUE_NUM" --repo "$REPO" --comment "$COMMENT" || true
+            fi
+          done

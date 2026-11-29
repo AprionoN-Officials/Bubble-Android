@@ -3,6 +3,7 @@ package com.bubble.screentools.ui.overlay
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
 import android.util.AttributeSet
@@ -13,9 +14,9 @@ import com.bubble.screentools.model.TextBlockResult
 import com.bubble.screentools.util.ScreenLinkDetector
 
 /**
- * Interactive full-screen text & link highlight overlay (Live Text / Select & Copy without Google Lens).
- * Draws tappable highlight chips over detected on-screen text blocks, visually distinguishing
- * blocks containing URLs/links with cyan accent framing and an underline indicator.
+ * Interactive text & link highlight overlay (Live Text / Select & Copy without Google Lens).
+ * Scopes highlights to the active selection region when provided, dims outside the scope,
+ * and distinguishes URL/link blocks with cyan accent framing and an underline indicator.
  */
 class SelectableTextOverlayView @JvmOverloads constructor(
     context: Context,
@@ -29,6 +30,7 @@ class SelectableTextOverlayView @JvmOverloads constructor(
     var listener: OnTextSelectionChangedListener? = null
 
     private var blocks: List<TextBlockResult> = emptyList()
+    private var scopeBounds: RectF? = null
     private var linkBlockIndices: Set<Int> = emptySet()
     private val selectedIndices = LinkedHashSet<Int>()
 
@@ -38,8 +40,25 @@ class SelectableTextOverlayView @JvmOverloads constructor(
     private val reusableBox = RectF()
 
     private val dimPaint = Paint().apply {
-        color = Color.argb(90, 0, 0, 0)
+        color = Color.argb(95, 0, 0, 0)
         style = Paint.Style.FILL
+    }
+
+    private val outsideScopeDimPaint = Paint().apply {
+        color = Color.argb(145, 0, 0, 0)
+        style = Paint.Style.FILL
+    }
+
+    private val insideScopeDimPaint = Paint().apply {
+        color = Color.argb(42, 0, 0, 0)
+        style = Paint.Style.FILL
+    }
+
+    private val scopeBorderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.argb(175, 100, 181, 246)
+        style = Paint.Style.STROKE
+        strokeWidth = 2.0f * density
+        pathEffect = DashPathEffect(floatArrayOf(8f * density, 5f * density), 0f)
     }
 
     private val unselectedFillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -81,8 +100,9 @@ class SelectableTextOverlayView @JvmOverloads constructor(
         strokeWidth = 2.2f * density
     }
 
-    fun setDetectedBlocks(newBlocks: List<TextBlockResult>) {
+    fun setDetectedBlocks(newBlocks: List<TextBlockResult>, scopeRect: RectF? = null) {
         blocks = newBlocks
+        scopeBounds = scopeRect?.takeIf { !it.isEmpty }?.let { RectF(it) }
         linkBlockIndices = buildSet {
             newBlocks.forEachIndexed { idx, block ->
                 if (ScreenLinkDetector.containsLink(block.text)) {
@@ -104,6 +124,8 @@ class SelectableTextOverlayView @JvmOverloads constructor(
         notifySelectionChanged()
     }
 
+    fun isAllSelected(): Boolean = blocks.isNotEmpty() && selectedIndices.size == blocks.size
+
     fun clearSelection() {
         selectedIndices.clear()
         invalidate()
@@ -120,7 +142,24 @@ class SelectableTextOverlayView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), dimPaint)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val scope = scopeBounds
+        if (scope != null && !scope.isEmpty) {
+            // Dim outside the active selection scope so the user clearly sees the scoped area
+            val left = scope.left.coerceIn(0f, w)
+            val top = scope.top.coerceIn(0f, h)
+            val right = scope.right.coerceIn(left, w)
+            val bottom = scope.bottom.coerceIn(top, h)
+            if (top > 0f) canvas.drawRect(0f, 0f, w, top, outsideScopeDimPaint)
+            if (bottom < h) canvas.drawRect(0f, bottom, w, h, outsideScopeDimPaint)
+            if (left > 0f) canvas.drawRect(0f, top, left, bottom, outsideScopeDimPaint)
+            if (right < w) canvas.drawRect(right, top, w, bottom, outsideScopeDimPaint)
+            canvas.drawRect(left, top, right, bottom, insideScopeDimPaint)
+            canvas.drawRoundRect(scope, 10f * density, 10f * density, scopeBorderPaint)
+        } else {
+            canvas.drawRect(0f, 0f, w, h, dimPaint)
+        }
 
         for (i in blocks.indices) {
             reusableBox.set(blocks[i].boundingBox)

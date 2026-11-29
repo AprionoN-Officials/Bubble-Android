@@ -99,6 +99,31 @@
     <string name="models_separation_note">Impor dipisahkan sesuai runtime: (1) Paket terjemahan offline ML Kit (~30 MB/bahasa) dan (2) Model OCR Tesseract 5 .traineddata.</string>
     <string name="ocr_engine_tess_fmt">Mesin OCR: Tesseract (%1$s.traineddata) • %2$d model terpasang</string>
     <string name="ocr_engine_mlkit_fmt">Mesin OCR: ML Kit Play Services (Default) • %1$d model .traineddata terpasang</string>
+    <string name="ocr_engine_paddle_fmt">Mesin OCR: PaddleOCR ONNX (%1$s) • %2$d paket terpasang</string>
+    <string name="ocr_engine_paddle_missing">Mesin OCR: PaddleOCR ONNX (Unduh paket model untuk mengaktifkan)</string>
+    <string name="label_ocr_engine_selector">Mesin OCR</string>
+    <string name="ocr_mode_mlkit">ML Kit</string>
+    <string name="ocr_mode_paddle">PaddleOCR (ONNX)</string>
+    <string name="ocr_mode_tesseract">Tesseract 5</string>
+    <string name="btn_manage_paddle_ocr">Kelola Model PaddleOCR (ONNX)</string>
+    <string name="tab_paddle_onnx">PaddleOCR (ONNX)</string>
+    <string name="paddle_card_title">PaddleOCR Mobile (ONNX Runtime)</string>
+    <string name="paddle_card_desc">OCR neural scene-text (PP-OCRv4 DBNet + SVTR-LCNet) yang akurat untuk game, komik, dark mode, dan latar ramai. Berjalan berdampingan permanen dengan ML Kit &amp; Tesseract 5.</string>
+    <string name="switch_use_paddle_onnx">Gunakan PaddleOCR Mobile (ONNX Runtime)</string>
+    <string name="toast_paddle_need_model">Unduh model deteksi dan minimal satu paket bahasa terlebih dahulu.</string>
+    <string name="paddle_det_installed_fmt">Model Deteksi (PP-OCRv4): Terpasang (%1$s)</string>
+    <string name="paddle_det_missing">Model Deteksi (PP-OCRv4, ~4.7 MB): Belum terpasang</string>
+    <string name="btn_download_det">Unduh Det</string>
+    <string name="btn_import_custom_onnx">Impor .onnx</string>
+    <string name="dialog_import_paddle_title">Impor File PaddleOCR Kustom</string>
+    <string name="dialog_import_paddle_det">Model Deteksi (det.onnx)</string>
+    <string name="dialog_import_paddle_rec_dict">Model Rekognisi (rec.onnx) atau Kamus (.txt)</string>
+    <string name="toast_paddle_det_ok">Model deteksi PaddleOCR berhasil diunduh.</string>
+    <string name="toast_paddle_pack_ok">Paket PaddleOCR siap dipakai: %1$s</string>
+    <string name="toast_paddle_import_ok">File PaddleOCR berhasil diimpor: %1$s</string>
+    <string name="paddle_packs_header">Paket Bahasa Siap Unduh (On-Demand)</string>
+    <string name="paddle_pack_active_fmt">Aktif • Terpasang (%1$s)</string>
+    <string name="paddle_pack_installed_fmt">Terpasang (%1$s)</string>
     <string name="offline_storage_summary_fmt">Terunduh: %1$d paket (~%2$d MB)</string>
     <string name="btn_download_languages">Kelola Bahasa Offline</string>
     <string name="btn_import_ocr">Impor OCR (.traineddata)</string>
@@ -109,6 +134,9 @@
     <string name="translation_preview_badge">Preview Preprocessing Lokal (Ilustratif — terjemahan ML Kit berjalan langsung di layar)</string>
     <string name="translation_preview_input_label">Contoh Input OCR:</string>
     <string name="translation_preview_output_label">Hasil Pemrosesan Pipeline:</string>
+    <string name="translation_preview_sample_line1">Kerusakan Kriti| meningkatkan</string>
+    <string name="translation_preview_sample_line2" formatted="false">Penguasaan Elemen +25% pada</string>
+    <string name="translation_preview_sample_line3">adegan pertarungan multi-baris.</string>
 
     <!-- Search Segment -->
     <string name="section_visual_search">Mesin Pencari Gambar</string>
@@ -252,6 +280,7 @@
     <string name="app_lang_system">Sistem</string>
     <string name="app_lang_english">English</string>
     <string name="app_lang_indonesian">Indonesia</string>
+    <string name="app_lang_arabic">العربية (AR)</string>
     <string name="preview_primary_btn">Utama</string>
     <string name="preview_tonal_btn">Tonal</string>
     <string name="preview_outlined_btn">Garis</string>
@@ -312,6 +341,27 @@
 
     <string name="section_about">Tentang Bubble</string>
     <string name="about_summary" formatted="false">Bubble 100% gratis, tanpa iklan, tanpa paywall, tanpa akun, dan tanpa pelacakan. OCR, terjemahan offline, dan pembacaan QR berjalan lokal di perangkat Anda.</string>
+    <string name="about_developer_label">Developer</string>
+    <string name="about_developer_name">Apriono Nurhakim</string>
+    <string name="about_github_cd">Buka Repositori GitHub Bubble</string>
+    <string name="about_telegram_cd">Gabung Grup Telegram Bubble</string>
+    <string name="label_search_browser">Browser Pencarian (Ekstensi &amp; Private DNS)</string>
+    <string name="search_browser_active_fmt">Aktif: %1$s (Custom Tabs — mendukung ekstensi &amp; Private DNS browser Anda).</string>
+    <string name="search_browser_webview_subtitle">Aktif: WebView Bawaan Bubble (mode auto-upload lama tanpa ekstensi browser).</string>
+    <string name="search_browser_auto_privacy">Otomatis (Firefox / Brave)</string>
+    <string name="search_browser_system_default">Default Sistem</string>
+    <string name="search_browser_bubble_webview">WebView Bubble</string>
+    <string name="section_backup_restore">Backup &amp; Pulihkan Pengaturan (JSON)</string>
+    <string name="backup_restore_subtitle">Ekspor atau impor seluruh kustomisasi Bubble secara lokal lewat pemilih file Android (tanpa cloud, tanpa izin penyimpanan, tanpa data layar).</string>
+    <string name="btn_export_backup">Ekspor (.json)</string>
+    <string name="btn_import_backup">Impor (.json)</string>
+    <string name="toast_backup_exported">Cadangan pengaturan berhasil disimpan.</string>
+    <string name="toast_backup_export_failed">Gagal mengekspor cadangan pengaturan.</string>
+    <string name="toast_backup_invalid_fmt">File cadangan tidak valid: %1$s</string>
+    <string name="toast_backup_restored">Pengaturan berhasil dipulihkan.</string>
+    <string name="dialog_restore_title">Pulihkan Cadangan Pengaturan?</string>
+    <string name="dialog_restore_summary_fmt">Versi sumber: v%1$s\nDiekspor: %2$s\nBagian: %3$d • Aplikasi dikecualikan: %4$d\nMode tema: %5$s\n\nTerapkan pengaturan ini ke Bubble sekarang?</string>
+    <string name="btn_restore_now">Pulihkan</string>
 
     <!-- Donation Reminder (Exact Required Copy) -->
     <string name="donation_title">Terima kasih telah mencoba Bubble!</string>
@@ -324,7 +374,9 @@
 
     <!-- Overlay & Assistant UI -->
     <string name="overlay_select_text">Pilih Teks</string>
+    <string name="overlay_select_text_scanning">Pilih Teks…</string>
     <string name="overlay_select_text_count">Pilih Teks (%1$d)</string>
+    <string name="overlay_engine_ready_hint_fmt">Mesin diganti ke %1$s — ketuk Cari Gambar untuk memulai.</string>
     <string name="overlay_done">Selesai</string>
     <string name="overlay_copy">Salin</string>
     <string name="overlay_original">Asli</string>
@@ -406,4 +458,114 @@
     <string name="menu_open_in_app">Buka di Aplikasi</string>
     <string name="toast_image_not_found">Gambar tidak ditemukan.</string>
     <string name="toast_lens_not_installed">Aplikasi Google Lens belum terpasang di perangkat ini.</string>
+
+    <!-- Smart Translation Bridge Status -->
+    <string name="overlay_downloading_model_fmt">Mengunduh model bahasa (%1$s → %2$s)…</string>
+    <string name="overlay_model_missing_offline_fmt">Model bahasa offline belum diunduh (%1$s). Unduh di Manajer Bahasa Offline.</string>
+    <string name="overlay_no_text_in_selection">Tidak ada teks yang dapat dipilih di dalam area seleksi.</string>
+
+    <!-- Optional Offline Neural NMT (ONNX) -->
+    <string name="label_translation_engine_selector">Mesin Terjemahan Offline</string>
+    <string name="translator_mode_mlkit">ML Kit (Bawaan)</string>
+    <string name="translator_mode_neural_onnx">Neural NMT (ONNX)</string>
+    <string name="translator_engine_mlkit_fmt">Penerjemah aktif: ML Kit • Pack Neural NMT: %1$d</string>
+    <string name="translator_engine_neural_fmt">Penerjemah aktif: Neural NMT ONNX (%1$d pack • fallback ML Kit)</string>
+    <string name="translator_engine_neural_missing">Neural NMT dipilih — unduh minimal 1 pack di bawah untuk mengaktifkan.</string>
+    <string name="btn_manage_neural_nmt">Neural NMT (ONNX)</string>
+    <string name="tab_neural_nmt">Neural NMT (ONNX)</string>
+    <string name="nmt_card_title">Penerjemah Neural NMT Offline Opsional (Opus-MT ONNX)</string>
+    <string name="nmt_card_desc">Unduh model neural MarianMT / Opus-MT INT8 sesuai kebutuhan (tidak memberatkan APK). Mendukung pasangan langsung maupun pivot otomatis lewat Inggris (mis. JA → EN + EN → ID = JA → ID offline), dengan fallback otomatis ke ML Kit untuk pasangan lain.</string>
+    <string name="switch_use_neural_nmt">Utamakan Neural NMT Offline (ONNX)</string>
+    <string name="toast_nmt_need_pack">Unduh minimal 1 pack Neural NMT di bawah terlebih dahulu.</string>
+    <string name="nmt_packs_header">Daftar Pack Neural NMT (INT8 ONNX)</string>
+    <string name="nmt_pack_installed_fmt">Terpasang • %1$s • Siap offline</string>
+    <string name="nmt_downloading_step_fmt">Mengunduh berkas %1$d/%2$d…</string>
+    <string name="toast_nmt_pack_ok">Pack Neural NMT %1$s siap digunakan offline!</string>
+
+    <!-- Update-07: UX Polish, Download Guard, Changelog Badges & Privacy-Safe Diagnostics -->
+    <string name="badge_new_feature">Baru</string>
+    <string name="section_smart_detection">Deteksi Konten Cerdas</string>
+    <string name="smart_detection_subtitle">Detektor otomatis yang memindai layar atau area seleksi untuk tindakan cepat.</string>
+    <string name="section_translation_quality_display">Kualitas &amp; Tampilan Terjemahan</string>
+    <string name="switch_confirm_model_download">Konfirmasi sebelum mengunduh model bahasa</string>
+    <string name="confirm_model_download_subtitle">Tanyakan terlebih dahulu sebelum mengunduh model bahasa ML Kit (~30 MB) saat menerjemahkan.</string>
+    <string name="overlay_model_download_confirm_msg">Unduh model bahasa offline (%1$s, ~%2$d MB) untuk menerjemahkan?</string>
+    <string name="overlay_model_download_confirm_btn">Unduh (~%1$d MB)</string>
+    <string name="overlay_model_download_confirm_btn_default">Unduh</string>
+    <string name="overlay_downloading_model_single_fmt">Mengunduh model %1$s…</string>
+    <string name="btn_whats_new">Apa yang Baru di v1.2</string>
+    <string name="whats_new_title">Apa yang Baru di Bubble v%1$s</string>
+    <string name="whats_new_body">• Overlay Terjemahan Adaptif yang menyesuaikan warna latar layar\n• Mesin opsional Offline Neural NMT (ONNX) &amp; PaddleOCR (ONNX)\n• Deteksi Konten Cerdas: Email, Telepon, Satuan/Suhu &amp; Kurs Mata Uang Offline-First\n• Konfirmasi Unduh Model Bahasa (~30 MB) sebelum mengunduh otomatis\n• Cadangan &amp; Pulihkan Pengaturan JSON lokal + Auto Backup aman privasi\n• Penampil &amp; ekspor .txt Log Diagnostik bebas teks pribadi</string>
+    <string name="btn_got_it">Mengerti</string>
+    <string name="section_storage_backup_diagnostics">Penyimpanan, Cadangan &amp; Diagnostik</string>
+    <string name="label_diagnostic_logs">Log Diagnostik (Aman Privasi)</string>
+    <string name="diagnostic_logs_subtitle">Hanya mencatat metrik teknis (mesin, latensi, crash) — tidak pernah teks layar atau gambar.</string>
+    <string name="btn_view_logs_fmt">Lihat Log (%1$d)</string>
+    <string name="btn_export_logs">Ekspor (.txt)</string>
+    <string name="btn_copy_logs">Salin</string>
+    <string name="btn_clear_logs">Hapus</string>
+    <string name="dialog_diagnostic_logs_title">Log Diagnostik</string>
+    <string name="diagnostic_filter_all">Semua</string>
+    <string name="diagnostic_filter_errors">Error &amp; Peringatan</string>
+    <string name="diagnostic_logs_empty">Belum ada catatan diagnostik.</string>
+    <string name="toast_logs_exported">Laporan diagnostik berhasil diekspor.</string>
+    <string name="toast_logs_export_failed">Gagal mengekspor laporan diagnostik.</string>
+    <string name="toast_logs_cleared">Log diagnostik dibersihkan.</string>
+
+    <!-- Update-08: Smart Content Detection Expansion (Email, Phone, Units/Temp, Offline-First Currency) -->
+    <string name="smart_badge_email">EMAIL TERDETEKSI</string>
+    <string name="smart_badge_phone">NOMOR TELEPON</string>
+    <string name="smart_badge_temperature">KONVERSI SUHU</string>
+    <string name="smart_badge_unit">KONVERSI SATUAN</string>
+    <string name="smart_badge_currency">KURS MATA UANG (OFFLINE)</string>
+    <string name="smart_subtitle_email">Ketuk Kirim Email atau Salin alamat</string>
+    <string name="smart_subtitle_phone">Ketuk Telepon untuk membuka dialer atau Salin nomor</string>
+    <string name="smart_subtitle_unit_offline">Konversi pasti 100% offline</string>
+    <string name="smart_subtitle_currency_date_fmt">Kurs lokal offline • %1$s</string>
+    <string name="smart_more_items_fmt">+%1$d lainnya (ketuk)</string>
+    <string name="smart_action_send_email">Kirim Email</string>
+    <string name="smart_action_call">Telepon</string>
+    <string name="smart_action_copy_result">Salin Hasil</string>
+    <string name="smart_action_copy_full">Salin Lengkap</string>
+    <string name="smart_picker_title">Item Pintar Terdeteksi</string>
+    <string name="switch_auto_email_detect">Deteksi alamat email otomatis</string>
+    <string name="auto_email_detect_subtitle">Kirim email atau salin alamat email di layar secara cepat (100% offline).</string>
+    <string name="switch_auto_phone_detect">Deteksi nomor telepon otomatis</string>
+    <string name="auto_phone_detect_subtitle">Buka dialer atau salin nomor lokal &amp; internasional di layar (100% offline).</string>
+    <string name="switch_auto_unit_convert">Konverter satuan &amp; suhu cepat</string>
+    <string name="auto_unit_convert_subtitle">Konversi otomatis °C/°F/K, km/mi, cm/in, kg/lb, mph/km/h, dan L/gal secara offline.</string>
+    <string name="switch_auto_currency_convert">Konverter mata uang offline-first</string>
+    <string name="auto_currency_convert_subtitle">Konversi harga 100% offline dari cache kurs lokal (tanpa akses internet saat overlay).</string>
+    <string name="label_target_currency">Mata Uang Tujuan</string>
+    <string name="currency_rates_bundled_fmt">Kurs referensi bawaan (%1$s) • %2$d mata uang siap offline</string>
+    <string name="currency_rates_cached_fmt">Kurs tersimpan (%1$s) • %2$d mata uang siap offline</string>
+    <string name="switch_auto_currency_sync">Perbarui cache kurs otomatis (harian)</string>
+    <string name="auto_currency_sync_subtitle">Memperbarui cache kurs publik ~3 KB maks. 1× per 24 jam saat membuka pengaturan.</string>
+    <string name="btn_update_currency_rates">Perbarui Kurs</string>
+    <string name="btn_updating_currency_rates">Memperbarui…</string>
+    <string name="btn_more_currencies">Lainnya…</string>
+    <string name="dialog_pick_target_currency">Pilih Mata Uang Tujuan</string>
+    <string name="toast_currency_rates_updated_fmt">Berhasil memperbarui %1$d kurs offline (%2$s).</string>
+    <string name="toast_currency_rates_failed">Gagal memperbarui kurs. Kurs offline tersimpan tetap digunakan.</string>
+
+    <!-- Update-08b: Detection Tab, Cumulative NEW Pills, Safe Mode App Picker & Unified View-All Popup -->
+    <string name="tab_detection">Deteksi</string>
+    <string name="section_detection_qr_links">Kode QR &amp; Tautan Pintar</string>
+    <string name="section_detection_contacts">Deteksi Email &amp; Telepon</string>
+    <string name="section_detection_converters">Satuan, Suhu &amp; Kurs Offline</string>
+    <string name="whats_new_v11_highlights">Juga termasuk sejak v1.1:\n• Kustomisasi Panel Aksi &amp; Bentuk Seleksi\n• Tema Dinamis Material You &amp; Preset Warna\n• Pencarian Visual Multi-Mesin &amp; Pemblokir Iklan</string>
+    <string name="excluded_picker_count_fmt">%1$d aplikasi saat ini dikecualikan dari Bubble</string>
+    <string name="hint_search_installed_apps">Cari nama aplikasi atau paket…</string>
+    <string name="excluded_picker_no_match">Tidak ada aplikasi yang cocok.</string>
+    <string name="excluded_picker_not_installed">Belum terpasang</string>
+    <string name="btn_add_manual_pkg">+ Tambah Manual</string>
+    <string name="overlay_view_all_pill_fmt">Semua (%1$d) ▾</string>
+    <string name="overlay_all_detected_title_fmt">Semua Item Terdeteksi (%1$d)</string>
+    <string name="overlay_picker_copy_all">Salin Semua</string>
+    <string name="overlay_filter_links">Link</string>
+    <string name="overlay_filter_email">Email</string>
+    <string name="overlay_filter_phone">Telepon</string>
+    <string name="overlay_filter_units">Satuan</string>
+    <string name="overlay_filter_currency">Kurs</string>
+    <string name="smart_subtitle_currency_estimated_fmt">Estimasi kurs offline • %1$s</string>
 </resources>

@@ -9,6 +9,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.bubble.screentools.R
 import com.bubble.screentools.data.BubblePreferences
+import com.bubble.screentools.data.ChangelogBadgeManager
 import com.bubble.screentools.model.TranslationContextProfile
 import com.bubble.screentools.model.TranslationOverlayStyle
 import com.bubble.screentools.model.TranslationQualityMode
@@ -35,6 +36,7 @@ object TranslationTabBuilder {
         fun onChanged()
         fun onOpenOfflineLanguageManager(initialTab: Int)
         fun onDeleteUnusedOfflineModels()
+        fun onDismissBadge(badgeKey: String)
     }
 
     fun render(
@@ -43,6 +45,7 @@ object TranslationTabBuilder {
         preferences: BubblePreferences,
         palette: ThemePaletteGenerator.BubblePalette,
         offlineModels: Set<String>,
+        badgeManager: ChangelogBadgeManager,
         callbacks: Callbacks
     ) {
         container.removeAllViews()
@@ -217,27 +220,18 @@ object TranslationTabBuilder {
         langBox.addView(UiKit.createSwitchRow(context, context.getString(R.string.switch_translate_entire_screen), preferences.translateEntireScreen, palette) {
             preferences.translateEntireScreen = it
         })
-
-        langBox.addView(UiKit.createLabel(context, context.getString(R.string.label_overlay_style), palette))
-        langBox.addView(
-            UiKit.createChoiceChips(
-                context = context,
-                items = listOf(
-                    TranslationOverlayStyle.ADAPTIVE_COVER to context.getString(R.string.overlay_style_adaptive),
-                    TranslationOverlayStyle.SEMI_TRANSPARENT_BOX to context.getString(R.string.overlay_style_semi)
-                ),
-                selected = preferences.translationOverlayStyle,
-                palette = palette
-            ) {
-                preferences.translationOverlayStyle = it
-                callbacks.onChanged()
-            }
-        )
         container.addView(langCard)
 
-        // 2. Quality Mode & Context Processing Card
+        // 2. Quality Mode, Context Processing & Display Style Card
         val (qualCard, qualBox) = UiKit.createExpressiveCard(context, palette)
-        qualBox.addView(UiKit.createSectionTitle(context, context.getString(R.string.section_translation_quality), palette))
+        qualBox.addView(
+            UiKit.createSectionHeaderRow(
+                context = context,
+                text = context.getString(R.string.section_translation_quality_display),
+                palette = palette,
+                showNewBadge = badgeManager.isBadgeVisible(ChangelogBadgeManager.BADGE_ADAPTIVE_OVERLAY)
+            )
+        )
 
         val qMode = preferences.translationQualityMode
         qualBox.addView(
@@ -284,6 +278,24 @@ object TranslationTabBuilder {
                 callbacks.onChanged()
             }
         )
+
+        qualBox.addView(UiKit.createDivider(context, palette))
+        qualBox.addView(UiKit.createLabel(context, context.getString(R.string.label_overlay_style), palette))
+        qualBox.addView(
+            UiKit.createChoiceChips(
+                context = context,
+                items = listOf(
+                    TranslationOverlayStyle.ADAPTIVE_COVER to context.getString(R.string.overlay_style_adaptive),
+                    TranslationOverlayStyle.SEMI_TRANSPARENT_BOX to context.getString(R.string.overlay_style_semi)
+                ),
+                selected = preferences.translationOverlayStyle,
+                palette = palette
+            ) {
+                preferences.translationOverlayStyle = it
+                callbacks.onDismissBadge(ChangelogBadgeManager.BADGE_ADAPTIVE_OVERLAY)
+                callbacks.onChanged()
+            }
+        )
         qualBox.addView(TextView(context).apply {
             text = context.getString(R.string.translation_engine_limitation_note)
             textSize = 11.5f
@@ -294,24 +306,146 @@ object TranslationTabBuilder {
 
         // 3. Offline Models & Custom OCR Imports
         val (modelCard, modelBox) = UiKit.createExpressiveCard(context, palette)
-        modelBox.addView(UiKit.createSectionTitle(context, context.getString(R.string.section_models_imports), palette))
+        modelBox.addView(
+            UiKit.createSectionHeaderRow(
+                context = context,
+                text = context.getString(R.string.section_models_imports),
+                palette = palette,
+                showNewBadge = badgeManager.hasAnyVisibleBadge(
+                    listOf(
+                        ChangelogBadgeManager.BADGE_NEURAL_AND_PADDLE,
+                        ChangelogBadgeManager.BADGE_MODEL_DOWNLOAD_GUARD
+                    )
+                )
+            )
+        )
         modelBox.addView(UiKit.createSubtitle(context, context.getString(R.string.models_separation_note), palette))
 
         val tessModels = TesseractOcrManager.listInstalledModels(context)
-        val ocrStatusText = if (preferences.useTesseractOcr && preferences.activeTesseractLang.isNotBlank()) {
-            context.getString(R.string.ocr_engine_tess_fmt, preferences.activeTesseractLang, tessModels.size)
+        val paddlePacks = com.bubble.screentools.ocr.PaddleOnnxOcrManager.listInstalledPackIds(context)
+        val paddleDetReady = com.bubble.screentools.ocr.PaddleOnnxOcrManager.isDetectionModelInstalled(context)
+        val neuralNmtPacks = com.bubble.screentools.translation.NeuralNmtOnnxManager.listInstalledPackIds(context)
+
+        // Translation Engine Selector: ML Kit (Default) | Optional Offline Neural NMT (ONNX)
+        modelBox.addView(UiKit.createLabel(context, context.getString(R.string.label_translation_engine_selector), palette))
+        modelBox.addView(
+            UiKit.createChoiceChips(
+                context = context,
+                items = listOf(
+                    com.bubble.screentools.model.TranslationEngineMode.ML_KIT to context.getString(R.string.translator_mode_mlkit),
+                    com.bubble.screentools.model.TranslationEngineMode.NEURAL_ONNX to context.getString(R.string.translator_mode_neural_onnx)
+                ),
+                selected = preferences.translationEngineMode,
+                palette = palette,
+                scrollable = true
+            ) { picked ->
+                when (picked) {
+                    com.bubble.screentools.model.TranslationEngineMode.ML_KIT -> {
+                        preferences.translationEngineMode = picked
+                        callbacks.onChanged()
+                    }
+                    com.bubble.screentools.model.TranslationEngineMode.NEURAL_ONNX -> {
+                        if (neuralNmtPacks.isNotEmpty()) {
+                            preferences.translationEngineMode = picked
+                            callbacks.onChanged()
+                        } else {
+                            callbacks.onOpenOfflineLanguageManager(3)
+                        }
+                    }
+                }
+            }
+        )
+        val translatorStatusText = if (preferences.translationEngineMode == com.bubble.screentools.model.TranslationEngineMode.NEURAL_ONNX) {
+            if (neuralNmtPacks.isNotEmpty()) {
+                context.getString(R.string.translator_engine_neural_fmt, neuralNmtPacks.size)
+            } else {
+                context.getString(R.string.translator_engine_neural_missing)
+            }
         } else {
-            context.getString(R.string.ocr_engine_mlkit_fmt, tessModels.size)
+            context.getString(R.string.translator_engine_mlkit_fmt, neuralNmtPacks.size)
+        }
+        modelBox.addView(TextView(context).apply {
+            text = translatorStatusText
+            textSize = 12f
+            setTextColor(palette.onSurfaceVariant)
+            setPadding(0, dp(4f), 0, dp(8f))
+        })
+
+        // 3-Engine OCR Selector: ML Kit | PaddleOCR (ONNX) | Tesseract 5 (Permanent Built-in)
+        modelBox.addView(UiKit.createLabel(context, context.getString(R.string.label_ocr_engine_selector), palette))
+        modelBox.addView(
+            UiKit.createChoiceChips(
+                context = context,
+                items = listOf(
+                    com.bubble.screentools.model.OcrEngineMode.ML_KIT to context.getString(R.string.ocr_mode_mlkit),
+                    com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX to context.getString(R.string.ocr_mode_paddle),
+                    com.bubble.screentools.model.OcrEngineMode.TESSERACT to context.getString(R.string.ocr_mode_tesseract)
+                ),
+                selected = preferences.ocrEngineMode,
+                palette = palette,
+                scrollable = true
+            ) { picked ->
+                when (picked) {
+                    com.bubble.screentools.model.OcrEngineMode.ML_KIT -> {
+                        preferences.ocrEngineMode = picked
+                        callbacks.onChanged()
+                    }
+                    com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX -> {
+                        if (paddleDetReady && paddlePacks.isNotEmpty()) {
+                            if (!paddlePacks.contains(preferences.activePaddlePack)) {
+                                preferences.activePaddlePack = paddlePacks.first()
+                            }
+                            preferences.ocrEngineMode = picked
+                            callbacks.onChanged()
+                        } else {
+                            callbacks.onOpenOfflineLanguageManager(2)
+                        }
+                    }
+                    com.bubble.screentools.model.OcrEngineMode.TESSERACT -> {
+                        if (tessModels.isNotEmpty()) {
+                            if (preferences.activeTesseractLang.isBlank()) {
+                                preferences.activeTesseractLang = tessModels.first().code
+                            }
+                            preferences.ocrEngineMode = picked
+                            callbacks.onChanged()
+                        } else {
+                            callbacks.onOpenOfflineLanguageManager(1)
+                        }
+                    }
+                }
+            }
+        )
+
+        val ocrStatusText = when (preferences.ocrEngineMode) {
+            com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX -> {
+                if (paddleDetReady && paddlePacks.isNotEmpty()) {
+                    context.getString(R.string.ocr_engine_paddle_fmt, preferences.activePaddlePack, paddlePacks.size)
+                } else {
+                    context.getString(R.string.ocr_engine_paddle_missing)
+                }
+            }
+            com.bubble.screentools.model.OcrEngineMode.TESSERACT -> {
+                if (preferences.activeTesseractLang.isNotBlank()) {
+                    context.getString(R.string.ocr_engine_tess_fmt, preferences.activeTesseractLang, tessModels.size)
+                } else {
+                    context.getString(R.string.ocr_engine_mlkit_fmt, tessModels.size)
+                }
+            }
+            com.bubble.screentools.model.OcrEngineMode.ML_KIT -> {
+                context.getString(R.string.ocr_engine_mlkit_fmt, tessModels.size)
+            }
         }
         modelBox.addView(TextView(context).apply {
             text = "$ocrStatusText\n${context.getString(R.string.offline_storage_summary_fmt, offlineModels.size, offlineModels.size * TranslationManager.ESTIMATED_MLKIT_MODEL_SIZE_MB)}"
             textSize = 12.5f
             setTextColor(palette.onSurface)
-            setPadding(0, 0, 0, dp(10f))
+            setPadding(0, dp(6f), 0, dp(10f))
         })
 
         val modelRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            isBaselineAligned = false
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                 .apply { bottomMargin = dp(8f) }
         }
@@ -319,17 +453,56 @@ object TranslationTabBuilder {
             UiKit.createPillButton(context, context.getString(R.string.btn_download_languages), UiKit.ButtonVariant.TONAL, palette) {
                 callbacks.onOpenOfflineLanguageManager(0)
             }.apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginEnd = dp(6f) }
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(6f) }
             }
         )
         modelRow.addView(
             UiKit.createPillButton(context, context.getString(R.string.btn_import_ocr), UiKit.ButtonVariant.OUTLINED, palette) {
                 callbacks.onOpenOfflineLanguageManager(1)
             }.apply {
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply { marginStart = dp(6f) }
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = dp(6f) }
             }
         )
         modelBox.addView(modelRow)
+
+        val onnxRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = android.view.Gravity.CENTER_VERTICAL
+            isBaselineAligned = false
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+                .apply { bottomMargin = dp(4f) }
+        }
+        onnxRow.addView(
+            UiKit.createPillButton(context, context.getString(R.string.btn_manage_paddle_ocr), UiKit.ButtonVariant.OUTLINED, palette) {
+                callbacks.onDismissBadge(ChangelogBadgeManager.BADGE_NEURAL_AND_PADDLE)
+                callbacks.onOpenOfflineLanguageManager(2)
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(6f) }
+            }
+        )
+        onnxRow.addView(
+            UiKit.createPillButton(context, context.getString(R.string.btn_manage_neural_nmt), UiKit.ButtonVariant.OUTLINED, palette) {
+                callbacks.onDismissBadge(ChangelogBadgeManager.BADGE_NEURAL_AND_PADDLE)
+                callbacks.onOpenOfflineLanguageManager(3)
+            }.apply {
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = dp(6f) }
+            }
+        )
+        modelBox.addView(onnxRow)
+
+        modelBox.addView(UiKit.createDivider(context, palette))
+        modelBox.addView(
+            UiKit.createSwitchRow(
+                context = context,
+                label = context.getString(R.string.switch_confirm_model_download),
+                checked = preferences.confirmBeforeModelDownload,
+                palette = palette,
+                subtitle = context.getString(R.string.confirm_model_download_subtitle)
+            ) {
+                preferences.confirmBeforeModelDownload = it
+                callbacks.onDismissBadge(ChangelogBadgeManager.BADGE_MODEL_DOWNLOAD_GUARD)
+            }
+        )
 
         modelBox.addView(
             UiKit.createPillButton(context, context.getString(R.string.btn_delete_unused_models), UiKit.ButtonVariant.TEXT, palette) {
@@ -338,15 +511,18 @@ object TranslationTabBuilder {
         )
         container.addView(modelCard)
 
-        // 4. Honest Live Pipeline Preview Card
+        // 4. Honest Live Pipeline Preview Card (100% localized via strings.xml across EN / ID / AR)
         val (prevCard, prevBox) = UiKit.createExpressiveCard(context, palette)
         prevBox.addView(UiKit.createSectionTitle(context, context.getString(R.string.section_translation_preview), palette))
         prevBox.addView(UiKit.createSubtitle(context, context.getString(R.string.translation_preview_badge), palette))
 
+        val line1 = context.getString(R.string.translation_preview_sample_line1)
+        val line2 = context.getString(R.string.translation_preview_sample_line2)
+        val line3 = context.getString(R.string.translation_preview_sample_line3)
         val sampleBlocks = listOf(
-            TranslationContextProcessor.SpatialTextBlock("Critica| Damage increases your", 10f, 10f, 260f, 34f),
-            TranslationContextProcessor.SpatialTextBlock("Elemental Mastery by +25% in", 10f, 40f, 260f, 64f),
-            TranslationContextProcessor.SpatialTextBlock("multi-line battle scenes.", 10f, 70f, 220f, 94f)
+            TranslationContextProcessor.SpatialTextBlock(line1, 10f, 10f, 260f, 34f),
+            TranslationContextProcessor.SpatialTextBlock(line2, 10f, 40f, 260f, 64f),
+            TranslationContextProcessor.SpatialTextBlock(line3, 10f, 70f, 220f, 94f)
         )
         val processed = TranslationContextProcessor.processBlocks(
             sampleBlocks,
@@ -356,7 +532,7 @@ object TranslationTabBuilder {
         val previewOut = processed.joinToString("\n---\n") { it.text }
 
         prevBox.addView(TextView(context).apply {
-            text = "${context.getString(R.string.translation_preview_input_label)}\n\"Critica| Damage increases your\\nElemental Mastery by +25% in\\nmulti-line battle scenes.\""
+            text = "${context.getString(R.string.translation_preview_input_label)}\n\"$line1\\n$line2\\n$line3\""
             textSize = 12f
             setTextColor(palette.onSurfaceVariant)
             setPadding(0, 0, 0, dp(8f))

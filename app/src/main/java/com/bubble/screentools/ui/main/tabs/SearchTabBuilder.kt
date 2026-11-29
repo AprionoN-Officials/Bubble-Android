@@ -400,9 +400,58 @@ object SearchTabBuilder {
         optBox.addView(UiKit.createSwitchRow(context, context.getString(R.string.switch_confirm_upload), preferences.confirmBeforeImageUpload, palette) {
             preferences.confirmBeforeImageUpload = it
         })
-        optBox.addView(UiKit.createSwitchRow(context, context.getString(R.string.switch_open_external_browser), preferences.openSearchInExternalBrowser, palette) {
-            preferences.openSearchInExternalBrowser = it
-        })
+
+        // Smart Browser Selector: prioritizes Firefox / Brave (Custom Tabs with Extensions & Private DNS)
+        optBox.addView(UiKit.createDivider(context, palette))
+        optBox.addView(UiKit.createLabel(context, context.getString(R.string.label_search_browser), palette))
+        val installedBrowsers = com.bubble.screentools.lens.BrowserIntegrationHelper.getInstalledBrowsers(context)
+        val resolvedNow = com.bubble.screentools.lens.BrowserIntegrationHelper.resolvePreferredBrowser(
+            context,
+            preferences.preferredSearchBrowser
+        )
+        val browserSubText = if (com.bubble.screentools.lens.BrowserIntegrationHelper.shouldUseBubbleWebView(preferences)) {
+            context.getString(R.string.search_browser_webview_subtitle)
+        } else {
+            val activeLabel = resolvedNow?.label ?: context.getString(R.string.search_browser_system_default)
+            context.getString(R.string.search_browser_active_fmt, activeLabel)
+        }
+        optBox.addView(UiKit.createSubtitle(context, browserSubText, palette))
+
+        val browserOptions = buildList {
+            add(
+                com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_AUTO_PRIVACY to
+                    context.getString(R.string.search_browser_auto_privacy)
+            )
+            for (browser in installedBrowsers.take(6)) {
+                add(browser.packageName to browser.label)
+            }
+            add(
+                com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_SYSTEM_DEFAULT to
+                    context.getString(R.string.search_browser_system_default)
+            )
+            add(
+                com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_BUBBLE_WEBVIEW to
+                    context.getString(R.string.search_browser_bubble_webview)
+            )
+        }
+        val selectedBrowserKey = if (browserOptions.any { it.first == preferences.preferredSearchBrowser }) {
+            preferences.preferredSearchBrowser
+        } else {
+            com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_AUTO_PRIVACY
+        }
+        optBox.addView(
+            UiKit.createChoiceChips(
+                context = context,
+                items = browserOptions,
+                selected = selectedBrowserKey,
+                palette = palette,
+                scrollable = true
+            ) { picked ->
+                preferences.preferredSearchBrowser = picked
+                callbacks.onChanged()
+            }
+        )
+
         optBox.addView(
             UiKit.createSwitchRow(
                 context = context,
@@ -424,7 +473,7 @@ object SearchTabBuilder {
                 preferences.searchCompressionQuality = SearchImageQuality.BALANCED.jpegQuality
                 preferences.visualSearchDelayMs = BubblePreferences.DEFAULT_VISUAL_SEARCH_DELAY_MS
                 preferences.confirmBeforeImageUpload = false
-                preferences.openSearchInExternalBrowser = false
+                preferences.preferredSearchBrowser = com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_AUTO_PRIVACY
                 preferences.webAdBlockerEnabled = true
                 callbacks.onChanged()
             }

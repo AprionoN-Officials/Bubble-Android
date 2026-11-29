@@ -196,6 +196,7 @@ class UpdateManager(
 
     companion object {
         const val REPO_URL = "https://github.com/AprionoN-Officials/Bubble-Android"
+        const val TELEGRAM_URL = "https://t.me/BubbleAndroid"
         const val RELEASES_WEB_URL = "https://github.com/AprionoN-Officials/Bubble-Android/releases"
         const val LATEST_RELEASE_API = "https://api.github.com/repos/AprionoN-Officials/Bubble-Android/releases/latest"
         const val RELEASES_LIST_API = "https://api.github.com/repos/AprionoN-Officials/Bubble-Android/releases?per_page=10"

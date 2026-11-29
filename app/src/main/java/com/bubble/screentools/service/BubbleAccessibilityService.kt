@@ -202,5 +202,9 @@ class BubbleAccessibilityService : AccessibilityService() {
             private set
 
         fun isRunning(): Boolean = instance != null
+
+        fun dismissActiveOverlay() {
+            instance?.overlayController?.dismiss()
+        }
     }
 }

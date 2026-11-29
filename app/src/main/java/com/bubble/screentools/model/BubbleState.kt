@@ -100,6 +100,32 @@ data class SearchEngineItem(
     val order: Int = 0
 )
 
+enum class OcrEngineMode {
+    ML_KIT,
+    TESSERACT,
+    PADDLE_ONNX
+}
+
+enum class TranslationEngineMode {
+    ML_KIT,
+    NEURAL_ONNX
+}
+
+enum class TextAlignMode {
+    START,
+    CENTER,
+    END
+}
+
+data class AdaptiveBlockStyle(
+    val bgColor: Int,
+    val bgColorEnd: Int = bgColor,
+    val isGradient: Boolean = false,
+    val textColor: Int,
+    val isBold: Boolean = false,
+    val alignment: TextAlignMode = TextAlignMode.START
+)
+
 enum class TranslationOverlayStyle {
     SEMI_TRANSPARENT_BOX,
     ADAPTIVE_COVER
@@ -247,7 +273,8 @@ data class TranslatedBlock(
     val originalText: String,
     val translatedText: String,
     val detectedLangCode: String,
-    val boundingBox: RectF
+    val boundingBox: RectF,
+    val adaptiveStyle: AdaptiveBlockStyle? = null
 )
 
 sealed class BubbleOverlayState {

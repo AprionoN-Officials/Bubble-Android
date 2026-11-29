@@ -44,6 +44,7 @@ class LanguageManagerActivity : AppCompatActivity() {
 
     private var downloadedMlKitModels: Set<String> = emptySet()
     private var busyCodes: MutableSet<String> = mutableSetOf()
+    private var nmtProgressMap: MutableMap<String, String> = mutableMapOf()
     private var searchQuery: String = ""
     private var selectedTab: Int = 0
 
@@ -69,6 +70,50 @@ class LanguageManagerActivity : AppCompatActivity() {
                     err.message ?: "Import failed.",
                     Toast.LENGTH_LONG
                 ).show()
+            }
+        }
+    }
+
+    private val importPaddleDetLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        lifecycleScope.launch {
+            Toast.makeText(this@LanguageManagerActivity, getString(R.string.toast_importing_ocr), Toast.LENGTH_SHORT).show()
+            val res = com.bubble.screentools.ocr.PaddleOnnxOcrManager.importCustomModelFile(
+                this@LanguageManagerActivity, uri, isDetection = true
+            )
+            res.onSuccess { name ->
+                Toast.makeText(this@LanguageManagerActivity, getString(R.string.toast_paddle_import_ok, name), Toast.LENGTH_LONG).show()
+                renderCurrentTab()
+            }.onFailure { err ->
+                Toast.makeText(this@LanguageManagerActivity, err.message ?: "Import failed.", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    private val importPaddleRecOrDictLauncher = registerForActivityResult(
+        ActivityResultContracts.OpenDocument()
+    ) { uri ->
+        if (uri == null) return@registerForActivityResult
+        lifecycleScope.launch {
+            Toast.makeText(this@LanguageManagerActivity, getString(R.string.toast_importing_ocr), Toast.LENGTH_SHORT).show()
+            val res = com.bubble.screentools.ocr.PaddleOnnxOcrManager.importCustomModelFile(
+                this@LanguageManagerActivity, uri, isDetection = false
+            )
+            res.onSuccess { name ->
+                if (com.bubble.screentools.ocr.PaddleOnnxOcrManager.isReadyForPack(
+                        this@LanguageManagerActivity,
+                        com.bubble.screentools.ocr.PaddleOnnxOcrManager.CUSTOM_PACK_ID
+                    )
+                ) {
+                    preferences.activePaddlePack = com.bubble.screentools.ocr.PaddleOnnxOcrManager.CUSTOM_PACK_ID
+                    preferences.ocrEngineMode = com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX
+                }
+                Toast.makeText(this@LanguageManagerActivity, getString(R.string.toast_paddle_import_ok, name), Toast.LENGTH_LONG).show()
+                renderCurrentTab()
+            }.onFailure { err ->
+                Toast.makeText(this@LanguageManagerActivity, err.message ?: "Import failed.", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -99,8 +144,11 @@ class LanguageManagerActivity : AppCompatActivity() {
         root.addView(toolbar)
 
         tabLayout = TabLayout(this).apply {
+            tabMode = TabLayout.MODE_SCROLLABLE
             addTab(newTab().setText(getString(R.string.tab_offline_translation)))
             addTab(newTab().setText(getString(R.string.tab_custom_ocr)))
+            addTab(newTab().setText(getString(R.string.tab_paddle_onnx)))
+            addTab(newTab().setText(getString(R.string.tab_neural_nmt)))
             addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
                 override fun onTabSelected(tab: TabLayout.Tab) {
                     selectedTab = tab.position
@@ -154,10 +202,11 @@ class LanguageManagerActivity : AppCompatActivity() {
 
     private fun renderCurrentTab() {
         contentContainer.removeAllViews()
-        if (selectedTab == 0) {
-            renderMlKitLanguagesTab()
-        } else {
-            renderTesseractModelsTab()
+        when (selectedTab) {
+            0 -> renderMlKitLanguagesTab()
+            1 -> renderTesseractModelsTab()
+            2 -> renderPaddleOnnxModelsTab()
+            else -> renderNeuralNmtModelsTab()
         }
     }
 
@@ -465,6 +514,377 @@ class LanguageManagerActivity : AppCompatActivity() {
                     }
                 }
             })
+            card.addView(row)
+            contentContainer.addView(card)
+        }
+    }
+
+    private fun renderPaddleOnnxModelsTab() {
+        val detInstalled = com.bubble.screentools.ocr.PaddleOnnxOcrManager.isDetectionModelInstalled(this)
+        val detSizeMb = if (detInstalled) {
+            String.format(Locale.US, "%.1f MB", com.bubble.screentools.ocr.PaddleOnnxOcrManager.getDetModelFile(this).length() / (1024.0 * 1024.0))
+        } else "—"
+        val packStatuses = com.bubble.screentools.ocr.PaddleOnnxOcrManager.listAllPackStatuses(this)
+        val installedPacks = com.bubble.screentools.ocr.PaddleOnnxOcrManager.listInstalledPackIds(this)
+        val isPaddleActive = preferences.ocrEngineMode == com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX
+
+        val headerCard = createCard()
+        val headerBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+        }
+        headerBox.addView(TextView(this).apply {
+            text = getString(R.string.paddle_card_title)
+            textSize = 16f
+            setTypeface(typeface, Typeface.BOLD)
+        })
+        headerBox.addView(TextView(this).apply {
+            text = getString(R.string.paddle_card_desc)
+            textSize = 12.5f
+            alpha = 0.78f
+            setPadding(0, dp(4), 0, dp(10))
+        })
+
+        val swPaddle = MaterialSwitch(this).apply {
+            text = getString(R.string.switch_use_paddle_onnx)
+            isChecked = isPaddleActive
+            setOnCheckedChangeListener { _, checked ->
+                if (checked && (!detInstalled || installedPacks.isEmpty())) {
+                    isChecked = false
+                    Toast.makeText(
+                        this@LanguageManagerActivity,
+                        getString(R.string.toast_paddle_need_model),
+                        Toast.LENGTH_LONG
+                    ).show()
+                } else {
+                    preferences.ocrEngineMode = if (checked) {
+                        if (!installedPacks.contains(preferences.activePaddlePack) && installedPacks.isNotEmpty()) {
+                            preferences.activePaddlePack = installedPacks.first()
+                        }
+                        com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX
+                    } else {
+                        com.bubble.screentools.model.OcrEngineMode.ML_KIT
+                    }
+                    renderCurrentTab()
+                }
+            }
+        }
+        headerBox.addView(swPaddle)
+
+        val detStatus = if (detInstalled) {
+            getString(R.string.paddle_det_installed_fmt, detSizeMb)
+        } else {
+            getString(R.string.paddle_det_missing)
+        }
+        headerBox.addView(TextView(this).apply {
+            text = detStatus
+            textSize = 12.5f
+            alpha = 0.85f
+            setPadding(0, dp(6), 0, dp(10))
+        })
+
+        val detRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            isBaselineAligned = false
+        }
+        val detBusy = busyCodes.contains("paddle_det")
+        detRow.addView(MaterialButton(this).apply {
+            text = when {
+                detBusy -> getString(R.string.btn_downloading)
+                detInstalled -> getString(R.string.btn_installed)
+                else -> getString(R.string.btn_download_det)
+            }
+            isEnabled = !detInstalled && !detBusy
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginEnd = dp(6) }
+            setOnClickListener {
+                busyCodes.add("paddle_det")
+                renderCurrentTab()
+                lifecycleScope.launch {
+                    val res = com.bubble.screentools.ocr.PaddleOnnxOcrManager.downloadDetectionModel(this@LanguageManagerActivity)
+                    busyCodes.remove("paddle_det")
+                    res.onSuccess {
+                        Toast.makeText(this@LanguageManagerActivity, getString(R.string.toast_paddle_det_ok), Toast.LENGTH_SHORT).show()
+                    }.onFailure { err ->
+                        Toast.makeText(this@LanguageManagerActivity, err.message ?: getString(R.string.toast_lang_download_failed), Toast.LENGTH_LONG).show()
+                    }
+                    renderCurrentTab()
+                }
+            }
+        })
+        detRow.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+            text = getString(R.string.btn_import_custom_onnx)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f).apply { marginStart = dp(6) }
+            setOnClickListener {
+                AlertDialog.Builder(this@LanguageManagerActivity)
+                    .setTitle(getString(R.string.dialog_import_paddle_title))
+                    .setItems(
+                        arrayOf(
+                            getString(R.string.dialog_import_paddle_det),
+                            getString(R.string.dialog_import_paddle_rec_dict)
+                        )
+                    ) { _, which ->
+                        if (which == 0) {
+                            importPaddleDetLauncher.launch(arrayOf("*/*"))
+                        } else {
+                            importPaddleRecOrDictLauncher.launch(arrayOf("*/*"))
+                        }
+                    }
+                    .show()
+            }
+        })
+        headerBox.addView(detRow)
+        headerCard.addView(headerBox)
+        contentContainer.addView(headerCard)
+
+        contentContainer.addView(TextView(this).apply {
+            text = getString(R.string.paddle_packs_header)
+            textSize = 14f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(0, dp(8), 0, dp(8))
+        })
+
+        for (st in packStatuses) {
+            val pack = st.pack
+            val isBusy = busyCodes.contains("paddle_${pack.id}")
+            val isActivePack = isPaddleActive && preferences.activePaddlePack == pack.id
+            val card = createCard()
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+            }
+            val col = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            col.addView(TextView(this).apply {
+                text = if (isActivePack) "${pack.displayName}  ★" else pack.displayName
+                textSize = 14.5f
+                setTypeface(typeface, Typeface.BOLD)
+            })
+            val sub = when {
+                isBusy -> getString(R.string.status_processing)
+                st.installed -> {
+                    val mb = String.format(Locale.US, "%.1f MB", st.sizeBytes / (1024.0 * 1024.0))
+                    if (isActivePack) getString(R.string.paddle_pack_active_fmt, mb)
+                    else getString(R.string.paddle_pack_installed_fmt, mb)
+                }
+                else -> "~${pack.approxMb} MB • ONNX"
+            }
+            col.addView(TextView(this).apply {
+                text = sub
+                textSize = 12f
+                alpha = 0.74f
+            })
+            row.addView(col)
+
+            if (st.installed) {
+                if (!isActivePack) {
+                    row.addView(MaterialButton(this).apply {
+                        text = getString(R.string.btn_use)
+                        layoutParams = LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                            LinearLayout.LayoutParams.WRAP_CONTENT
+                        ).apply { marginEnd = dp(6) }
+                        setOnClickListener {
+                            preferences.activePaddlePack = pack.id
+                            if (detInstalled) {
+                                preferences.ocrEngineMode = com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX
+                            }
+                            renderCurrentTab()
+                        }
+                    })
+                }
+                row.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                    text = getString(R.string.btn_delete)
+                    setOnClickListener {
+                        com.bubble.screentools.ocr.PaddleOnnxOcrManager.deletePack(this@LanguageManagerActivity, pack.id)
+                        if (preferences.activePaddlePack == pack.id) {
+                            val remaining = com.bubble.screentools.ocr.PaddleOnnxOcrManager.listInstalledPackIds(this@LanguageManagerActivity)
+                            if (remaining.isEmpty()) {
+                                if (preferences.ocrEngineMode == com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX) {
+                                    preferences.ocrEngineMode = com.bubble.screentools.model.OcrEngineMode.ML_KIT
+                                }
+                            } else {
+                                preferences.activePaddlePack = remaining.first()
+                            }
+                        }
+                        renderCurrentTab()
+                    }
+                })
+            } else {
+                row.addView(MaterialButton(this).apply {
+                    text = if (isBusy) getString(R.string.btn_downloading) else getString(R.string.btn_download)
+                    isEnabled = !isBusy
+                    setOnClickListener {
+                        busyCodes.add("paddle_${pack.id}")
+                        renderCurrentTab()
+                        lifecycleScope.launch {
+                            val res = com.bubble.screentools.ocr.PaddleOnnxOcrManager.downloadPack(this@LanguageManagerActivity, pack.id)
+                            busyCodes.remove("paddle_${pack.id}")
+                            res.onSuccess { id ->
+                                preferences.activePaddlePack = id
+                                preferences.ocrEngineMode = com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX
+                                Toast.makeText(
+                                    this@LanguageManagerActivity,
+                                    getString(R.string.toast_paddle_pack_ok, pack.displayName),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }.onFailure { err ->
+                                Toast.makeText(
+                                    this@LanguageManagerActivity,
+                                    err.message ?: getString(R.string.toast_lang_download_failed),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            renderCurrentTab()
+                        }
+                    }
+                })
+            }
+            card.addView(row)
+            contentContainer.addView(card)
+        }
+    }
+
+    private fun renderNeuralNmtModelsTab() {
+        val statuses = com.bubble.screentools.translation.NeuralNmtOnnxManager.getPackStatuses(this)
+        val installedIds = statuses.filter { it.installed }.map { it.pack.id }.toSet()
+        val isNeuralActive = preferences.translationEngineMode == com.bubble.screentools.model.TranslationEngineMode.NEURAL_ONNX
+
+        val headerCard = createCard()
+        val headerBox = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+        }
+        headerBox.addView(TextView(this).apply {
+            text = getString(R.string.nmt_card_title)
+            textSize = 15.5f
+            setTypeface(typeface, Typeface.BOLD)
+        })
+        headerBox.addView(TextView(this).apply {
+            text = getString(R.string.nmt_card_desc)
+            textSize = 12.5f
+            alpha = 0.78f
+            setPadding(0, dp(4), 0, dp(10))
+        })
+
+        val swNeural = MaterialSwitch(this).apply {
+            text = getString(R.string.switch_use_neural_nmt)
+            isChecked = isNeuralActive
+            setOnCheckedChangeListener { _, checked ->
+                if (checked && installedIds.isEmpty()) {
+                    isChecked = false
+                    Toast.makeText(
+                        this@LanguageManagerActivity,
+                        getString(R.string.toast_nmt_need_pack),
+                        Toast.LENGTH_LONG
+                    ).show()
+                } else {
+                    preferences.translationEngineMode = if (checked) {
+                        com.bubble.screentools.model.TranslationEngineMode.NEURAL_ONNX
+                    } else {
+                        com.bubble.screentools.model.TranslationEngineMode.ML_KIT
+                    }
+                    renderCurrentTab()
+                }
+            }
+        }
+        headerBox.addView(swNeural)
+        headerCard.addView(headerBox)
+        contentContainer.addView(headerCard)
+
+        contentContainer.addView(TextView(this).apply {
+            text = getString(R.string.nmt_packs_header)
+            textSize = 14f
+            setTypeface(typeface, Typeface.BOLD)
+            setPadding(0, dp(8), 0, dp(8))
+        })
+
+        for (st in statuses) {
+            val pack = st.pack
+            val busyKey = "nmt_${pack.id}"
+            val isBusy = busyCodes.contains(busyKey)
+            val card = createCard()
+            val row = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(12), dp(14), dp(12))
+            }
+            val col = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+            }
+            col.addView(TextView(this).apply {
+                text = if (st.installed && isNeuralActive) "${pack.displayName}  ★" else pack.displayName
+                textSize = 14.5f
+                setTypeface(typeface, Typeface.BOLD)
+            })
+            val sub = when {
+                isBusy -> nmtProgressMap[busyKey] ?: getString(R.string.status_processing)
+                st.installed -> {
+                    val mb = String.format(Locale.US, "%.1f MB", st.sizeBytes / (1024.0 * 1024.0))
+                    getString(R.string.nmt_pack_installed_fmt, mb)
+                }
+                else -> "~${pack.approxMb} MB • INT8 ONNX"
+            }
+            col.addView(TextView(this).apply {
+                text = sub
+                textSize = 12f
+                alpha = 0.74f
+            })
+            row.addView(col)
+
+            if (st.installed) {
+                row.addView(MaterialButton(this, null, com.google.android.material.R.attr.materialButtonOutlinedStyle).apply {
+                    text = getString(R.string.btn_delete)
+                    setOnClickListener {
+                        com.bubble.screentools.translation.NeuralNmtOnnxManager.deletePack(this@LanguageManagerActivity, pack.id)
+                        val remaining = com.bubble.screentools.translation.NeuralNmtOnnxManager.listInstalledPackIds(this@LanguageManagerActivity)
+                        if (remaining.isEmpty() && preferences.translationEngineMode == com.bubble.screentools.model.TranslationEngineMode.NEURAL_ONNX) {
+                            preferences.translationEngineMode = com.bubble.screentools.model.TranslationEngineMode.ML_KIT
+                        }
+                        renderCurrentTab()
+                    }
+                })
+            } else {
+                row.addView(MaterialButton(this).apply {
+                    text = if (isBusy) getString(R.string.btn_downloading) else getString(R.string.btn_download)
+                    isEnabled = !isBusy
+                    setOnClickListener {
+                        busyCodes.add(busyKey)
+                        nmtProgressMap[busyKey] = getString(R.string.nmt_downloading_step_fmt, 1, 4)
+                        renderCurrentTab()
+                        lifecycleScope.launch {
+                            val res = com.bubble.screentools.translation.NeuralNmtOnnxManager.downloadPack(
+                                context = this@LanguageManagerActivity,
+                                packId = pack.id
+                            ) { step, total ->
+                                nmtProgressMap[busyKey] = getString(R.string.nmt_downloading_step_fmt, step, total)
+                                if (selectedTab == 3) renderCurrentTab()
+                            }
+                            busyCodes.remove(busyKey)
+                            nmtProgressMap.remove(busyKey)
+                            res.onSuccess {
+                                preferences.translationEngineMode = com.bubble.screentools.model.TranslationEngineMode.NEURAL_ONNX
+                                Toast.makeText(
+                                    this@LanguageManagerActivity,
+                                    getString(R.string.toast_nmt_pack_ok, pack.displayName),
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }.onFailure { err ->
+                                Toast.makeText(
+                                    this@LanguageManagerActivity,
+                                    err.message ?: getString(R.string.toast_lang_download_failed),
+                                    Toast.LENGTH_LONG
+                                ).show()
+                            }
+                            renderCurrentTab()
+                        }
+                    }
+                })
+            }
             card.addView(row)
             contentContainer.addView(card)
         }

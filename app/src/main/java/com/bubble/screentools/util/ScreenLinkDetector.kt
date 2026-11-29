@@ -68,7 +68,7 @@ object ScreenLinkDetector {
     )
 
     fun extractLinks(text: String): List<DetectedLink> {
-        val all = extractAllLinkOccurrences(text)
+        val all = extractAllLinkOccurrencesRaw(repairOcrUrlSpacing(text))
         if (all.isEmpty()) return emptyList()
         val found = ArrayList<DetectedLink>(all.size)
         val seen = HashSet<String>(all.size)
@@ -83,9 +83,14 @@ object ScreenLinkDetector {
 
     /**
      * Returns every safe URL occurrence in [text] (without deduplication) with exact character offsets
-     * so rich text views can highlight and make repeated URLs clickable.
+     * matching [text] directly so rich text views can highlight and make repeated URLs clickable.
      */
     fun extractAllLinkOccurrences(text: String): List<DetectedLink> {
+        if (text.isBlank()) return emptyList()
+        return extractAllLinkOccurrencesRaw(text)
+    }
+
+    private fun extractAllLinkOccurrencesRaw(text: String): List<DetectedLink> {
         if (text.isBlank()) return emptyList()
         val found = ArrayList<DetectedLink>()
 
@@ -175,20 +180,178 @@ object ScreenLinkDetector {
         return found
     }
 
+    /**
+     * Repairs common OCR whitespace glitches inside URLs without altering ordinary prose:
+     * - "https: //github.com/..." -> "https://github.com/..."
+     * - "t.me /BubbleAndroid" or "t.me/ BubbleAndroid" -> "t.me/BubbleAndroid"
+     * - "github.com /user/repo" -> "github.com/user/repo"
+     */
+    fun repairOcrUrlSpacing(text: String): String {
+        if (text.isBlank()) return text
+        var out = text
+        // 1. Repair spaces inside explicit scheme ("https: //foo" or "https:// foo")
+        out = out.replace(OCR_SCHEME_SPACE_REGEX, "$1://")
+        // 1b. Repair OCR space right after "www." ("www. example.org" -> "www.example.org")
+        out = out.replace(OCR_WWW_SPACE_REGEX, "$1.$2")
+        // 2. Repair OCR space right after a dot inside explicit scheme or www. hosts ("https://github. com" -> "https://github.com")
+        out = OCR_SCHEME_HOST_DOT_SPACE_REGEX.replace(out) { m ->
+            val prefix = m.groupValues[1]
+            val tld = m.groupValues[2]
+            if (tld.lowercase() in VALID_PUBLIC_TLDS) "$prefix.$tld" else m.value
+        }
+        // 3. Repair OCR space directly before/after slash after a valid domain.tld (e.g., "t.me /BubbleAndroid")
+        out = OCR_DOMAIN_SLASH_SPACE_REGEX.replace(out) { m ->
+            val host = m.groupValues[1]
+            val tld = host.substringAfterLast('.').lowercase()
+            val pathPart = m.groupValues[2]
+            if (tld in VALID_PUBLIC_TLDS || host.lowercase() in KNOWN_SHORT_DOMAINS) {
+                "$host/$pathPart"
+            } else {
+                m.value
+            }
+        }
+        return out
+    }
+
+    data class SpatialTextFragment(
+        val text: String,
+        val left: Float,
+        val top: Float,
+        val right: Float,
+        val bottom: Float
+    ) {
+        val height: Float get() = (bottom - top).coerceAtLeast(16f)
+        val centerY: Float get() = (top + bottom) * 0.5f
+    }
+
+    /**
+     * Spatial line-wrap stitching for OCR / Accessibility blocks:
+     * Reassembles URLs wrapped across adjacent lines (including mid-word wraps like
+     * "https://github.com/AprionoN-" + "Officials/Bubble-Android/releases" or
+     * "https://github.com/AprionoN-Official" + "s/Bubble-Android") before link extraction,
+     * and suppresses truncated prefix duplicates when a full stitched URL exists.
+     */
     fun extractLinksFromBlocks(blocks: List<TextBlockResult>): List<DetectedLink> {
         if (blocks.isEmpty()) return emptyList()
-        val result = ArrayList<DetectedLink>()
-        val seen = HashSet<String>()
-        for (block in blocks) {
-            for (link in extractLinks(block.text)) {
+        return extractLinksFromSpatialFragments(
+            blocks.map {
+                SpatialTextFragment(
+                    text = it.text,
+                    left = it.boundingBox.left,
+                    top = it.boundingBox.top,
+                    right = it.boundingBox.right,
+                    bottom = it.boundingBox.bottom
+                )
+            }
+        )
+    }
+
+    fun extractLinksFromSpatialFragments(fragments: List<SpatialTextFragment>): List<DetectedLink> {
+        if (fragments.isEmpty()) return emptyList()
+
+        val sorted = fragments
+            .filter { it.text.isNotBlank() }
+            .sortedWith(compareBy<SpatialTextFragment> { it.top }.thenBy { it.left })
+
+        val stitchedTexts = stitchWrappedUrlFragments(sorted)
+        val deduped = ArrayList<DetectedLink>(stitchedTexts.size)
+        val seen = HashSet<String>(stitchedTexts.size)
+        for (lineText in stitchedTexts) {
+            for (link in extractLinks(lineText)) {
                 val key = link.normalizedUrl.lowercase().trimEnd('/')
                 if (seen.add(key)) {
-                    result.add(link)
+                    deduped.add(link)
                 }
             }
         }
-        return result
+        return deduped
     }
+
+    /**
+     * Pure spatial stitcher for consecutive text fragments that form a line-wrapped URL.
+     * Exposed publicly for deterministic JVM regression testing.
+     */
+    fun stitchWrappedUrlFragments(sortedFragments: List<SpatialTextFragment>): List<String> {
+        if (sortedFragments.isEmpty()) return emptyList()
+        val out = ArrayList<String>(sortedFragments.size)
+        var i = 0
+        while (i < sortedFragments.size) {
+            var currentText = repairOcrUrlSpacing(sortedFragments[i].text.trim())
+            var prevFrag = sortedFragments[i]
+            var j = i + 1
+
+            while (j < sortedFragments.size) {
+                val nextFrag = sortedFragments[j]
+                val nextText = repairOcrUrlSpacing(nextFrag.text.trim())
+                if (nextText.isEmpty()) {
+                    j++
+                    continue
+                }
+
+                val avgHeight = (prevFrag.height + nextFrag.height) * 0.5f
+                val verticalGap = nextFrag.top - prevFrag.bottom
+                val sameLineHorizontally = kotlin.math.abs(nextFrag.centerY - prevFrag.centerY) <= avgHeight * 0.65f &&
+                    nextFrag.left >= prevFrag.right - avgHeight * 0.6f &&
+                    nextFrag.left <= prevFrag.right + avgHeight * 2.5f
+                val wrappedBelow = verticalGap in (-avgHeight * 0.5f)..(avgHeight * 2.0f) &&
+                    nextFrag.left <= prevFrag.right + avgHeight * 1.5f
+
+                if ((sameLineHorizontally || wrappedBelow) && shouldStitchUrlFragments(currentText, nextText, sameLineHorizontally)) {
+                    currentText = currentText.trimEnd() + nextText
+                    prevFrag = nextFrag
+                    j++
+                } else {
+                    break
+                }
+            }
+            out.add(currentText)
+            i = j
+        }
+        return out
+    }
+
+    private fun shouldStitchUrlFragments(prevText: String, nextText: String, sameLine: Boolean): Boolean {
+        val prevLastToken = prevText.trimEnd().substringAfterLast(' ').substringAfterLast('\n')
+        if (prevLastToken.length < 4) return false
+
+        val prevEndsWithUrlCandidate =
+            prevLastToken.startsWith("http://", ignoreCase = true) ||
+                prevLastToken.startsWith("https://", ignoreCase = true) ||
+                prevLastToken.startsWith("www.", ignoreCase = true) ||
+                extractLinks(prevLastToken).isNotEmpty()
+        if (!prevEndsWithUrlCandidate) return false
+
+        val nextFirstToken = nextText.trimStart().substringBefore(' ').substringBefore('\n')
+        if (nextFirstToken.isEmpty()) return false
+        // Do not glue two separate full URLs together!
+        if (nextFirstToken.startsWith("http://", true) || nextFirstToken.startsWith("https://", true)) return false
+        if (extractLinks(nextFirstToken).isNotEmpty() && !nextFirstToken.startsWith("/")) return false
+
+        // Same-line horizontal split like "t.me" + "/BubbleAndroid"
+        if (sameLine && nextFirstToken.startsWith("/")) return true
+
+        val prevHasOpenContinuation = prevLastToken.last() in setOf('-', '/', '_', '?', '&', '=', '%', '.', '#', '~', ':')
+        val nextLooksLikePathContinuation = nextFirstToken.contains('/') ||
+            nextFirstToken.contains('?') ||
+            nextFirstToken.contains('&') ||
+            nextFirstToken.contains('=') ||
+            nextFirstToken.contains('_') ||
+            nextFirstToken.startsWith("-") ||
+            (prevHasOpenContinuation && URL_CONTINUATION_TOKEN_REGEX.matches(nextFirstToken))
+
+        // Mid-word wrap right inside a path segment: e.g. ".../AprionoN-Official" + "s/Bubble-Android"
+        return nextLooksLikePathContinuation && URL_CONTINUATION_TOKEN_REGEX.matches(nextFirstToken)
+    }
+
+    private val OCR_SCHEME_SPACE_REGEX = Regex("""(?i)\b(https?)\s*:\s*/\s*/\s*""")
+    private val OCR_WWW_SPACE_REGEX = Regex("""(?i)\b(www)\s*\.\s+([a-z0-9])""")
+    private val OCR_SCHEME_HOST_DOT_SPACE_REGEX = Regex(
+        """(?i)((?:https?://|www\.)[a-z0-9-]+(?:\.[a-z0-9-]+)*)\s*\.\s*([a-z]{2,15})(?=$|[\s/?#:,;)\]])"""
+    )
+    private val OCR_DOMAIN_SLASH_SPACE_REGEX = Regex(
+        """(?i)(?<![@\w/])((?:www\.)?[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)*\.[a-z]{2,15})\s*/\s*([A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+)"""
+    )
+    private val URL_CONTINUATION_TOKEN_REGEX = Regex("""^[A-Za-z0-9._~:/?#\[\]@!$&'()*+,;=%-]+$""")
 
     fun containsLink(text: String): Boolean = extractLinks(text).isNotEmpty()
 

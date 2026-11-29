@@ -10,10 +10,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Exhaustive unit verification of Donation Reminder policy:
- * - Shows ONCE on fresh install when entering Search / Selection / Panel / Appearance tabs
+ * Exhaustive unit verification of Update-07 Smart 3-Day Donation Reminder policy (Issue #12):
+ * - Fresh install waits full 72 hours (3 days) before first trigger (SHOW_ON_FIRST_USE = false)
  * - Global 72-hour cooldown across ALL eligible tabs after Continue (never repeats per tab!)
  * - X / Back / Donate never reset cooldown
+ * - Update / reinstall restoring timestamps never spams or resets firstUsageTimestampMs
  * - Core menus, app launch, and overlay triggers (gesture / Accessibility / shortcut) are NEVER gated
  */
 class DonationReminderTest {
@@ -31,7 +32,7 @@ class DonationReminderTest {
         assertEquals(72L, DonationConfig.REMINDER_INTERVAL_HOURS)
         assertEquals(5L, DonationConfig.CONTINUE_DELAY_SECONDS)
         assertFalse(DonationConfig.SHOW_COUNTDOWN)
-        assertTrue(DonationConfig.SHOW_ON_FIRST_USE)
+        assertFalse(DonationConfig.SHOW_ON_FIRST_USE)
         assertFalse(DonationConfig.RESET_COOLDOWN_ON_DISMISS)
         assertFalse(DonationConfig.RESET_COOLDOWN_ON_DONATE)
         assertTrue(DonationConfig.RESET_COOLDOWN_ON_CONTINUE)
@@ -39,7 +40,7 @@ class DonationReminderTest {
     }
 
     @Test
-    fun firstInstallShowsReminderOnceInCustomizationTabEvenAfterAppLaunchRecordedTimestamp() {
+    fun freshInstallWaitsFull72HoursBeforeFirstReminder() {
         var now = 1_000_000L
         val storage = FakeStorage()
         val manager = DonationReminderManager(storage, clockMs = { now })
@@ -52,8 +53,16 @@ class DonationReminderTest {
         assertEquals(AccessDecision.AllowImmediately, manager.evaluateAccess(GateDestination.APP_LAUNCH))
         assertEquals(AccessDecision.AllowImmediately, manager.evaluateAccess(GateDestination.GENERAL_DASHBOARD))
 
-        // First time user enters Search / Selection / Panel / Appearance -> shows popup ONCE
+        // Immediately after install and up to 71h 59m -> MUST NOT spam fresh users!
         now += 3_000L
+        assertEquals(AccessDecision.AllowImmediately, manager.evaluateAccess(GateDestination.SEARCH_SETTINGS_MAIN))
+        assertEquals(AccessDecision.AllowImmediately, manager.evaluateAccess(GateDestination.APPEARANCE_THEME_CUSTOMIZATION))
+
+        now = 1_000_000L + 71 * hourMs + 59 * 60 * 1000L
+        assertEquals(AccessDecision.AllowImmediately, manager.evaluateAccess(GateDestination.ACTION_PANEL_CUSTOMIZATION))
+
+        // At exactly +72h -> triggers ONCE on entering customization tab
+        now = 1_000_000L + 72 * hourMs
         val decision = manager.evaluateAccess(GateDestination.SEARCH_SETTINGS_MAIN)
         assertTrue(decision is AccessDecision.ShowReminder)
         assertEquals(GateDestination.SEARCH_SETTINGS_MAIN, (decision as AccessDecision.ShowReminder).destination)
@@ -66,7 +75,8 @@ class DonationReminderTest {
         val manager = DonationReminderManager(storage, clockMs = { now })
         manager.recordFirstUsageIfNeeded()
 
-        // First entry on Search triggers popup
+        // Advance past initial 72-hour grace window
+        now += 72 * hourMs
         assertTrue(manager.evaluateAccess(GateDestination.SEARCH_SETTINGS_MAIN) is AccessDecision.ShowReminder)
 
         // User waits 5s and taps Continue
@@ -119,11 +129,12 @@ class DonationReminderTest {
 
     @Test
     fun dismissAndBackDoNotResetCooldown() {
-        val now = 1_000_000L
+        var now = 1_000_000L
         val storage = FakeStorage()
         val manager = DonationReminderManager(storage, clockMs = { now })
         manager.recordFirstUsageIfNeeded()
 
+        now += 72 * hourMs
         assertTrue(manager.evaluateAccess(GateDestination.ACTION_PANEL_CUSTOMIZATION) is AccessDecision.ShowReminder)
 
         // User taps X or presses Android Back
@@ -136,11 +147,12 @@ class DonationReminderTest {
 
     @Test
     fun donateClickDoesNotResetCooldown() {
-        val now = 1_000_000L
+        var now = 1_000_000L
         val storage = FakeStorage()
         val manager = DonationReminderManager(storage, clockMs = { now })
         manager.recordFirstUsageIfNeeded()
 
+        now += 72 * hourMs
         assertTrue(manager.evaluateAccess(GateDestination.APPEARANCE_THEME_CUSTOMIZATION) is AccessDecision.ShowReminder)
 
         // User clicks Donate -> opens Trakteer in browser, returns to Bubble
@@ -150,22 +162,25 @@ class DonationReminderTest {
     }
 
     @Test
-    fun continueCooldownPersistsAcrossAppRestart() {
+    fun continueCooldownPersistsAcrossAppUpdateAndReinstallBackupRestore() {
         var now = 1_000_000L
         val storage = FakeStorage()
         val manager = DonationReminderManager(storage, clockMs = { now })
         manager.recordFirstUsageIfNeeded()
 
+        now += 72 * hourMs
         assertTrue(manager.evaluateAccess(GateDestination.SELECTION_CUSTOMIZATION) is AccessDecision.ShowReminder)
         manager.onContinueAccepted()
 
-        // Simulate app restart reading the same persistent storage
-        val restartedManager = DonationReminderManager(storage, clockMs = { now })
+        // Simulate app update / reinstall where timestamps were preserved via Auto Backup or JSON restore
+        val restartedManager = DonationReminderManager(storage, clockMs = { now + 5 * hourMs })
+        restartedManager.recordFirstUsageIfNeeded()
+        assertEquals(1_000_000L, storage.firstUsageTimestampMs) // Never overwritten!
         assertEquals(AccessDecision.AllowImmediately, restartedManager.evaluateAccess(GateDestination.SELECTION_CUSTOMIZATION))
         assertEquals(AccessDecision.AllowImmediately, restartedManager.evaluateAccess(GateDestination.SEARCH_SETTINGS_MAIN))
 
-        // Triggers again at +72h
-        now += 72 * hourMs
-        assertTrue(restartedManager.evaluateAccess(GateDestination.APPEARANCE_THEME_CUSTOMIZATION) is AccessDecision.ShowReminder)
+        // Triggers again at +72h from acceptance
+        val laterManager = DonationReminderManager(storage, clockMs = { now + 72 * hourMs })
+        assertTrue(laterManager.evaluateAccess(GateDestination.APPEARANCE_THEME_CUSTOMIZATION) is AccessDecision.ShowReminder)
     }
 }

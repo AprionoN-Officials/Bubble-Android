@@ -11,14 +11,14 @@ android {
         applicationId = "com.bubble.screentools"
         minSdk = 24
         targetSdk = 35
-        versionCode = 10
-        versionName = "1.1.1"
+        versionCode = 18
+        versionName = "1.2.0"
 
         val donationUrl = System.getenv("BUBBLE_DONATION_URL") ?: "https://trakteer.id/apriononurhakim"
         buildConfigField("String", "DONATION_URL", "\"$donationUrl\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        resourceConfigurations += listOf("id", "in", "en")
+        resourceConfigurations += listOf("id", "in", "en", "ar")
     }
 
     val releaseKeystoreFile = file("../keystore/bubble-release.jks")
@@ -60,7 +60,7 @@ android {
         }
         debug {
             isMinifyEnabled = false
-            applicationIdSuffix = ".debug"
+            applicationIdSuffix = ".v12debug"
         }
     }
 
@@ -113,21 +113,29 @@ dependencies {
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
     implementation("androidx.activity:activity-ktx:1.9.3")
+    implementation("androidx.browser:browser:1.8.0")
     implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
-    // Unbundled ML Kit OCR via Google Play Services (~300 KB in APK vs ~15 MB bundled)
+    // Unbundled ML Kit OCR via Google Play Services (Latin + Japanese + Korean + Chinese thin clients; zero bundled .so models)
     implementation("com.google.android.gms:play-services-mlkit-text-recognition:19.0.1")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition-japanese:16.0.1")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition-korean:16.0.1")
+    implementation("com.google.android.gms:play-services-mlkit-text-recognition-chinese:16.0.1")
 
     // Unbundled ML Kit Barcode / QR Code Scanning via Google Play Services (~200 KB in APK, best accuracy)
     implementation("com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1")
 
-    // ML Kit On-Device Language Identification & Translation (59 languages downloaded on demand)
-    implementation("com.google.mlkit:language-id:17.0.6")
+    // Unbundled ML Kit Language Identification via Google Play Services (~740 KB saved; ScriptLanguageResolver handles offline/no-GMS deterministically)
+    implementation("com.google.android.gms:play-services-mlkit-language-id:17.0.0")
+    // ML Kit On-Device Translation (59 languages downloaded on demand)
     implementation("com.google.mlkit:translate:17.0.3")
 
     // Tesseract 5 OCR for custom user-imported .traineddata language models (16 KB page aligned)
     implementation("cz.adaptech.tesseract4android:tesseract4android:4.8.0")
+
+    // ONNX Runtime Mobile for optional PaddleOCR (PP-OCRv4) neural scene-text OCR (Issue #9, 16 KB page aligned)
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.20.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")

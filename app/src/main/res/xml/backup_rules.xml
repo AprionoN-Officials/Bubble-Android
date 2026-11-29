@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Privacy-Safe Android Auto Backup Rules (API < 31).
+  Preserves ONLY Bubble settings & 3-day support reminder timestamps across reinstalls.
+  Explicitly excludes caches, diagnostic logs, screenshots, and offline OCR/NMT model files.
+-->
+<full-backup-content>
+    <include domain="sharedpref" path="bubble_preferences.xml" />
+</full-backup-content>

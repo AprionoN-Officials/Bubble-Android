@@ -7,8 +7,8 @@ import androidx.core.os.LocaleListCompat
 import java.util.Locale
 
 /**
- * Bilingual App Language helper (System / English / Indonesian).
- * Applies locale to both AppCompatActivity screens (via AppCompatDelegate)
+ * Multilingual App Language helper (System / English / Indonesian / Arabic RTL + future community locales).
+ * Applies locale & layout direction (LTR/RTL) to both AppCompatActivity screens (via AppCompatDelegate)
  * and Service/Overlay contexts (via createConfigurationContext).
  */
 object LocaleHelper {
@@ -16,10 +16,12 @@ object LocaleHelper {
     const val LANG_SYSTEM = "system"
     const val LANG_ENGLISH = "en"
     const val LANG_INDONESIAN = "in"
+    const val LANG_ARABIC = "ar"
 
-    fun resolveLanguageTag(langCode: String): String = when (langCode) {
+    fun resolveLanguageTag(langCode: String): String = when (langCode.trim().lowercase()) {
         LANG_ENGLISH -> "en"
-        LANG_INDONESIAN -> "id"
+        LANG_INDONESIAN, "id" -> "id"
+        LANG_ARABIC -> "ar"
         else -> ""
     }
 
@@ -35,13 +37,15 @@ object LocaleHelper {
 
     fun wrapContext(base: Context, langCode: String): Context {
         if (langCode == LANG_SYSTEM || langCode.isBlank()) return base
-        val locale = when (langCode) {
+        val locale = when (langCode.trim().lowercase()) {
             LANG_ENGLISH -> Locale.ENGLISH
-            LANG_INDONESIAN -> Locale("in", "ID")
+            LANG_INDONESIAN, "id" -> Locale("in", "ID")
+            LANG_ARABIC -> Locale("ar")
             else -> return base
         }
         val config = Configuration(base.resources.configuration)
         config.setLocale(locale)
+        config.setLayoutDirection(locale)
         return base.createConfigurationContext(config)
     }
 }

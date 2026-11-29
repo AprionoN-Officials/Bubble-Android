@@ -120,14 +120,64 @@ class BubblePreferences(context: Context) {
         recentLanguageCodes = updated
     }
 
-    // Custom Tesseract OCR (.traineddata)
+    // OCR Engine selection (ML Kit / Permanent Built-in Tesseract 5 / Optional PaddleOCR ONNX)
+    var ocrEngineMode: com.bubble.screentools.model.OcrEngineMode
+        get() {
+            val raw = prefs.getString(KEY_OCR_ENGINE_MODE, null)
+            if (raw != null) {
+                return runCatching { com.bubble.screentools.model.OcrEngineMode.valueOf(raw) }
+                    .getOrDefault(com.bubble.screentools.model.OcrEngineMode.ML_KIT)
+            }
+            return if (prefs.getBoolean(KEY_USE_TESSERACT_OCR, false)) {
+                com.bubble.screentools.model.OcrEngineMode.TESSERACT
+            } else {
+                com.bubble.screentools.model.OcrEngineMode.ML_KIT
+            }
+        }
+        set(value) {
+            prefs.edit()
+                .putString(KEY_OCR_ENGINE_MODE, value.name)
+                .putBoolean(KEY_USE_TESSERACT_OCR, value == com.bubble.screentools.model.OcrEngineMode.TESSERACT)
+                .apply()
+        }
+
+    // Custom Tesseract OCR (.traineddata — permanent built-in engine)
     var useTesseractOcr: Boolean
-        get() = prefs.getBoolean(KEY_USE_TESSERACT_OCR, false)
-        set(value) = prefs.edit().putBoolean(KEY_USE_TESSERACT_OCR, value).apply()
+        get() = ocrEngineMode == com.bubble.screentools.model.OcrEngineMode.TESSERACT
+        set(value) {
+            if (value) {
+                ocrEngineMode = com.bubble.screentools.model.OcrEngineMode.TESSERACT
+            } else if (ocrEngineMode == com.bubble.screentools.model.OcrEngineMode.TESSERACT) {
+                ocrEngineMode = com.bubble.screentools.model.OcrEngineMode.ML_KIT
+            }
+        }
 
     var activeTesseractLang: String
         get() = prefs.getString(KEY_ACTIVE_TESSERACT_LANG, "") ?: ""
         set(value) = prefs.edit().putString(KEY_ACTIVE_TESSERACT_LANG, value.trim()).apply()
+
+    // Optional PaddleOCR Mobile ONNX pack id (e.g. latin, en, ch, ar, ko, custom)
+    var activePaddlePack: String
+        get() = prefs.getString(KEY_ACTIVE_PADDLE_PACK, com.bubble.screentools.ocr.PaddleOnnxOcrManager.DEFAULT_PACK_ID)
+            ?: com.bubble.screentools.ocr.PaddleOnnxOcrManager.DEFAULT_PACK_ID
+        set(value) = prefs.edit().putString(KEY_ACTIVE_PADDLE_PACK, value.trim().lowercase()).apply()
+
+    // Translation Engine selection (ML Kit default / Optional Offline Neural NMT ONNX with ML Kit fallback)
+    var translationEngineMode: com.bubble.screentools.model.TranslationEngineMode
+        get() = runCatching {
+            com.bubble.screentools.model.TranslationEngineMode.valueOf(
+                prefs.getString(
+                    KEY_TRANSLATION_ENGINE_MODE,
+                    com.bubble.screentools.model.TranslationEngineMode.ML_KIT.name
+                )!!
+            )
+        }.getOrDefault(com.bubble.screentools.model.TranslationEngineMode.ML_KIT)
+        set(value) = prefs.edit().putString(KEY_TRANSLATION_ENGINE_MODE, value.name).apply()
+
+    // Ask Download (~30 MB) / Cancel before downloading missing ML Kit language models (default ON)
+    var confirmBeforeModelDownload: Boolean
+        get() = prefs.getBoolean(KEY_CONFIRM_BEFORE_MODEL_DOWNLOAD, true)
+        set(value) = prefs.edit().putBoolean(KEY_CONFIRM_BEFORE_MODEL_DOWNLOAD, value).apply()
 
     // --- Visual Search (Lens & Search Engines) ---
     var visualSearchEngine: VisualSearchEngine
@@ -190,8 +240,31 @@ class BubblePreferences(context: Context) {
         set(value) = prefs.edit().putBoolean(KEY_CONFIRM_BEFORE_UPLOAD, value).apply()
 
     var openSearchInExternalBrowser: Boolean
-        get() = prefs.getBoolean(KEY_SEARCH_EXTERNAL_BROWSER, false)
-        set(value) = prefs.edit().putBoolean(KEY_SEARCH_EXTERNAL_BROWSER, value).apply()
+        get() = prefs.getBoolean(KEY_SEARCH_EXTERNAL_BROWSER, true)
+        set(value) {
+            prefs.edit().putBoolean(KEY_SEARCH_EXTERNAL_BROWSER, value).apply()
+            if (!value && preferredSearchBrowser != com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_BUBBLE_WEBVIEW) {
+                preferredSearchBrowser = com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_BUBBLE_WEBVIEW
+            } else if (value && preferredSearchBrowser == com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_BUBBLE_WEBVIEW) {
+                preferredSearchBrowser = com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_AUTO_PRIVACY
+            }
+        }
+
+    var preferredSearchBrowser: String
+        get() = prefs.getString(
+            KEY_PREFERRED_SEARCH_BROWSER,
+            com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_AUTO_PRIVACY
+        ) ?: com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_AUTO_PRIVACY
+        set(value) {
+            val clean = value.trim().ifBlank { com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_AUTO_PRIVACY }
+            prefs.edit()
+                .putString(KEY_PREFERRED_SEARCH_BROWSER, clean)
+                .putBoolean(
+                    KEY_SEARCH_EXTERNAL_BROWSER,
+                    clean != com.bubble.screentools.lens.BrowserIntegrationHelper.MODE_BUBBLE_WEBVIEW
+                )
+                .apply()
+        }
 
     var autoSearchAfterSelection: Boolean
         get() = prefs.getBoolean(KEY_AUTO_SEARCH, true)
@@ -215,6 +288,68 @@ class BubblePreferences(context: Context) {
     var autoLinkDetectEnabled: Boolean
         get() = prefs.getBoolean(KEY_AUTO_LINK_DETECT, true)
         set(value) = prefs.edit().putBoolean(KEY_AUTO_LINK_DETECT, value).apply()
+
+    // --- Smart Content Detection Expansion (Update-08 / Issue #5) ---
+    var autoEmailDetectEnabled: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_EMAIL_DETECT, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_EMAIL_DETECT, value).apply()
+
+    var autoPhoneDetectEnabled: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_PHONE_DETECT, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_PHONE_DETECT, value).apply()
+
+    var autoUnitConvertEnabled: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_UNIT_CONVERT, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_UNIT_CONVERT, value).apply()
+
+    var autoCurrencyConvertEnabled: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_CURRENCY_CONVERT, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_CURRENCY_CONVERT, value).apply()
+
+    var targetCurrencyCode: String
+        get() = prefs.getString(KEY_TARGET_CURRENCY, null)
+            ?.takeIf { it.length == 3 }
+            ?: com.bubble.screentools.util.CurrencyRateManager.defaultTargetCurrencyForLocale()
+        set(value) {
+            val clean = value.trim().uppercase(java.util.Locale.US)
+            if (clean.length == 3 && clean.all { it in 'A'..'Z' }) {
+                prefs.edit().putString(KEY_TARGET_CURRENCY, clean).apply()
+            }
+        }
+
+    var autoCurrencyRateSyncEnabled: Boolean
+        get() = prefs.getBoolean(KEY_AUTO_CURRENCY_SYNC, true)
+        set(value) = prefs.edit().putBoolean(KEY_AUTO_CURRENCY_SYNC, value).apply()
+
+    var cachedCurrencyRatesJson: String
+        get() = prefs.getString(KEY_CACHED_CURRENCY_RATES_JSON, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_CACHED_CURRENCY_RATES_JSON, value).apply()
+
+    var cachedCurrencyRatesDate: String
+        get() = prefs.getString(KEY_CACHED_CURRENCY_RATES_DATE, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_CACHED_CURRENCY_RATES_DATE, value).apply()
+
+    var cachedCurrencyRatesUpdatedAtMs: Long
+        get() = prefs.getLong(KEY_CACHED_CURRENCY_RATES_UPDATED_MS, 0L)
+        set(value) = prefs.edit().putLong(KEY_CACHED_CURRENCY_RATES_UPDATED_MS, value.coerceAtLeast(0L)).apply()
+
+    fun hasAnyExtraSmartDetectorEnabled(): Boolean {
+        return autoEmailDetectEnabled || autoPhoneDetectEnabled || autoUnitConvertEnabled || autoCurrencyConvertEnabled
+    }
+
+    fun buildSmartDetectionConfig(): com.bubble.screentools.util.SmartContentDetector.DetectionConfig {
+        return com.bubble.screentools.util.SmartContentDetector.DetectionConfig(
+            detectEmails = autoEmailDetectEnabled,
+            detectPhones = autoPhoneDetectEnabled,
+            detectUnits = autoUnitConvertEnabled,
+            detectCurrencies = autoCurrencyConvertEnabled,
+            targetCurrencyCode = targetCurrencyCode,
+            rateTable = com.bubble.screentools.util.CurrencyRateManager.resolveRateTable(
+                cachedJson = cachedCurrencyRatesJson,
+                cachedDate = cachedCurrencyRatesDate
+            )
+        )
+    }
 
     var appLanguageCode: String
         get() = prefs.getString(KEY_APP_LANGUAGE, "system") ?: "system"
@@ -473,6 +608,19 @@ class BubblePreferences(context: Context) {
         get() = prefs.getLong(KEY_DONATION_LAST_ACCEPTED_MS, 0L)
         set(value) = prefs.edit().putLong(KEY_DONATION_LAST_ACCEPTED_MS, value).apply()
 
+    // --- Post-Update Changelog & "New" Feature Badges ---
+    var lastSeenChangelogVersionCode: Int
+        get() = prefs.getInt(KEY_LAST_CHANGELOG_VERSION_CODE, 0)
+        set(value) = prefs.edit().putInt(KEY_LAST_CHANGELOG_VERSION_CODE, value).apply()
+
+    var featureBadgesActivatedAtMs: Long
+        get() = prefs.getLong(KEY_FEATURE_BADGES_ACTIVATED_MS, 0L)
+        set(value) = prefs.edit().putLong(KEY_FEATURE_BADGES_ACTIVATED_MS, value).apply()
+
+    var dismissedFeatureBadges: Set<String>
+        get() = prefs.getStringSet(KEY_DISMISSED_FEATURE_BADGES, emptySet())?.toSet() ?: emptySet()
+        set(value) = prefs.edit().putStringSet(KEY_DISMISSED_FEATURE_BADGES, value.toSet()).apply()
+
     // --- Runtime / UX flags ---
     val animationsEnabled: Boolean
         get() = selectionConfig.animationEnabled
@@ -528,6 +676,10 @@ class BubblePreferences(context: Context) {
         private const val KEY_RECENT_LANGS = "recent_langs"
         private const val KEY_USE_TESSERACT_OCR = "use_tesseract_ocr"
         private const val KEY_ACTIVE_TESSERACT_LANG = "active_tesseract_lang"
+        private const val KEY_OCR_ENGINE_MODE = "ocr_engine_mode"
+        private const val KEY_ACTIVE_PADDLE_PACK = "active_paddle_pack"
+        private const val KEY_TRANSLATION_ENGINE_MODE = "translation_engine_mode"
+        private const val KEY_CONFIRM_BEFORE_MODEL_DOWNLOAD = "confirm_before_model_download"
         private const val KEY_VISUAL_SEARCH_ENGINE = "visual_search_engine"
         private const val KEY_DEFAULT_VISUAL_ENGINE_ID = "default_visual_engine_id"
         private const val KEY_DEFAULT_TEXT_ENGINE_ID = "default_text_engine_id"
@@ -540,6 +692,7 @@ class BubblePreferences(context: Context) {
         private const val KEY_SEARCH_COMPRESSION_QUALITY = "search_compression_quality"
         private const val KEY_CONFIRM_BEFORE_UPLOAD = "confirm_before_upload"
         private const val KEY_SEARCH_EXTERNAL_BROWSER = "search_external_browser"
+        private const val KEY_PREFERRED_SEARCH_BROWSER = "preferred_search_browser"
         private const val KEY_AUTO_SEARCH = "auto_search"
         private const val KEY_VISUAL_SEARCH_DELAY_MS = "visual_search_delay_ms"
         private const val KEY_WEB_ADBLOCKER_ENABLED = "web_adblocker_enabled"
@@ -547,6 +700,15 @@ class BubblePreferences(context: Context) {
         const val MAX_VISUAL_SEARCH_DELAY_MS = 60_000L
         private const val KEY_AUTO_QR_SCAN = "auto_qr_scan"
         private const val KEY_AUTO_LINK_DETECT = "auto_link_detect"
+        private const val KEY_AUTO_EMAIL_DETECT = "auto_email_detect"
+        private const val KEY_AUTO_PHONE_DETECT = "auto_phone_detect"
+        private const val KEY_AUTO_UNIT_CONVERT = "auto_unit_convert"
+        private const val KEY_AUTO_CURRENCY_CONVERT = "auto_currency_convert"
+        private const val KEY_TARGET_CURRENCY = "target_currency_code"
+        private const val KEY_AUTO_CURRENCY_SYNC = "auto_currency_rate_sync"
+        private const val KEY_CACHED_CURRENCY_RATES_JSON = "cached_currency_rates_json"
+        private const val KEY_CACHED_CURRENCY_RATES_DATE = "cached_currency_rates_date"
+        private const val KEY_CACHED_CURRENCY_RATES_UPDATED_MS = "cached_currency_rates_updated_ms"
         private const val KEY_APP_LANGUAGE = "app_language"
         private const val KEY_DEFAULT_SHAPE = "default_shape"
         private const val KEY_BORDER_COLOR = "border_color"
@@ -603,6 +765,9 @@ class BubblePreferences(context: Context) {
         private const val KEY_UPDATE_RATE_LIMIT_RESET_MS = "update_rate_limit_reset_ms"
         private const val KEY_DONATION_FIRST_USE_MS = "donation_first_use_ms"
         private const val KEY_DONATION_LAST_ACCEPTED_MS = "donation_last_accepted_ms"
+        private const val KEY_LAST_CHANGELOG_VERSION_CODE = "last_changelog_version_code"
+        private const val KEY_FEATURE_BADGES_ACTIVATED_MS = "feature_badges_activated_ms"
+        private const val KEY_DISMISSED_FEATURE_BADGES = "dismissed_feature_badges"
         private const val KEY_SAFE_MODE_ENABLED = "safe_mode_enabled"
         private const val KEY_LAST_BLOCKED_PACKAGE = "last_blocked_package"
         private const val KEY_EXCLUDED_PACKAGES = "excluded_packages"

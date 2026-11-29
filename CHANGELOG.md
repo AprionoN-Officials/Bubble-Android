@@ -2,6 +2,37 @@
 
 All notable changes to **Bubble Android** (`com.bubble.screentools`) are documented in this file.
 
+## [1.2.0] — Adaptive In-Place Translation, Offline Neural Engines, Smart Detection & UX Polish (`versionCode = 18`, Scheduled 2026-12-01)
+
+### Added
+- **Seamless In-Place Adaptive Translation Overlay (`#7`)**:
+  - Samples real background colors behind each detected text block (median color + vertical gradient detection) with automatic WCAG 4.5:1 text contrast selection and `StaticLayout` auto-fitting so translated overlays blend naturally into any app or webpage.
+- **Optional Offline PaddleOCR Mobile (PP-OCRv4 ONNX) (`#9`)**:
+  - On-demand downloadable ONNX OCR packs (5 language packs + custom `.onnx`/`.txt` import) running alongside built-in ML Kit OCR and permanent Tesseract 5.
+- **Smart Translation Bridge & Optional Offline Neural NMT (Opus-MT INT8 ONNX) (`#10`)**:
+  - Deterministic Unicode Script-First language detection, active OCR pack hints, short UI text guards, and zero failed-result caching.
+  - Pure-Kotlin SentencePiece `UnigramTokenizer` with 8 on-demand quantized INT8 Opus-MT ONNX packs supporting direct pairs and automatic English pivot (e.g. `JA → EN → ID` offline) with transparent ML Kit fallback.
+- **Dedicated `Detection` Tab & Smart Content Detection Expansion (`#5`, `#15`)**:
+  - New non-gated **`Detection`** tab (placed after `Search`) housing all passive/automatic detectors cleanly: **QR Code & Smart Links**, **Offline Email & Phone Detection**, **Exact Offline Unit & Temperature Converter** (`°C/°F/K`, `km/mi`, `cm/in`, `kg/lb`, `mph/km/h`, `L/gal`), and **Offline-First Currency Converter** (25 built-in baseline currencies + optional ~3 KB public rate cache sync, 100% offline in overlay with transparent rate dates).
+- **Multi-Line Wrapped URL Stitching & Material 3 Expressive `All (N)` Popup (`#15`)**:
+  - Spatial multi-line URL reassembly and OCR slash-spacing repair recover links split across wrapped lines or OCR gaps.
+  - Upgraded overlay cards and pickers to solid ~94-96% dark surfaces with a discoverable **`All (N) ▾`** pill opening a unified Material 3 Expressive popup with category filter chips, subtle dividers, per-row **Copy**, and **Copy All**.
+- **Local JSON Settings Backup & Restore via Android SAF (`#6`)**:
+  - Versioned (`schemaVersion = 1`), 100% local human-readable JSON export/import covering all Bubble preferences without cloud sync or broad storage permissions.
+- **Arabic (`ar`) Full RTL Support & Community Localization Studio (`#4`, `#8`)**:
+  - Complete Arabic localization + RTL layout mirroring across app & overlay, localized Live Pipeline Preview across `EN / ID / AR`, and automated placeholder validation (`I18nPlaceholderValidationTest`).
+- **UX Polish, Download Guard, Safe Mode App Picker & Privacy-Safe Diagnostics (`#12`, `#13`, `#15`)**:
+  - **Model Download Confirmation Guard** (`~30 MB` in-overlay confirmation prompt before downloading missing ML Kit language models).
+  - **Privacy-Safe In-App Diagnostic Logs (`BubbleLogger`)**: async bounded local ring buffer (max 400 lines) recording only technical metrics/crashes — never screen text or images — with in-app viewer (*All / Errors*), Copy, Clear, and `.txt` SAF export.
+  - **Cumulative `NEW` Tab Pills & One-Time Post-Update *"What's New"* Dialog** (never interrupts fresh installs; surfaces missed features on version jumps like `v1.0 → v1.2` and clears old highlights on step upgrades).
+  - **Smart 3-Day Support Reminder** (`SHOW_ON_FIRST_USE = false`, preserved across updates and reinstalls via privacy-safe `sharedpref/bubble_preferences.xml` Auto Backup and JSON Backup).
+  - **Safe Mode Installed Apps Picker**: real-time searchable app picker with real app icons & labels using only `ACTION_MAIN` + `CATEGORY_LAUNCHER` `<queries>` (zero `QUERY_ALL_PACKAGES`).
+
+### Fixed & Optimized
+- **Multi-Script ML Kit OCR (Japanese / Korean / Chinese) & Strict Inside-Selection Scoping**: added unbundled Google Play Services ML Kit CJK thin clients (`ja` / `ko` / `zh`, ~10 KB APK delta) with automatic script cascade, strict region fallback guards rejecting oversized WebView containers, high-resolution cropped region scanning + OCR spacing repair for Links & Emails, and strictly scoped QR / Link / Smart Content detection strictly inside the active selection box.
+- **Critical Stability & Browser Compatibility (`#11`)**: fixed stale overlay lifecycle, added Firefox/Brave Custom Tabs support, fixed `Translate → Search` delay bypass, fixed drag-to-reorder scroll hijacking, and scoped **Select Text** strictly to active selection bounds with auto-hiding empty action bar.
+- **Release APK Optimization (< 20 MB Target) (`#14`)**: migrated ML Kit Language-ID to unbundled Play Services, hardened ONNX Runtime JNI R8 Full Mode rules, async `BubbleLogger` I/O, session-cached currency `RateTable`, and zero-flicker Settings refresh while keeping Tesseract 5 + ONNX Runtime permanently built-in (`18.23 MB` `arm64-v8a` / `16.77 MB` `armeabi-v7a`).
+
 ## [1.1.1] — Personalization, Smart Links & Material 3 Expressive Update (`versionCode = 10`)
 
 ### Added

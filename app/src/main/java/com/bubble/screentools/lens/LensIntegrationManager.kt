@@ -111,8 +111,16 @@ class LensIntegrationManager(private val context: Context) {
                         else "Invalid search engine URL: ${engineItem.name}"
                     )
                 }
-                if (preferences.openSearchInExternalBrowser) {
-                    launchBrowserOrFallback(engineItem.baseUrl, prepared.uri, prepared.mimeType, engineItem.name)
+                if (!BrowserIntegrationHelper.shouldUseBubbleWebView(preferences)) {
+                    // Copy cropped image to clipboard so user can paste/upload cleanly in Firefox/Brave Custom Tabs
+                    val copied = com.bubble.screentools.ui.overlay.OverlayExtraActionsHelper.copyImageToClipboard(context, croppedBitmap)
+                    launchBrowserOrFallback(
+                        url = engineItem.baseUrl,
+                        uri = prepared.uri,
+                        mimeType = prepared.mimeType,
+                        engineName = engineItem.name,
+                        copiedImageNotice = copied
+                    )
                 } else {
                     runCatching {
                         VisualSearchWebActivity.launchItem(context, prepared.uri, prepared.mimeType, engineItem)
@@ -170,34 +178,37 @@ class LensIntegrationManager(private val context: Context) {
         if (trimmed.isEmpty()) return false
         val target = engineItem ?: SearchEngineRegistry(preferences).getActiveTextEngine()
         val url = SearchEngineRegistry.buildTextSearchUrl(target, trimmed) ?: return false
-        val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        return runCatching {
-            context.startActivity(intent)
-            true
-        }.getOrDefault(false)
+        val (opened, _) = BrowserIntegrationHelper.openUrl(context, url, preferences)
+        return opened
     }
 
     private fun launchBrowserOrFallback(
         url: String,
         uri: Uri,
         mimeType: String,
-        engineName: String
+        engineName: String,
+        copiedImageNotice: Boolean = false
     ): VisualSearchDispatchResult {
         val id = isIndonesianLocale()
-        val browserIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url)).apply {
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val (opened, browserLabel) = BrowserIntegrationHelper.openUrl(context, url, preferences)
+        if (opened) {
+            if (copiedImageNotice) {
+                val targetName = browserLabel ?: if (id) "browser" else "browser"
+                val msg = if (id) {
+                    "Membuka $engineName di $targetName — gambar disalin ke clipboard (tinggal tempel/unggah)."
+                } else {
+                    "Opening $engineName in $targetName — image copied to clipboard (ready to paste/upload)."
+                }
+                android.widget.Toast.makeText(context, msg, android.widget.Toast.LENGTH_LONG).show()
+            }
+            return VisualSearchDispatchResult.LaunchedWebItem(engineName)
         }
-        return runCatching {
-            context.startActivity(browserIntent)
-            VisualSearchDispatchResult.LaunchedWebItem(engineName)
-        }.getOrElse {
-            launchOpenWithFallback(
-                uri,
-                mimeType,
-                if (id) "Tidak ada browser yang dapat membuka $engineName."
-                else "No browser available to open $engineName."
-            )
-        }
+        return launchOpenWithFallback(
+            uri,
+            mimeType,
+            if (id) "Tidak ada browser yang dapat membuka $engineName."
+            else "No browser available to open $engineName."
+        )
     }
 
     private fun launchGoogleLensNativeOrFallback(uri: Uri, mimeType: String): VisualSearchDispatchResult {

@@ -99,6 +99,31 @@
     <string name="models_separation_note">Imports are separated by runtime: (1) ML Kit offline translation packs (~30 MB each) and (2) Tesseract 5 .traineddata OCR models.</string>
     <string name="ocr_engine_tess_fmt">OCR Engine: Tesseract (%1$s.traineddata) • %2$d model(s) installed</string>
     <string name="ocr_engine_mlkit_fmt">OCR Engine: ML Kit Play Services (Default) • %1$d .traineddata model(s) installed</string>
+    <string name="ocr_engine_paddle_fmt">OCR Engine: PaddleOCR ONNX (%1$s) • %2$d pack(s) installed</string>
+    <string name="ocr_engine_paddle_missing">OCR Engine: PaddleOCR ONNX (Download a model pack to activate)</string>
+    <string name="label_ocr_engine_selector">OCR Engine</string>
+    <string name="ocr_mode_mlkit">ML Kit</string>
+    <string name="ocr_mode_paddle">PaddleOCR (ONNX)</string>
+    <string name="ocr_mode_tesseract">Tesseract 5</string>
+    <string name="btn_manage_paddle_ocr">Manage PaddleOCR (ONNX) Models</string>
+    <string name="tab_paddle_onnx">PaddleOCR (ONNX)</string>
+    <string name="paddle_card_title">PaddleOCR Mobile (ONNX Runtime)</string>
+    <string name="paddle_card_desc">Neural scene-text OCR (PP-OCRv4 DBNet + SVTR-LCNet) for games, comics, dark UI, and busy backgrounds. Coexists permanently alongside ML Kit and Tesseract 5.</string>
+    <string name="switch_use_paddle_onnx">Use PaddleOCR Mobile (ONNX Runtime)</string>
+    <string name="toast_paddle_need_model">Download the detection model and at least one language pack first.</string>
+    <string name="paddle_det_installed_fmt">Detection Model (PP-OCRv4): Installed (%1$s)</string>
+    <string name="paddle_det_missing">Detection Model (PP-OCRv4, ~4.7 MB): Not installed</string>
+    <string name="btn_download_det">Download Det</string>
+    <string name="btn_import_custom_onnx">Import .onnx</string>
+    <string name="dialog_import_paddle_title">Import Custom PaddleOCR File</string>
+    <string name="dialog_import_paddle_det">Detection Model (det.onnx)</string>
+    <string name="dialog_import_paddle_rec_dict">Recognition Model (rec.onnx) or Dictionary (.txt)</string>
+    <string name="toast_paddle_det_ok">PaddleOCR detection model downloaded.</string>
+    <string name="toast_paddle_pack_ok">PaddleOCR pack ready: %1$s</string>
+    <string name="toast_paddle_import_ok">Imported PaddleOCR file: %1$s</string>
+    <string name="paddle_packs_header">Downloadable Language Packs (On-Demand)</string>
+    <string name="paddle_pack_active_fmt">Active • Installed (%1$s)</string>
+    <string name="paddle_pack_installed_fmt">Installed (%1$s)</string>
     <string name="offline_storage_summary_fmt">Downloaded: %1$d pack(s) (~%2$d MB)</string>
     <string name="btn_download_languages">Manage Offline Languages</string>
     <string name="btn_import_ocr">Import OCR (.traineddata)</string>
@@ -109,6 +134,9 @@
     <string name="translation_preview_badge">Local Preprocessing Preview (Illustrative — ML Kit translates live on screen)</string>
     <string name="translation_preview_input_label">Sample OCR Input:</string>
     <string name="translation_preview_output_label">Processed Pipeline Output:</string>
+    <string name="translation_preview_sample_line1">Critica| Damage increases your</string>
+    <string name="translation_preview_sample_line2" formatted="false">Elemental Mastery by +25% in</string>
+    <string name="translation_preview_sample_line3">multi-line battle scenes.</string>
 
     <!-- Search Segment -->
     <string name="section_visual_search">Visual Search Engines</string>
@@ -252,6 +280,7 @@
     <string name="app_lang_system">System</string>
     <string name="app_lang_english">English</string>
     <string name="app_lang_indonesian">Indonesia</string>
+    <string name="app_lang_arabic">العربية (AR)</string>
     <string name="preview_primary_btn">Primary</string>
     <string name="preview_tonal_btn">Tonal</string>
     <string name="preview_outlined_btn">Outlined</string>
@@ -312,6 +341,27 @@
 
     <string name="section_about">About Bubble</string>
     <string name="about_summary" formatted="false">Bubble is 100% free, with no ads, no paywalls, no accounts, and no tracking. All OCR, offline translation, and QR parsing run locally on your device.</string>
+    <string name="about_developer_label">Developer</string>
+    <string name="about_developer_name">Apriono Nurhakim</string>
+    <string name="about_github_cd">Open Bubble GitHub Repository</string>
+    <string name="about_telegram_cd">Join Bubble Telegram Community</string>
+    <string name="label_search_browser">Search Browser (Extensions &amp; Private DNS)</string>
+    <string name="search_browser_active_fmt">Active: %1$s (Custom Tabs — supports your browser extensions &amp; Private DNS).</string>
+    <string name="search_browser_webview_subtitle">Active: Built-in Bubble WebView (legacy auto-upload mode without browser extensions).</string>
+    <string name="search_browser_auto_privacy">Auto (Firefox / Brave)</string>
+    <string name="search_browser_system_default">System Default</string>
+    <string name="search_browser_bubble_webview">Bubble WebView</string>
+    <string name="section_backup_restore">Local Settings Backup (JSON)</string>
+    <string name="backup_restore_subtitle">Export or import all Bubble customizations locally via Android file picker (zero cloud, no storage permissions, no screen data).</string>
+    <string name="btn_export_backup">Export (.json)</string>
+    <string name="btn_import_backup">Import (.json)</string>
+    <string name="toast_backup_exported">Settings backup saved successfully.</string>
+    <string name="toast_backup_export_failed">Failed to export settings backup.</string>
+    <string name="toast_backup_invalid_fmt">Invalid backup file: %1$s</string>
+    <string name="toast_backup_restored">Settings restored successfully.</string>
+    <string name="dialog_restore_title">Restore Settings Backup?</string>
+    <string name="dialog_restore_summary_fmt">Source version: v%1$s\nExported: %2$s\nSections: %3$d • Excluded apps: %4$d\nTheme mode: %5$s\n\nApply these settings to Bubble now?</string>
+    <string name="btn_restore_now">Restore</string>
 
     <!-- Donation Reminder (Exact Required Copy) -->
     <string name="donation_title">Thank you for trying Bubble!</string>
@@ -324,7 +374,9 @@
 
     <!-- Overlay & Assistant UI -->
     <string name="overlay_select_text">Select Text</string>
+    <string name="overlay_select_text_scanning">Select Text…</string>
     <string name="overlay_select_text_count">Select Text (%1$d)</string>
+    <string name="overlay_engine_ready_hint_fmt">Engine switched to %1$s — tap Search Image to run.</string>
     <string name="overlay_done">Done</string>
     <string name="overlay_copy">Copy</string>
     <string name="overlay_original">Original</string>
@@ -406,4 +458,114 @@
     <string name="menu_open_in_app">Open in App</string>
     <string name="toast_image_not_found">Image not found.</string>
     <string name="toast_lens_not_installed">Google Lens app is not installed on this device.</string>
+
+    <!-- Smart Translation Bridge Status -->
+    <string name="overlay_downloading_model_fmt">Downloading language model (%1$s → %2$s)…</string>
+    <string name="overlay_model_missing_offline_fmt">Offline language model missing (%1$s). Download it in Offline Languages.</string>
+    <string name="overlay_no_text_in_selection">No selectable text found inside the selected area.</string>
+
+    <!-- Optional Offline Neural NMT (ONNX) -->
+    <string name="label_translation_engine_selector">Offline Translation Engine</string>
+    <string name="translator_mode_mlkit">ML Kit (Default)</string>
+    <string name="translator_mode_neural_onnx">Neural NMT (ONNX)</string>
+    <string name="translator_engine_mlkit_fmt">Active translator: ML Kit • Neural NMT packs: %1$d</string>
+    <string name="translator_engine_neural_fmt">Active translator: Neural NMT ONNX (%1$d packs • ML Kit fallback)</string>
+    <string name="translator_engine_neural_missing">Neural NMT selected — download a pack below to activate.</string>
+    <string name="btn_manage_neural_nmt">Neural NMT (ONNX)</string>
+    <string name="tab_neural_nmt">Neural NMT (ONNX)</string>
+    <string name="nmt_card_title">Optional Offline Neural NMT (Opus-MT ONNX)</string>
+    <string name="nmt_card_desc">Download quantized INT8 MarianMT / Opus-MT neural models on demand (not bundled in the APK). Supports direct pairs and automatic English pivot (e.g. JA → EN + EN → ID = JA → ID offline), with automatic ML Kit fallback for other pairs.</string>
+    <string name="switch_use_neural_nmt">Prefer Offline Neural NMT (ONNX)</string>
+    <string name="toast_nmt_need_pack">Download at least 1 Neural NMT pack below first.</string>
+    <string name="nmt_packs_header">Downloadable Neural NMT Packs (INT8 ONNX)</string>
+    <string name="nmt_pack_installed_fmt">Installed • %1$s • Ready offline</string>
+    <string name="nmt_downloading_step_fmt">Downloading file %1$d/%2$d…</string>
+    <string name="toast_nmt_pack_ok">Neural NMT pack %1$s is ready offline!</string>
+
+    <!-- Update-07: UX Polish, Download Guard, Changelog Badges & Privacy-Safe Diagnostics -->
+    <string name="badge_new_feature">New</string>
+    <string name="section_smart_detection">Smart Content Detection</string>
+    <string name="smart_detection_subtitle">Automatic detectors that scan your screen or selection for actionable items.</string>
+    <string name="section_translation_quality_display">Translation Quality &amp; Display</string>
+    <string name="switch_confirm_model_download">Confirm before downloading language models</string>
+    <string name="confirm_model_download_subtitle">Ask before downloading missing ~30 MB ML Kit language models during translation.</string>
+    <string name="overlay_model_download_confirm_msg">Download offline language model (%1$s, ~%2$d MB) to translate?</string>
+    <string name="overlay_model_download_confirm_btn">Download (~%1$d MB)</string>
+    <string name="overlay_model_download_confirm_btn_default">Download</string>
+    <string name="overlay_downloading_model_single_fmt">Downloading %1$s model…</string>
+    <string name="btn_whats_new">What\'s New in v1.2</string>
+    <string name="whats_new_title">What\'s New in Bubble v%1$s</string>
+    <string name="whats_new_body">• Adaptive In-Place Translation Overlay matching screen background colors\n• Optional Offline Neural NMT (ONNX) &amp; PaddleOCR (ONNX) engines\n• Smart Content Detection: Email, Phone, Unit/Temp &amp; Offline-First Currency Converter\n• Model Download Confirmation Guard (~30 MB prompt before downloading)\n• Local JSON Settings Backup &amp; Restore + Smart Auto Backup\n• Privacy-Safe Diagnostic Logs viewer &amp; .txt export</string>
+    <string name="btn_got_it">Got it</string>
+    <string name="section_storage_backup_diagnostics">Storage, Backup &amp; Diagnostics</string>
+    <string name="label_diagnostic_logs">Diagnostic Logs (Privacy-Safe)</string>
+    <string name="diagnostic_logs_subtitle">Records only technical metrics (engines, latency, crashes) — never screen text or images.</string>
+    <string name="btn_view_logs_fmt">View Logs (%1$d)</string>
+    <string name="btn_export_logs">Export (.txt)</string>
+    <string name="btn_copy_logs">Copy</string>
+    <string name="btn_clear_logs">Clear</string>
+    <string name="dialog_diagnostic_logs_title">Diagnostic Logs</string>
+    <string name="diagnostic_filter_all">All</string>
+    <string name="diagnostic_filter_errors">Errors &amp; Warnings</string>
+    <string name="diagnostic_logs_empty">No diagnostic entries recorded yet.</string>
+    <string name="toast_logs_exported">Diagnostic report exported successfully.</string>
+    <string name="toast_logs_export_failed">Failed to export diagnostic report.</string>
+    <string name="toast_logs_cleared">Diagnostic logs cleared.</string>
+
+    <!-- Update-08: Smart Content Detection Expansion (Email, Phone, Units/Temp, Offline-First Currency) -->
+    <string name="smart_badge_email">EMAIL DETECTED</string>
+    <string name="smart_badge_phone">PHONE DETECTED</string>
+    <string name="smart_badge_temperature">TEMPERATURE</string>
+    <string name="smart_badge_unit">UNIT CONVERTER</string>
+    <string name="smart_badge_currency">CURRENCY (OFFLINE)</string>
+    <string name="smart_subtitle_email">Tap Send Email or Copy address</string>
+    <string name="smart_subtitle_phone">Tap Call to open dialer or Copy number</string>
+    <string name="smart_subtitle_unit_offline">Exact offline conversion</string>
+    <string name="smart_subtitle_currency_date_fmt">Offline cached rate • %1$s</string>
+    <string name="smart_more_items_fmt">+%1$d more (tap)</string>
+    <string name="smart_action_send_email">Send Email</string>
+    <string name="smart_action_call">Call</string>
+    <string name="smart_action_copy_result">Copy Result</string>
+    <string name="smart_action_copy_full">Copy Full</string>
+    <string name="smart_picker_title">Detected Smart Items</string>
+    <string name="switch_auto_email_detect">Auto-detect email addresses</string>
+    <string name="auto_email_detect_subtitle">Quickly compose or copy email addresses found on screen (100% offline).</string>
+    <string name="switch_auto_phone_detect">Auto-detect phone numbers</string>
+    <string name="auto_phone_detect_subtitle">Quickly dial or copy international and local phone numbers (100% offline).</string>
+    <string name="switch_auto_unit_convert">Quick unit &amp; temperature converter</string>
+    <string name="auto_unit_convert_subtitle">Instantly convert °C/°F/K, km/mi, cm/in, kg/lb, mph/km/h, and L/gal offline.</string>
+    <string name="switch_auto_currency_convert">Offline-first currency converter</string>
+    <string name="auto_currency_convert_subtitle">Converts prices offline using cached local rates (no network calls in overlay).</string>
+    <string name="label_target_currency">Target Currency</string>
+    <string name="currency_rates_bundled_fmt">Built-in baseline rates (%1$s) • %2$d currencies ready offline</string>
+    <string name="currency_rates_cached_fmt">Cached rates (%1$s) • %2$d currencies ready offline</string>
+    <string name="switch_auto_currency_sync">Auto-update cached rates (daily)</string>
+    <string name="auto_currency_sync_subtitle">Quietly refreshes local ~3 KB public exchange rates once per 24h when opening settings.</string>
+    <string name="btn_update_currency_rates">Update Rates Now</string>
+    <string name="btn_updating_currency_rates">Updating…</string>
+    <string name="btn_more_currencies">More…</string>
+    <string name="dialog_pick_target_currency">Select Target Currency</string>
+    <string name="toast_currency_rates_updated_fmt">Updated %1$d offline exchange rates (%2$s).</string>
+    <string name="toast_currency_rates_failed">Could not refresh exchange rates. Existing offline rates kept.</string>
+
+    <!-- Update-08b: Detection Tab, Cumulative NEW Pills, Safe Mode App Picker & Unified View-All Popup -->
+    <string name="tab_detection">Detection</string>
+    <string name="section_detection_qr_links">QR Code &amp; Smart Links</string>
+    <string name="section_detection_contacts">Email &amp; Phone Detection</string>
+    <string name="section_detection_converters">Units, Temperature &amp; Offline Currency</string>
+    <string name="whats_new_v11_highlights">Also included since v1.1:\n• Customizable Action Panel &amp; Selection Shapes\n• Material You Dynamic Theme &amp; Color Presets\n• Multi-Engine Visual Search &amp; Ad-Blocker</string>
+    <string name="excluded_picker_count_fmt">%1$d apps currently excluded from Bubble</string>
+    <string name="hint_search_installed_apps">Search installed app or package…</string>
+    <string name="excluded_picker_no_match">No matching apps found.</string>
+    <string name="excluded_picker_not_installed">Not installed</string>
+    <string name="btn_add_manual_pkg">+ Add Manual</string>
+    <string name="overlay_view_all_pill_fmt">All (%1$d) ▾</string>
+    <string name="overlay_all_detected_title_fmt">All Detected Items (%1$d)</string>
+    <string name="overlay_picker_copy_all">Copy All</string>
+    <string name="overlay_filter_links">Links</string>
+    <string name="overlay_filter_email">Email</string>
+    <string name="overlay_filter_phone">Phone</string>
+    <string name="overlay_filter_units">Units</string>
+    <string name="overlay_filter_currency">Currency</string>
+    <string name="smart_subtitle_currency_estimated_fmt">Offline est. rate • %1$s</string>
 </resources>

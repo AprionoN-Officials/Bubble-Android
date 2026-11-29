@@ -108,6 +108,107 @@ object UiKit {
         }
     }
 
+    fun createNewBadge(
+        context: Context,
+        palette: ThemePaletteGenerator.BubblePalette
+    ): TextView {
+        return TextView(context).apply {
+            text = context.getString(R.string.badge_new_feature)
+            textSize = 10.5f
+            setTypeface(typeface, Typeface.BOLD)
+            setTextColor(palette.onPrimary)
+            gravity = Gravity.CENTER
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(context, 10f).toFloat()
+                setColor(palette.primary)
+            }
+            setPadding(dp(context, 8f), dp(context, 2f), dp(context, 8f), dp(context, 2f))
+        }
+    }
+
+    /**
+     * Compact custom view for TabLayout showing the tab title + a real "NEW" pill when active.
+     */
+    fun createTabPillView(
+        context: Context,
+        title: String,
+        palette: ThemePaletteGenerator.BubblePalette,
+        selected: Boolean,
+        showNewPill: Boolean
+    ): LinearLayout {
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(context, 4f), dp(context, 2f), dp(context, 4f), dp(context, 2f))
+            addView(TextView(context).apply {
+                text = title
+                textSize = 13.5f
+                isSingleLine = true
+                setTypeface(typeface, if (selected) Typeface.BOLD else Typeface.NORMAL)
+                setTextColor(if (selected) palette.primary else palette.onSurfaceVariant)
+            })
+            if (showNewPill) {
+                addView(TextView(context).apply {
+                    text = context.getString(R.string.badge_new_feature)
+                    textSize = 9.5f
+                    isSingleLine = true
+                    setTypeface(typeface, Typeface.BOLD)
+                    setTextColor(palette.onPrimary)
+                    gravity = Gravity.CENTER
+                    background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = dp(context, 8f).toFloat()
+                        setColor(palette.primary)
+                    }
+                    setPadding(dp(context, 6f), dp(context, 1.5f), dp(context, 6f), dp(context, 1.5f))
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { marginStart = dp(context, 5f) }
+                })
+            }
+        }
+    }
+
+    fun createSectionHeaderRow(
+        context: Context,
+        text: String,
+        palette: ThemePaletteGenerator.BubblePalette,
+        showNewBadge: Boolean = false
+    ): View {
+        if (!showNewBadge) {
+            return createSectionTitle(context, text, palette)
+        }
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(context, 6f))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            )
+            addView(
+                createSectionTitle(context, text, palette).apply {
+                    setPadding(0, 0, 0, 0)
+                    layoutParams = LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1f
+                    )
+                }
+            )
+            addView(
+                createNewBadge(context, palette).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                    ).apply { marginStart = dp(context, 8f) }
+                }
+            )
+        }
+    }
+
     fun createSubtitle(
         context: Context,
         text: String,
@@ -155,11 +256,13 @@ object UiKit {
         return MaterialButton(context, null, styleAttr).apply {
             text = label
             isAllCaps = false
+            gravity = Gravity.CENTER
             cornerRadius = dp(context, 24f)
             minHeight = dp(context, 48f)
             insetTop = 0
             insetBottom = 0
             setPadding(dp(context, 14f), dp(context, 10f), dp(context, 14f), dp(context, 10f))
+            setLineSpacing(dp(context, 1f).toFloat(), 1.05f)
             maxLines = 2
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -303,7 +406,9 @@ object UiKit {
                 setTextColor(txtList)
                 chipStrokeColor = strokeList
                 chipStrokeWidth = dp(context, 1f).toFloat()
-                chipCornerRadius = dp(context, 18f).toFloat()
+                shapeAppearanceModel = shapeAppearanceModel.toBuilder()
+                    .setAllCornerSizes(dp(context, 18f).toFloat())
+                    .build()
                 setOnClickListener { onSelected(value) }
             }
             group.addView(chip)
@@ -558,8 +663,9 @@ object UiKit {
 
     /**
      * Enables smooth vertical drag-to-reorder via the "=" handle inside a vertical LinearLayout
-     * (safely disallowing parent NestedScrollView interception while dragging), plus a single-tap
-     * "Move to Position" accessible fallback dialog.
+     * WITHOUT detaching `rowView` mid-gesture (detaching cancels Android's touch target and leaks
+     * touch events to parent NestedScrollView!). Sibling rows smoothly animate `translationY`
+     * out of the way while dragging, and the real reorder commits cleanly on ACTION_UP.
      */
     @SuppressLint("ClickableViewAccessibility")
     fun attachDragReorder(
@@ -571,11 +677,10 @@ object UiKit {
         onReordered: (fromIndex: Int, toIndex: Int) -> Unit
     ) {
         val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
-        val dragElevation = dp(context, 6f).toFloat()
-        val containerLoc = IntArray(2)
+        val dragElevation = dp(context, 8f).toFloat()
 
         fun setParentScrollLocked(locked: Boolean) {
-            var p: ViewParent? = listContainer.parent
+            var p: ViewParent? = dragHandle.parent
             while (p != null) {
                 p.requestDisallowInterceptTouchEvent(locked)
                 p = p.parent
@@ -583,35 +688,49 @@ object UiKit {
         }
 
         var initialIndex = -1
-        var currentIndex = -1
+        var targetIndex = -1
         var downRawY = 0f
-        var pointerOffsetInRow = 0f
-        var lastFingerLocalY = 0f
         var didDrag = false
+        var draggedHeight = 0f
 
-        fun updateRowTranslation(fingerLocalY: Float) {
-            lastFingerLocalY = fingerLocalY
-            val targetTop = fingerLocalY - pointerOffsetInRow
-            rowView.translationY = targetTop - rowView.top
+        fun updateSiblingDisplacements(fromIdx: Int, toIdx: Int) {
+            for (i in 0 until listContainer.childCount) {
+                if (i == fromIdx) continue
+                val child = listContainer.getChildAt(i)
+                val shift = when {
+                    toIdx > fromIdx && i in (fromIdx + 1)..toIdx -> -draggedHeight
+                    toIdx < fromIdx && i in toIdx until fromIdx -> draggedHeight
+                    else -> 0f
+                }
+                if (child.translationY != shift) {
+                    child.animate().translationY(shift).setDuration(110L).start()
+                }
+            }
         }
 
-        val layoutSyncListener = View.OnLayoutChangeListener { _, _, _, _, _, _, _, _, _ ->
-            if (didDrag) {
-                updateRowTranslation(lastFingerLocalY)
+        fun resetAllVisuals() {
+            for (i in 0 until listContainer.childCount) {
+                val child = listContainer.getChildAt(i)
+                child.animate().cancel()
+                child.translationY = 0f
             }
+            rowView.translationZ = 0f
+            rowView.elevation = 0f
+            rowView.alpha = 1f
+            rowView.scaleX = 1f
+            rowView.scaleY = 1f
+            listContainer.clipChildren = true
+            listContainer.clipToPadding = true
         }
 
         dragHandle.setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     initialIndex = listContainer.indexOfChild(rowView)
-                    currentIndex = initialIndex
+                    targetIndex = initialIndex
                     if (initialIndex < 0 || listContainer.childCount <= 1) return@setOnTouchListener false
-                    listContainer.getLocationOnScreen(containerLoc)
                     downRawY = event.rawY
-                    val fingerLocalY = event.rawY - containerLoc[1]
-                    lastFingerLocalY = fingerLocalY
-                    pointerOffsetInRow = (fingerLocalY - rowView.top).coerceIn(0f, rowView.height.toFloat().coerceAtLeast(1f))
+                    draggedHeight = rowView.height.toFloat().coerceAtLeast(1f)
                     didDrag = false
                     setParentScrollLocked(true)
                     true
@@ -619,69 +738,64 @@ object UiKit {
 
                 MotionEvent.ACTION_MOVE -> {
                     if (initialIndex < 0) return@setOnTouchListener false
-                    if (!didDrag && abs(event.rawY - downRawY) > touchSlop) {
+                    // Re-assert scroll lock on every MOVE so NestedScrollView never hijacks vertical drags
+                    setParentScrollLocked(true)
+                    val deltaY = event.rawY - downRawY
+                    if (!didDrag && abs(deltaY) > touchSlop) {
                         didDrag = true
+                        listContainer.clipChildren = false
+                        listContainer.clipToPadding = false
                         rowView.elevation = dragElevation
+                        rowView.translationZ = dragElevation
                         rowView.alpha = 0.94f
-                        rowView.scaleX = 1.015f
-                        rowView.scaleY = 1.015f
-                        rowView.addOnLayoutChangeListener(layoutSyncListener)
+                        rowView.scaleX = 1.02f
+                        rowView.scaleY = 1.02f
                         dragHandle.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS)
                     }
                     if (!didDrag) return@setOnTouchListener true
 
-                    listContainer.getLocationOnScreen(containerLoc)
-                    val fingerLocalY = event.rawY - containerLoc[1]
-                    updateRowTranslation(fingerLocalY)
-                    val draggedCenter = rowView.top + rowView.height * 0.5f + rowView.translationY
+                    // Clamp dragged row inside listContainer vertical bounds
+                    val minDy = -rowView.top.toFloat()
+                    val maxDy = (listContainer.height - rowView.bottom).toFloat()
+                    val clampedDy = deltaY.coerceIn(minOf(minDy, 0f), maxOf(maxDy, 0f))
+                    rowView.translationY = clampedDy
 
-                    // Check moving down
-                    if (currentIndex < listContainer.childCount - 1) {
-                        val next = listContainer.getChildAt(currentIndex + 1)
-                        val nextMid = next.top + next.height * 0.5f
-                        if (draggedCenter > nextMid) {
-                            listContainer.removeViewAt(currentIndex)
-                            currentIndex++
-                            listContainer.addView(rowView, currentIndex)
-                            syncRowDividers(listContainer)
-                            dragHandle.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    val draggedCenter = rowView.top + draggedHeight * 0.5f + clampedDy
+                    var computedTarget = initialIndex
+                    for (i in 0 until listContainer.childCount) {
+                        if (i == initialIndex) continue
+                        val sibling = listContainer.getChildAt(i)
+                        val siblingMid = sibling.top + sibling.height * 0.5f
+                        if (i > initialIndex && draggedCenter > siblingMid) {
+                            computedTarget = maxOf(computedTarget, i)
+                        } else if (i < initialIndex && draggedCenter < siblingMid) {
+                            computedTarget = minOf(computedTarget, i)
                         }
                     }
 
-                    // Check moving up
-                    if (currentIndex > 0) {
-                        val prev = listContainer.getChildAt(currentIndex - 1)
-                        val prevMid = prev.top + prev.height * 0.5f
-                        if (draggedCenter < prevMid) {
-                            listContainer.removeViewAt(currentIndex)
-                            currentIndex--
-                            listContainer.addView(rowView, currentIndex)
-                            syncRowDividers(listContainer)
-                            dragHandle.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
-                        }
+                    if (computedTarget != targetIndex) {
+                        targetIndex = computedTarget
+                        updateSiblingDisplacements(initialIndex, targetIndex)
+                        dragHandle.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     }
                     true
                 }
 
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     setParentScrollLocked(false)
-                    rowView.removeOnLayoutChangeListener(layoutSyncListener)
-                    rowView.translationY = 0f
-                    rowView.elevation = 0f
-                    rowView.alpha = 1f
-                    rowView.scaleX = 1f
-                    rowView.scaleY = 1f
-                    syncRowDividers(listContainer)
-
                     val from = initialIndex
-                    val to = currentIndex
+                    val to = targetIndex
                     val wasDrag = didDrag
                     initialIndex = -1
-                    currentIndex = -1
+                    targetIndex = -1
                     didDrag = false
+                    resetAllVisuals()
 
                     if (wasDrag) {
                         if (from >= 0 && to >= 0 && from != to) {
+                            listContainer.removeViewAt(from)
+                            listContainer.addView(rowView, to)
+                            syncRowDividers(listContainer)
                             onReordered(from, to)
                         }
                     } else if (event.actionMasked == MotionEvent.ACTION_UP && from >= 0 && listContainer.childCount > 1) {

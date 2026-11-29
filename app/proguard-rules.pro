@@ -8,6 +8,10 @@
 -dontwarn com.googlecode.tesseract.**
 -dontwarn com.googlecode.leptonica.**
 
+# Keep ONNX Runtime Mobile JNI bridge classes (required in R8 Full Mode for PaddleOCR & Neural NMT ONNX)
+-keep class ai.onnxruntime.** { *; }
+-dontwarn ai.onnxruntime.**
+
 # Keep Android service & provider subclasses declared in manifest
 -keep public class * extends android.accessibilityservice.AccessibilityService
 -keep public class * extends android.service.quicksettings.TileService
