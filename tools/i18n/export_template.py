@@ -8,7 +8,7 @@ and produces:
 
 Usage:
   python tools/i18n/export_template.py
-  python tools/i18n/export_template.py --lang-code ja --lang-name "Japanese" --out Bubble-v1.1.1-ja.xlsx
+  python tools/i18n/export_template.py --lang-code ja --lang-name "Japanese" --out Bubble-v1.2.0-ja.xlsx
 """
 
 from __future__ import annotations
@@ -27,6 +27,7 @@ from openpyxl.utils import get_column_letter
 ROOT = Path(__file__).resolve().parents[2]
 EN_XML = ROOT / "app" / "src" / "main" / "res" / "values" / "strings.xml"
 ID_XML = ROOT / "app" / "src" / "main" / "res" / "values-in" / "strings.xml"
+AR_XML = ROOT / "app" / "src" / "main" / "res" / "values-ar" / "strings.xml"
 OUT_TEMPLATES = Path(__file__).resolve().parent / "templates"
 PREVIEWER_DATA_JS = Path(__file__).resolve().parent / "previewer" / "default-data.js"
 
@@ -38,28 +39,33 @@ SECTION_TO_SHEET = [
     ("Top Scrollable Navigation Tabs", "01_Core_Tabs"),
     ("General Segment", "02_General"),
     ("Translation Segment", "03_Translation"),
+    ("Smart Translation Bridge", "03_Translation"),
     ("Search Segment", "04_Search"),
-    ("Selection Segment", "05_Selection"),
-    ("Action Panel Segment", "06_Action_Panel"),
-    ("Appearance & Theme Segment", "07_Appearance"),
-    ("More Segment", "08_More_Privacy"),
-    ("Donation Reminder", "08_More_Privacy"),
-    ("Overlay & Assistant UI", "09_Overlay_UI"),
-    ("Language & OCR Manager Activity", "10_Lang_Web"),
-    ("Visual Search WebView", "10_Lang_Web"),
+    ("Update-08", "05_Detection"),
+    ("Selection Segment", "06_Selection"),
+    ("Action Panel Segment", "07_Action_Panel"),
+    ("Appearance & Theme Segment", "08_Appearance"),
+    ("More Segment", "09_More_Privacy"),
+    ("Update-07", "09_More_Privacy"),
+    ("Donation Reminder", "09_More_Privacy"),
+    ("Overlay & Assistant UI", "10_Overlay_UI"),
+    ("Language & OCR Manager Activity", "11_Lang_Neural_OCR"),
+    ("Optional Offline Neural NMT", "11_Lang_Neural_OCR"),
+    ("Visual Search WebView", "11_Lang_Neural_OCR"),
 ]
 
 SHEET_LABELS = {
-    "01_Core_Tabs": "Core App & 7 Navigation Tabs",
+    "01_Core_Tabs": "Core App & 8 Navigation Tabs",
     "02_General": "General Tab (Status, Activation, Quick Settings)",
-    "03_Translation": "Translation Tab (Languages, Quality, OCR)",
-    "04_Search": "Search Tab (Engines, Delay, AdBlocker)",
-    "05_Selection": "Selection Tab (5 Shapes, 4 Border Styles)",
-    "06_Action_Panel": "Panel Tab (Action Buttons, Layout, Sliders)",
-    "07_Appearance": "Appearance Tab (Theme Modes, Palettes, Language)",
-    "08_More_Privacy": "More Tab (Updates, Safe Mode, About, Donation)",
-    "09_Overlay_UI": "Live Overlay, Select Text, Smart Link & QR UI",
-    "10_Lang_Web": "Offline Language Manager & Visual Search WebView",
+    "03_Translation": "Translation Tab (Languages, Adaptive Style, Quality, OCR)",
+    "04_Search": "Search Tab (Engines, Delay, Custom Tabs, AdBlocker)",
+    "05_Detection": "Detection Tab (QR, Links, Email, Phone, Units, Offline Currency)",
+    "06_Selection": "Selection Tab (5 Shapes, 4 Border Styles)",
+    "07_Action_Panel": "Panel Tab (Action Buttons, Layout, Sliders)",
+    "08_Appearance": "Appearance Tab (Theme Modes, Palettes, Language)",
+    "09_More_Privacy": "More Tab (Updates, Safe Mode Picker, JSON Backup, Diagnostics)",
+    "10_Overlay_UI": "Live Overlay, Scoped Select Text & Unified All (N) Popup",
+    "11_Lang_Neural_OCR": "Offline Languages, Tesseract 5, PaddleOCR & Neural NMT ONNX",
 }
 
 
@@ -170,7 +176,7 @@ def build_workbook(
 
     # Guide banner
     ws_guide.merge_cells("A1:F1")
-    ws_guide["A1"] = "🫧 Bubble Android v1.1.1 — Community Translation Template"
+    ws_guide["A1"] = "🫧 Bubble Android v1.2.0 — Community Translation Template"
     ws_guide["A1"].font = font_title
     ws_guide["A1"].fill = fill_header
     ws_guide["A1"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
@@ -180,7 +186,7 @@ def build_workbook(
         ("Target Language Code (ISO, e.g. ja / ko / vi / es / ar):", lang_code or "xx"),
         ("Target Language Name (e.g. Japanese / Español):", lang_name or "Your Language"),
         ("Translator / Contributor Name (GitHub @handle):", ""),
-        ("Bubble App Version:", "1.1.1"),
+        ("Bubble App Version:", "1.2.0"),
     ]
     for idx, (label, val) in enumerate(guide_meta, start=3):
         ws_guide.cell(idx, 1, label).font = Font(name="Segoe UI", size=10, bold=True, color="1E2235")
@@ -195,8 +201,8 @@ def build_workbook(
     instructions = [
         "HOW TO TRANSLATE (NO CODING NEEDED) / CARA MENERJEMAHKAN:",
         "1. Fill in the yellow 'Target Language Code', 'Name', and your GitHub @handle above.",
-        "2. Open each numbered sheet tab below (01_Core_Tabs through 10_Lang_Web).",
-        "3. ONLY edit the light-yellow 'Your Translation' column (Column F). Do NOT modify 'string_key' (Column A).",
+        "2. Open each numbered sheet tab below (01_Core_Tabs through 11_Lang_Neural_OCR).",
+        "3. ONLY edit the light-yellow 'Your Translation' column (Column G). Do NOT modify 'string_key' (Column A).",
         "4. Keep placeholders like %1$s, %1$d, %2$d, or \\n intact! The 'Status' column warns automatically if a placeholder is missing or text is too long.",
         "5. Drag & drop this saved .xlsx file into tools/i18n/previewer/index.html to preview your translation 1:1 on a Bubble Android phone mockup & export strings.xml!",
     ]
@@ -342,7 +348,7 @@ def build_workbook(
 
     # Totals row
     ws_guide.cell(dash_row, 1, "TOTAL").font = Font(name="Segoe UI", size=10, bold=True)
-    ws_guide.cell(dash_row, 2, "All Bubble Android v1.1.1 Strings").font = Font(name="Segoe UI", size=10, bold=True)
+    ws_guide.cell(dash_row, 2, "All Bubble Android v1.2.0 Strings").font = Font(name="Segoe UI", size=10, bold=True)
     ws_guide.cell(dash_row, 3, f"=SUM(C16:C{dash_row-1})").alignment = Alignment(horizontal="center")
     ws_guide.cell(dash_row, 4, f"=SUM(D16:D{dash_row-1})").alignment = Alignment(horizontal="center")
     c_tot_pct = ws_guide.cell(dash_row, 5, f"=IF(C{dash_row}=0,0,D{dash_row}/C{dash_row})")
@@ -362,9 +368,13 @@ def build_workbook(
     wb.save(out_xlsx)
 
 
-def write_previewer_default_js(en_entries: list[dict[str, Any]], id_map: dict[str, str]) -> None:
+def write_previewer_default_js(
+    en_entries: list[dict[str, Any]],
+    id_map: dict[str, str],
+    ar_map: dict[str, str],
+) -> None:
     payload = {
-        "version": "1.1.1",
+        "version": "1.2.0",
         "totalKeys": len(en_entries),
         "sheets": SHEET_LABELS,
         "entries": [
@@ -377,6 +387,7 @@ def write_previewer_default_js(en_entries: list[dict[str, Any]], id_map: dict[st
                 "maxChars": suggest_max_chars(e["key"], e["text"]),
                 "en": e["text"],
                 "id": id_map.get(e["key"], ""),
+                "ar": ar_map.get(e["key"], ""),
             }
             for e in en_entries
         ],
@@ -399,15 +410,17 @@ def main() -> None:
 
     en_entries = parse_android_strings(EN_XML)
     id_entries = parse_android_strings(ID_XML)
+    ar_entries = parse_android_strings(AR_XML) if AR_XML.exists() else []
     id_map = {e["key"]: e["text"] for e in id_entries}
+    ar_map = {e["key"]: e["text"] for e in ar_entries}
 
     OUT_TEMPLATES.mkdir(parents=True, exist_ok=True)
-    out_path = Path(args.out) if args.out else (OUT_TEMPLATES / "Bubble-v1.1.1-Translation-Template.xlsx")
+    out_path = Path(args.out) if args.out else (OUT_TEMPLATES / "Bubble-v1.2.0-Translation-Template.xlsx")
     build_workbook(en_entries, id_map, out_path, lang_code=args.lang_code, lang_name=args.lang_name)
     print(f"Generated blank template ({len(en_entries)} strings): {out_path}")
 
     if args.with_sample_id:
-        sample_path = OUT_TEMPLATES / "Bubble-v1.1.1-Sample-ID.xlsx"
+        sample_path = OUT_TEMPLATES / "Bubble-v1.2.0-Sample-ID.xlsx"
         build_workbook(
             en_entries,
             id_map,
@@ -418,7 +431,7 @@ def main() -> None:
         )
         print(f"Generated pre-filled ID sample: {sample_path}")
 
-    write_previewer_default_js(en_entries, id_map)
+    write_previewer_default_js(en_entries, id_map, ar_map)
     print(f"Updated 1:1 previewer baseline data: {PREVIEWER_DATA_JS}")
 
 
