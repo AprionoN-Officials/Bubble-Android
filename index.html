@@ -525,12 +525,12 @@
     <div class="brand">
       <div class="brand-icon">◎</div>
       <span>Bubble Translation Studio</span>
-      <span class="badge">v1.1.1 · 1:1 UI Previewer</span>
+      <span class="badge">v1.2.0 · 1:1 UI Previewer</span>
       <span id="loadedSourceBadge" class="badge" style="background:rgba(52,211,153,0.14);color:#34d399;border-color:rgba(52,211,153,0.35);">Loaded: English (EN)</span>
       <span id="autosaveBadge" class="badge" style="display:none;background:rgba(33,150,243,0.14);color:#7dd3fc;border-color:rgba(33,150,243,0.35);">Auto-saved ✓</span>
     </div>
     <div class="top-actions">
-      <a class="btn" id="btnDownloadTemplate" href="Bubble-v1.1.1-Translation-Template.xlsx" download>⬇ Excel Template (.xlsx)</a>
+      <a class="btn" id="btnDownloadTemplate" href="Bubble-v1.2.0-Translation-Template.xlsx" download>⬇ Excel Template (.xlsx)</a>
       <button class="btn" id="btnExportCsv">Download .csv</button>
       <button class="btn" id="btnExportXml">Export strings.xml</button>
       <button class="btn primary" id="btnSubmitGuide">Submit Translation</button>
@@ -573,6 +573,7 @@
         <div class="chip-row">
           <button class="btn active" id="presetEn">English (EN)</button>
           <button class="btn" id="presetId">Indonesia (ID)</button>
+          <button class="btn" id="presetAr">العربية (AR)</button>
           <button class="btn" id="presetStress">Stress +35%</button>
         </div>
       </div>
@@ -619,7 +620,7 @@
     <section class="stage">
       <div class="stage-meta">
         <button class="btn" id="stageTabLeft" style="padding:3px 9px;font-size:11px;">‹ Scroll Tabs</button>
-        <span id="stageHint">1:1 Bubble v1.1.1 Mockup · Click any text to edit live</span>
+        <span id="stageHint">1:1 Bubble v1.2.0 Mockup (8 Tabs) · Click any text to edit live</span>
         <button class="btn" id="stageTabRight" style="padding:3px 9px;font-size:11px;">Scroll Tabs ›</button>
       </div>
       <div class="phone-frame" id="phoneFrame" style="width: 434px;">
@@ -702,15 +703,16 @@
         { id: "tab_general", label: "01 · General Tab" },
         { id: "tab_translation", label: "02 · Translation Tab" },
         { id: "tab_search", label: "03 · Search Tab (Engines, Delay, AdBlock)" },
-        { id: "tab_selection", label: "04 · Selection Tab (Kyoto Live Preview)" },
-        { id: "tab_panel", label: "05 · Action Panel Tab" },
-        { id: "tab_appearance", label: "06 · Appearance & Theme Tab" },
-        { id: "tab_more", label: "07 · More, Updates & Safe Mode" },
-        { id: "ov_translate", label: "08 · Overlay: Live Translation" },
-        { id: "ov_main", label: "09 · Overlay: Smart Link (X.com) & Panel" },
-        { id: "ov_select_text", label: "10 · Overlay: Full-Screen Select Text" },
-        { id: "lang_mgr", label: "11 · Offline Languages & OCR Manager" },
-        { id: "dialogs", label: "12 · Dialogs (Safe Mode, Guide, Donation)" },
+        { id: "tab_detection", label: "04 · Detection Tab [NEW] (QR, Links, FX)" },
+        { id: "tab_selection", label: "05 · Selection Tab (Kyoto Live Preview)" },
+        { id: "tab_panel", label: "06 · Action Panel Tab" },
+        { id: "tab_appearance", label: "07 · Appearance & Theme Tab" },
+        { id: "tab_more", label: "08 · More, Backup, Logs & Safe Mode" },
+        { id: "ov_translate", label: "09 · Overlay: Adaptive In-Place Translation" },
+        { id: "ov_main", label: "10 · Overlay: Smart Detection & All (4) ▾" },
+        { id: "ov_select_text", label: "11 · Overlay: Scoped Select Text" },
+        { id: "lang_mgr", label: "12 · Offline Languages, OCR & Neural NMT" },
+        { id: "dialogs", label: "13 · Dialogs (What's New, Safe Mode, Guide)" },
       ];
 
       // Realistic preview sample values for Android printf placeholders
@@ -742,18 +744,30 @@
         slider_btn_radius_fmt: ["24"],
         slider_margin_h_fmt: ["16"],
         slider_margin_v_fmt: ["24"],
-        update_current_version_fmt: ["1.1.1", 10],
-        update_latest_version_fmt: ["v1.1.1"],
+        update_current_version_fmt: ["1.2.0", 18],
+        update_latest_version_fmt: ["v1.2.0"],
         update_last_checked_fmt: ["Just now"],
         btn_excluded_apps_fmt: [14],
         overlay_select_text_count: [14],
-        overlay_link_more_fmt: ["X.com", 1],
-        overlay_tap_text_header_fmt: [41],
+        overlay_link_more_fmt: ["github.com/AprionoN-Officials", 3],
+        overlay_tap_text_header_fmt: [18],
         overlay_selected_links_fmt: [3, 1],
         overlay_engine_pill_fmt: ["Google Lens"],
         status_not_downloaded_fmt: ["KO"],
         ocr_installed_header_fmt: [2],
         ocr_active_label_fmt: ["jpn"],
+        currency_rates_bundled_fmt: ["2026-11", 25],
+        currency_rates_cached_fmt: ["2026-12-01", 25],
+        overlay_view_all_pill_fmt: [4],
+        overlay_all_detected_title_fmt: [4],
+        btn_view_logs_fmt: [12],
+        whats_new_title: ["1.2.0"],
+        translator_engine_mlkit_fmt: [2],
+        translator_engine_neural_fmt: [2],
+        nmt_pack_installed_fmt: ["~42 MB"],
+        overlay_model_download_confirm_msg: ["Japanese", 30],
+        overlay_model_download_confirm_btn: [30],
+        excluded_picker_count_fmt: [14],
       };
 
       function escHtml(s) {
@@ -818,28 +832,29 @@
 
       function renderAppHeader(activeTabId) {
         const tabs = [
-          ["tab_general", "tab_general"],
-          ["tab_translation", "tab_translation"],
-          ["tab_search", "tab_search"],
-          ["tab_selection", "tab_selection"],
-          ["tab_panel", "tab_panel"],
-          ["tab_appearance", "tab_appearance"],
-          ["tab_more", "tab_more"],
+          ["tab_general", "tab_general", false],
+          ["tab_translation", "tab_translation", true],
+          ["tab_search", "tab_search", false],
+          ["tab_detection", "tab_detection", true],
+          ["tab_selection", "tab_selection", false],
+          ["tab_panel", "tab_panel", false],
+          ["tab_appearance", "tab_appearance", false],
+          ["tab_more", "tab_more", true],
         ];
         const phone = document.getElementById("phoneScreen");
         const themeLbl = phone?.dataset.theme === "light" ? "Material You" : (phone?.dataset.theme === "amoled" ? "Lavender • AMOLED" : "Lavender");
         return `
           <div class="status-bar">
-            <span>1:23</span>
+            <span>12:00</span>
             <div class="punch-hole"></div>
-            <span>5G · 92%</span>
+            <span>5G · 96%</span>
           </div>
           <div class="b-header">
             ${BUBBLE_LOGO_SVG}
             <div style="min-width:0;flex:1;">
               <div class="b-title-row">
                 <span class="b-title">${tSpan("app_name")}</span>
-                <span class="b-ver">v1.1.1 • ${themeLbl}</span>
+                <span class="b-ver">v1.2.0 • ${themeLbl}</span>
               </div>
               <div class="b-tagline">${tSpan("app_tagline")}</div>
             </div>
@@ -847,8 +862,8 @@
           <div class="b-tabs" id="bTabsScroll">
             ${tabs
               .map(
-                ([scr, key]) =>
-                  `<div class="b-tab ${activeTabId === scr ? "active" : ""}" data-nav-tab="${scr}">${tSpan(key)}</div>`
+                ([scr, key, isNew]) =>
+                  `<div class="b-tab ${activeTabId === scr ? "active" : ""}" data-nav-tab="${scr}">${tSpan(key)}${isNew ? ` <span style="font-size:9px;padding:1px 5px;border-radius:999px;background:rgba(251,191,36,0.22);color:#fbbf24;margin-inline-start:3px;">${tSpan("badge_new_feature")}</span>` : ""}</div>`
               )
               .join("")}
           </div>`;
@@ -992,9 +1007,9 @@
             <div class="m3-card">
               <div class="m3-card-title">${tSpan("section_translation_preview")}</div>
               <div class="m3-sub">${tSpan("translation_preview_badge")}</div>
-              <div class="m3-sub">${tSpan("translation_preview_input_label")}<br/>"Critical| Damage increases your\nElemental Mastery by +25% in\nmulti-line battle scenes."</div>
+              <div class="m3-sub">${tSpan("translation_preview_input_label")}<br/>"${tSpan("translation_preview_sample_line1")}\n${tSpan("translation_preview_sample_line2")}\n${tSpan("translation_preview_sample_line3")}"</div>
               <div class="m3-label-bold">${tSpan("translation_preview_output_label")}</div>
-              <div style="font-size:12.5px;font-weight:700;line-height:1.4;">Critical Damage increases your Elemental Mastery by +25% in multi-line battle scenes.</div>
+              <div style="font-size:12.5px;font-weight:700;line-height:1.4;">${tSpan("translation_preview_sample_line1")} ${tSpan("translation_preview_sample_line2")} ${tSpan("translation_preview_sample_line3")}</div>
             </div>
           </div>`;
         }
@@ -1090,6 +1105,47 @@
               <div class="m3-row"><span>${tSpan("switch_web_adblocker")}</span><div class="m3-switch"></div></div>
               <div class="m3-sub">${tSpan("web_adblocker_subtitle")}</div>
               <span class="m3-pill text-btn">${tSpan("btn_reset_default")}</span>
+            </div>
+          </div>`;
+        }
+
+        if (s === "tab_detection") {
+          return `${renderAppHeader("tab_detection")}
+          <div class="b-content">
+            <div class="m3-card">
+              <div class="m3-card-title">${tSpan("section_detection_qr_links")}</div>
+              <div class="m3-sub">${tSpan("smart_detection_subtitle")}</div>
+              <div class="m3-row"><span>${tSpan("switch_auto_qr")}</span><div class="m3-switch"></div></div>
+              <div class="m3-row"><span>${tSpan("switch_auto_link_detect")}</span><div class="m3-switch"></div></div>
+            </div>
+            <div class="m3-card">
+              <div class="m3-card-title">${tSpan("section_detection_contacts")}</div>
+              <div class="m3-row"><span>${tSpan("switch_auto_email_detect")}</span><div class="m3-switch"></div></div>
+              <div class="m3-sub">${tSpan("auto_email_detect_subtitle")}</div>
+              <div class="m3-divider"></div>
+              <div class="m3-row"><span>${tSpan("switch_auto_phone_detect")}</span><div class="m3-switch"></div></div>
+              <div class="m3-sub">${tSpan("auto_phone_detect_subtitle")}</div>
+            </div>
+            <div class="m3-card">
+              <div class="m3-card-title">${tSpan("section_detection_converters")}</div>
+              <div class="m3-row"><span>${tSpan("switch_auto_unit_convert")}</span><div class="m3-switch"></div></div>
+              <div class="m3-sub">${tSpan("auto_unit_convert_subtitle")}</div>
+              <div class="m3-divider"></div>
+              <div class="m3-row"><span>${tSpan("switch_auto_currency_convert")}</span><div class="m3-switch"></div></div>
+              <div class="m3-sub">${tSpan("auto_currency_convert_subtitle")}</div>
+              <div class="m3-label-bold">${tSpan("label_target_currency")}</div>
+              <div class="m3-chip-wrap">
+                <span class="m3-chip selected">IDR</span>
+                <span class="m3-chip">USD</span>
+                <span class="m3-chip">EUR</span>
+                <span class="m3-chip">JPY</span>
+                <span class="m3-chip">${tSpan("btn_more_currencies")}</span>
+              </div>
+              <div class="m3-sub">${tSpan("currency_rates_cached_fmt")}</div>
+              <div class="m3-row"><span>${tSpan("switch_auto_currency_sync")}</span><div class="m3-switch"></div></div>
+              <div class="m3-btn-row">
+                <div class="m3-pill filled">${tSpan("btn_update_currency_rates")}</div>
+              </div>
             </div>
           </div>`;
         }
@@ -1339,10 +1395,27 @@
               </div>
             </div>
             <div class="m3-card">
+              <div class="m3-card-title">${tSpan("section_storage_backup_diagnostics")}</div>
+              <div class="m3-label-bold">${tSpan("section_backup_restore")}</div>
+              <div class="m3-sub">${tSpan("backup_restore_subtitle")}</div>
+              <div class="m3-btn-row">
+                <div class="m3-pill filled">${tSpan("btn_export_backup")}</div>
+                <div class="m3-pill">${tSpan("btn_import_backup")}</div>
+              </div>
+              <div class="m3-divider"></div>
+              <div class="m3-label-bold">${tSpan("label_diagnostic_logs")}</div>
+              <div class="m3-sub">${tSpan("diagnostic_logs_subtitle")}</div>
+              <div class="m3-btn-row">
+                <div class="m3-pill">${tSpan("btn_view_logs_fmt")}</div>
+                <div class="m3-pill">${tSpan("btn_export_logs")}</div>
+              </div>
+            </div>
+            <div class="m3-card">
               <div class="m3-card-title">${tSpan("section_about")}</div>
               <div class="m3-sub">${tSpan("about_summary")}</div>
-              <div style="display:flex;">
-                <span class="m3-pill tonal" style="padding:8px 20px;">${tSpan("btn_view_github")}</span>
+              <div class="m3-btn-row">
+                <span class="m3-pill tonal">${tSpan("btn_whats_new")}</span>
+                <span class="m3-pill tonal">${tSpan("btn_view_github")}</span>
               </div>
             </div>
           </div>`;
@@ -1391,22 +1464,25 @@
               </div>
               <div class="ov-selection">
                 <div style="font-size:12.5px;color:#e2e8f0;line-height:1.45;">
-                  <strong>Android Open Source Community</strong><br/>
-                  Check out the new Bubble Android v1.1.1 release thread on X — Material 3 Expressive UI, Full Screen selection, and offline WebView AdBlocker!
+                  <strong>Bubble Android v1.2.0 Release</strong><br/>
+                  Adaptive In-Place Overlay, ML Kit CJK + Offline ONNX AI, and strict inside-selection Smart Detection!
                 </div>
                 <div style="margin-top:10px;padding:12px;border-radius:10px;background:#101828;border:1px solid #24304a;text-align:center;">
-                  <div style="font-size:26px;font-weight:900;color:#fff;">𝕏</div>
-                  <div style="font-size:11px;color:#60a5fa;margin-top:6px;">https://x.com/BubbleAndroid/status/111</div>
+                  <div style="font-size:16px;font-weight:800;color:#6ee7b7;">$49.99 ≈ Rp 794.841 · 32°C = 89.6°F</div>
+                  <div style="font-size:11px;color:#60a5fa;margin-top:6px;">https://github.com/AprionoN-Officials/Bubble-Android</div>
                 </div>
                 <div style="margin-top:8px;font-size:11px;color:#cbd5e1;">${tSpan("overlay_fullscreen_ready_hint")}</div>
               </div>
             </div>
 
             <div style="display:flex;flex-direction:column;gap:10px;">
-              <div class="ov-link-card">
+              <div class="ov-link-card" style="background:rgba(15,23,42,0.96);">
                 <div style="display:flex;justify-content:space-between;align-items:center;">
                   <span style="font-size:10px;font-weight:800;letter-spacing:0.05em;color:#38bdf8;">🔗 ${tSpan("overlay_link_badge")}</span>
-                  <span style="color:#94a3b8;font-size:12px;">✕</span>
+                  <div style="display:flex;align-items:center;gap:8px;">
+                    <span style="font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:999px;background:rgba(56,189,248,0.18);color:#7dd3fc;">${tSpan("overlay_view_all_pill_fmt")}</span>
+                    <span style="color:#94a3b8;font-size:12px;">✕</span>
+                  </div>
                 </div>
                 <div style="font-size:13.5px;font-weight:700;color:#fff;">${tSpan("overlay_link_found_title")}</div>
                 <div style="font-size:11.5px;color:#94a3b8;">${tSpan("overlay_link_more_fmt")}</div>
@@ -1473,6 +1549,7 @@
           <div class="b-tabs" style="justify-content:space-around;">
             <div class="b-tab active">${tSpan("tab_offline_translation")}</div>
             <div class="b-tab">${tSpan("tab_custom_ocr")}</div>
+            <div class="b-tab">${tSpan("tab_neural_nmt")}</div>
           </div>
           <div class="b-content">
             <div class="m3-sub">${tSpan("lang_manager_info")}</div>
@@ -1498,13 +1575,25 @@
               <div class="m3-row"><span>${tSpan("ocr_active_label_fmt")}</span><span class="m3-pill" style="min-height:30px;padding:3px 12px;">${tSpan("btn_use")}</span></div>
               <div class="m3-label-bold">${tSpan("ocr_quick_download_header")}</div>
             </div>
+            <div class="m3-card">
+              <div class="m3-card-title">${tSpan("nmt_card_title")}</div>
+              <div class="m3-sub">${tSpan("nmt_card_desc")}</div>
+              <div class="m3-row"><span>${tSpan("switch_use_neural_nmt")}</span><div class="m3-switch"></div></div>
+            </div>
           </div>`;
         }
 
-        // 12 · Dialogs (Safe Mode Excluded Apps, Usage Guide, Donation, Custom Delay)
+        // 13 · Dialogs (What's New v1.2, Safe Mode App Picker, Donation, Usage Guide)
         return `
-          <div class="status-bar"><span>1:24</span><div class="punch-hole"></div><span>5G · 90%</span></div>
+          <div class="status-bar"><span>12:00</span><div class="punch-hole"></div><span>5G · 96%</span></div>
           <div class="b-content" style="background:rgba(0,0,0,0.45);">
+            <div class="android-dialog">
+              <div style="font-size:16px;font-weight:700;">${tSpan("whats_new_title")}</div>
+              <div style="font-size:12px;color:#d4d8e3;line-height:1.45;">${tSpan("whats_new_body")}</div>
+              <div style="display:flex;justify-content:flex-end;">
+                <span class="m3-pill filled" style="min-height:34px;padding:4px 18px;">${tSpan("btn_got_it")}</span>
+              </div>
+            </div>
             <div class="android-dialog">
               <div style="font-size:16px;font-weight:700;">${tSpan("dialog_excluded_title")}</div>
               <div style="font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:6px;padding:4px 0;">
@@ -1602,7 +1691,8 @@
         tag.textContent = chk.msg;
         document.getElementById("inspRefs").innerHTML =
           `<div><strong>EN:</strong> ${escHtml(meta.en)}</div>` +
-          `<div><strong>ID:</strong> ${escHtml(meta.id)}</div>`;
+          `<div><strong>ID:</strong> ${escHtml(meta.id)}</div>` +
+          (meta.ar ? `<div dir="rtl"><strong>AR:</strong> ${escHtml(meta.ar)}</div>` : "");
         const ta = document.getElementById("inspTextarea");
         if (ta.value !== val) ta.value = val;
         document.getElementById("inspPh").textContent =
@@ -2050,7 +2140,7 @@
 
       // Resolve Excel template download link for both local file:// and GitHub Pages
       if (window.location.protocol === "file:") {
-        document.getElementById("btnDownloadTemplate").href = "../templates/Bubble-v1.1.1-Translation-Template.xlsx";
+        document.getElementById("btnDownloadTemplate").href = "../templates/Bubble-v1.2.0-Translation-Template.xlsx";
       }
 
       document.getElementById("btnExportCsv").addEventListener("click", () => {
@@ -2059,7 +2149,7 @@
         for (const e of DATA.entries) {
           rows.push([q(e.key), q(e.section), q(e.en), q(e.id), q(state.translations[e.key] || "")].join(","));
         }
-        downloadBlob("\uFEFF" + rows.join("\r\n"), `Bubble-v1.1.1-${state.langCode || "custom"}.csv`, "text/csv;charset=utf-8");
+        downloadBlob("\uFEFF" + rows.join("\r\n"), `Bubble-v1.2.0-${state.langCode || "custom"}.csv`, "text/csv;charset=utf-8");
       });
 
       // Dropzone & file picker
@@ -2076,22 +2166,41 @@
 
       // Presets
       function setPresetBtn(activeId) {
-        ["presetEn", "presetId", "presetStress"].forEach((id) =>
-          document.getElementById(id).classList.toggle("active", id === activeId)
+        ["presetEn", "presetId", "presetAr", "presetStress"].forEach((id) =>
+          document.getElementById(id)?.classList.toggle("active", id === activeId)
         );
       }
       document.getElementById("presetEn").addEventListener("click", () => {
         setPresetBtn("presetEn");
         state.langCode = "en";
+        state.modeName = "English (EN)";
         state.translations = Object.fromEntries(DATA.entries.map((e) => [e.key, e.en]));
         document.getElementById("loadedSourceBadge").textContent = "Loaded: English (EN)";
+        document.getElementById("phoneScreen").dir = "ltr";
+        document.getElementById("dirLtr").classList.add("active");
+        document.getElementById("dirRtl").classList.remove("active");
         renderAll();
       });
       document.getElementById("presetId").addEventListener("click", () => {
         setPresetBtn("presetId");
         state.langCode = "id";
+        state.modeName = "Bahasa Indonesia (ID)";
         state.translations = Object.fromEntries(DATA.entries.map((e) => [e.key, e.id]));
         document.getElementById("loadedSourceBadge").textContent = "Loaded: Bahasa Indonesia (ID)";
+        document.getElementById("phoneScreen").dir = "ltr";
+        document.getElementById("dirLtr").classList.add("active");
+        document.getElementById("dirRtl").classList.remove("active");
+        renderAll();
+      });
+      document.getElementById("presetAr").addEventListener("click", () => {
+        setPresetBtn("presetAr");
+        state.langCode = "ar";
+        state.modeName = "العربية (AR · RTL)";
+        state.translations = Object.fromEntries(DATA.entries.map((e) => [e.key, e.ar || e.en]));
+        document.getElementById("loadedSourceBadge").textContent = "Loaded: العربية (AR · RTL)";
+        document.getElementById("phoneScreen").dir = "rtl";
+        document.getElementById("dirRtl").classList.add("active");
+        document.getElementById("dirLtr").classList.remove("active");
         renderAll();
       });
       document.getElementById("presetStress").addEventListener("click", () => {
