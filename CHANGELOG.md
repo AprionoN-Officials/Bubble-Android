@@ -20,7 +20,7 @@ All notable changes to **Bubble Android** (`com.bubble.screentools`) are documen
 - **Local JSON Settings Backup & Restore via Android SAF (`#6`)**:
   - Versioned (`schemaVersion = 1`), 100% local human-readable JSON export/import covering all Bubble preferences without cloud sync or broad storage permissions.
 - **Arabic (`ar`) Full RTL Support & Community Localization Studio (`#4`, `#8`)**:
-  - Complete Arabic localization + RTL layout mirroring across app & overlay, localized Live Pipeline Preview across `EN / ID / AR`, and automated placeholder validation (`I18nPlaceholderValidationTest`).
+  - Complete Arabic localization (contributed by [@Ultrate](https://github.com/Ultrate)) + RTL layout mirroring across app & overlay, localized Live Pipeline Preview across `EN / ID / AR`, and automated placeholder validation (`I18nPlaceholderValidationTest`).
 - **UX Polish, Download Guard, Safe Mode App Picker & Privacy-Safe Diagnostics (`#12`, `#13`, `#15`)**:
   - **Model Download Confirmation Guard** (`~30 MB` in-overlay confirmation prompt before downloading missing ML Kit language models).
   - **Privacy-Safe In-App Diagnostic Logs (`BubbleLogger`)**: async bounded local ring buffer (max 400 lines) recording only technical metrics/crashes — never screen text or images — with in-app viewer (*All / Errors*), Copy, Clear, and `.txt` SAF export.
