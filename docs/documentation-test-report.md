@@ -1,6 +1,38 @@
 # Bubble — Documentation, Bug-Fix & Real Application QA Test Report
 
-This report records the live build verification, Android Emulator QA testing, all **6 real defects (`BUG-01` through `BUG-06`) fixed and live-verified**, authentic screenshot/GIF captures, and emulator/VM environment findings for **Bubble** (`com.bubble.screentools`).
+---
+
+## v1.2.0 Real-Device QA & Visual Verification (`versionCode = 18` · Infinix Hot 40 Pro)
+
+### Test Metadata & Build Verification (`v1.2.0`)
+
+| Field | Verified Value |
+| --- | --- |
+| **App Version** | `versionName = "1.2.0"`, `versionCode = 18`, `com.bubble.screentools` (Signed Release APK) |
+| **Physical Test Device** | **Infinix Hot 40 Pro (`Infinix X6837`)**, Android `13` (API `33`), `arm64-v8a`, `1080×2460` |
+| **Trigger Mode Tested** | Default Digital Assistant (`BubbleVoiceInteractionService`) via native Android 13 corner-swipe gesture — zero recording popup |
+| **JVM Unit Tests** | **90 / 90 PASS** (`./gradlew testDebugUnitTest testReleaseUnitTest`) + `lintVitalRelease` PASS |
+| **Verified Signed Release APKs** | `arm64-v8a`: **18.23 MiB** (`19,118,133 bytes`) · `armeabi-v7a`: **16.77 MiB** (`17,579,538 bytes`) |
+| **Runtime Stability (`logcat`)** | **`0` fatal crashes (`AndroidRuntime:E`)** across all UI, RTL, Safe Mode, Language Manager, and Live Overlay scenarios |
+
+### Live Feature Scenario Matrix (`6/6 PASS`)
+
+| # | Scenario | Status | Verified Visual Evidence (`docs/assets/v1.2/`) |
+| :---: | :--- | :---: | :--- |
+| 1 | **8-Tab Material 3 Expressive Navigation & New `Detection` Tab** | **PASS** | `videos/01-v12-8tabs-and-detection.mp4`, `screenshots/01-tab-general.png`, `04-tab-detection-full.png`, `04a`/`04b` |
+| 2 | **Offline Language Manager (ML Kit, Tesseract 5, PaddleOCR ONNX, Neural NMT ONNX)** | **PASS** | `videos/02-v12-offline-ocr-neural-nmt.mp4`, `screenshots/09`–`11-language-manager-*.png` |
+| 3 | **Safe Mode Searchable App Picker (Live `"go"` Filter) & Privacy-Safe Diagnostics** | **PASS** | `videos/03-v12-safemode-picker-diagnostics.mp4`, `screenshots/12-safemode-app-picker.png`, `13-diagnostic-logs.png` (0 screen text logged) |
+| 4 | **Light / Dark / True AMOLED Theme Switch & Full Arabic (`ar`) RTL + Clean Restore** | **PASS** | `videos/04-v12-theme-amoled-arabic-rtl.mp4`, `screenshots/14-arabic-rtl-general.png`, `15-arabic-rtl-detection.png` |
+| 5 | **Live Overlay — Seamless Adaptive In-Place Translation (`WCAG 4.5:1`) + Original Toggle** | **PASS** | `videos/05-v12-live-overlay-adaptive-translation.mp4`, `screenshots/16-overlay-adaptive-translation.png`, `16b-overlay-original-toggle.png` |
+| 6 | **Live Overlay — Auto QR → Dismiss QR → Smart Detection + `Semua (7) ▾` Popup + Scoped Select Text** | **PASS** | `videos/06-v12-live-overlay-smart-detection-popup.mp4`, `screenshots/17a`/`17b`/`17c-overlay-smart-detection-all-popup.png`, `18-overlay-scoped-select-text.png` |
+
+Full visual showcase: [`docs/v1.2-Feature-Documentation.md`](v1.2-Feature-Documentation.md).
+
+---
+
+## Historical v1.0.0 QA Report (`versionCode = 8`)
+
+This historical section records the earlier v1.0.0 Android Emulator QA testing and all **6 real defects (`BUG-01` through `BUG-06`) fixed and live-verified** for **Bubble** (`com.bubble.screentools`).
 
 ---
 

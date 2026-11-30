@@ -64,7 +64,7 @@ Memahami aplikasi, komik/manga, game, artikel, harga mata uang asing, atau kode 
 
 ## Fitur Andalan & Pratinjau Visual
 
-> Pratinjau visual di bawah ini menampilkan alur kerja Material 3 Expressive Bubble yang direkam pada **Android 14 (API 34, Pixel 6)**, dan di **v1.2.0** kini diperkuat dengan **tab ke-8 `Deteksi`**, **Adaptive In-Place Overlay**, **3 Mesin OCR + Neural NMT (ONNX)**, **Bahasa Arab RTL**, serta **Popup Deteksi Pintar `Semua (N) ▾`**. Rekaman video MP4 tajam juga tersedia di [`docs/assets/v1.1/videos/`](docs/assets/v1.1/videos/).
+> Pratinjau visual di bawah ini menampilkan rekaman asli **Bubble v1.2.0** langsung dari **Infinix Hot 40 Pro (Android 13, API 33)** beserta alur pencarian visual/panel Android 14. Lihat panduan visual lengkap di **[docs/v1.2-Feature-Documentation.md](docs/v1.2-Feature-Documentation.md)** serta rekaman MP4 tajam di [`docs/assets/v1.2/videos/`](docs/assets/v1.2/videos/).
 
 ### 1. Antarmuka Material 3 Expressive 8 Tab & Hub `Deteksi`
 
@@ -73,13 +73,13 @@ Navigasi segmen geser di bagian atas (**Umum**, **Terjemahan**, **Pencarian**, *
 <table>
   <tr>
     <td width="40%" align="center">
-      <img src="docs/assets/v1.1/previews/01-tabs-navigation.gif" alt="Navigasi Tab Atas Material 3 Expressive" width="250" /><br />
-      <sub>Rekaman asli Android 14 · <a href="docs/assets/v1.1/videos/01-tabs-navigation.mp4">Tonton MP4 30 FPS</a></sub>
+      <img src="docs/assets/v1.2/previews/01-v12-8tabs-and-detection.gif" alt="Navigasi 8 Tab Material 3 Expressive dan Tab Deteksi" width="250" /><br />
+      <sub>Rekaman asli Bubble v1.2.0 · <a href="docs/assets/v1.2/videos/01-v12-8tabs-and-detection.mp4">Tonton MP4 30 FPS</a></sub>
     </td>
     <td width="60%" valign="top">
       <ul>
         <li><b>Ringkasan status real-time:</b> Pantau status Asisten Default, Aksesibilitas, Mode Tangkap Layar, Pencarian Visual, jumlah bahasa offline, dan izin Overlay langsung di tab <b>Umum</b>.</li>
-        <li><b>Tab khusus <code>Deteksi</code> (v1.2.0):</b> Atur Pindai QR Otomatis, Tautan Pintar, deteksi Email &amp; Telepon, konverter Suhu/Satuan offline, serta target konversi 25 mata uang dalam satu tempat rapi.</li>
+        <li><b>Tab khusus <code>Deteksi</code> (v1.2.0):</b> Atur Pindai QR Otomatis, Tautan Pintar, deteksi Email &amp; Telepon, konverter Suhu/Satuan offline, serta konversi mata uang offline dalam satu tempat rapi (<a href="docs/assets/v1.2/screenshots/04-tab-detection-full.png">tangkapan penuh</a>).</li>
         <li><b>Pratinjau langsung di setiap kustomisasi:</b> Uji bentuk seleksi, susunan panel aksi, alur terjemahan, dan tema warna secara langsung sebelum memanggil overlay.</li>
       </ul>
     </td>
@@ -92,19 +92,20 @@ Terjemahkan area terpilih secara offline dengan overlay adaptif yang menyatu den
 
 <table>
   <tr>
-    <td width="40%" align="center">
-      <img src="docs/assets/v1.1/previews/07-overlay-live-translation.gif" alt="Overlay Terjemahan Layar Langsung" width="250" /><br />
-      <sub>Rekaman asli Android 14 · <a href="docs/assets/v1.1/videos/07-overlay-live-translation.mp4">Tonton MP4 30 FPS</a></sub>
+    <td width="50%" align="center">
+      <img src="docs/assets/v1.2/previews/05-v12-live-overlay-adaptive-translation.gif" alt="Overlay Terjemahan Adaptif Menyatu di Layar" width="235" /><br />
+      <sub>Adaptive In-Place Overlay &amp; tombol Asli · <a href="docs/assets/v1.2/videos/05-v12-live-overlay-adaptive-translation.mp4">MP4</a></sub>
     </td>
-    <td width="60%" valign="top">
-      <ul>
-        <li><b>Seamless Adaptive Overlay (v1.2.0):</b> Mencuplik warna latar &amp; gradien asli dengan kontras otomatis <code>WCAG 4.5:1</code> dan perataan teks <code>StaticLayout</code>.</li>
-        <li><b>ML Kit (59 bahasa) + Neural NMT (ONNX):</b> Konfirmasi sebelum mengunduh model ~30 MB yang belum tersedia, ditambah 8 paket neural INT8 Opus-MT opsional dengan pivot Bahasa Inggris otomatis (mis. <code>JA → EN → ID</code> offline).</li>
-        <li><b>3 Mesin OCR Hibrida:</b> ML Kit unbundled (Latin + Jepang + Korea + Mandarin), paket opsional <b>PaddleOCR v4 (ONNX)</b>, serta model <b>Tesseract 5</b> <code>.traineddata</code> permanen.</li>
-      </ul>
+    <td width="50%" align="center">
+      <img src="docs/assets/v1.2/previews/02-v12-offline-ocr-neural-nmt.gif" alt="Manajer ML Kit, Tesseract 5, PaddleOCR ONNX dan Neural NMT" width="235" /><br />
+      <sub>ML Kit, Tesseract 5, PaddleOCR &amp; Neural NMT · <a href="docs/assets/v1.2/videos/02-v12-offline-ocr-neural-nmt.mp4">MP4</a></sub>
     </td>
   </tr>
 </table>
+
+- **Seamless Adaptive Overlay (v1.2.0):** Mencuplik warna latar & gradien asli dengan kontras otomatis `WCAG 4.5:1` dan perataan teks `StaticLayout` sehingga terjemahan menyatu alami pada kartu terang maupun gelap.
+- **ML Kit (59 bahasa) + Neural NMT (ONNX):** Konfirmasi sebelum mengunduh model ~30 MB yang belum tersedia, ditambah 8 paket neural INT8 Opus-MT opsional dengan pivot Bahasa Inggris otomatis (mis. `JA → EN → ID` offline).
+- **3 Mesin OCR Hibrida:** ML Kit unbundled (Latin + Jepang + Korea + Mandarin), paket opsional **PaddleOCR v4 (ONNX)**, serta model **Tesseract 5** `.traineddata` permanen.
 
 ### 3. Pencarian Visual Multi-Mesin, Jeda Kustom, Custom Tabs & AdBlocker
 
@@ -146,45 +147,46 @@ Sesuaikan tampilan bingkai seleksi Anda, atau ketuk **Full Screen / Layar Penuh*
 - **5 Bentuk & 4 Gaya Garis:** Persegi, Membulat, Elips, Bebas (Freeform), dan Lengkung (Curved) dengan gaya Solid, Putus-Putus, Titik-Titik, atau Garis-Titik serta masking non-persegi terpadu untuk OCR dan Pencarian Visual.
 - **Jaminan Deteksi Ketat Di Dalam Seleksi (v1.2.0):** Secara bawaan, seluruh detektor OCR, QR, Tautan, Email, Telepon, Satuan, dan Mata Uang membaca **100% khusus di dalam kotak seleksi aktif**—tidak pernah membocorkan elemen di luar kotak kecuali Anda mengetuk tombol **Layar Penuh**.
 
-### 5. Deteksi Konten Pintar, Penyambung URL Terputus, Kurs Offline & Pemindai QR
+### 5. Deteksi Konten Pintar, Penyambung URL Terputus, Kurs Offline & Popup `Semua (N) ▾`
 
 Bubble mengenali konten penting secara otomatis di dalam kotak seleksi dan mengelompokkan banyak temuan ke dalam popup solid **`Semua (N) ▾`** lengkap dengan chip filter kategori, tombol **Salin** per baris, dan **Salin Semua**.
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/v1.1/previews/08-overlay-smart-link-xcom.gif" alt="Deteksi Link Pintar pada URL" width="235" /><br />
-      <sub>Deteksi URL &amp; penyambungan link pindah baris · <a href="docs/assets/v1.1/videos/08-overlay-smart-link-xcom.mp4">MP4</a></sub>
+      <img src="docs/assets/v1.2/previews/06-v12-live-overlay-smart-detection-popup.gif" alt="Pindai QR Otomatis, Popup Semua (7) dan Pilih Teks Terfokus" width="235" /><br />
+      <sub>QR → Popup <code>Semua (7) ▾</code> &amp; Pilih Teks · <a href="docs/assets/v1.2/videos/06-v12-live-overlay-smart-detection-popup.mp4">MP4</a></sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/v1.1/previews/10-overlay-auto-qr-scan.gif" alt="Overlay Pemindai Kode QR Otomatis" width="235" /><br />
-      <sub>Pemindai Auto QR terfokus (QRIS / Wi-Fi / URL) · <a href="docs/assets/v1.1/videos/10-overlay-auto-qr-scan.mp4">MP4</a></sub>
+      <img src="docs/assets/v1.2/screenshots/17c-overlay-smart-detection-all-popup.png" alt="Popup Material 3 Expressive Semua Item Terdeteksi" width="235" /><br />
+      <sub>Semua Item (7): URL Tersambung, Email, Telepon, 72°F → 22.2°C, Kurs</sub>
     </td>
   </tr>
 </table>
 
 - **Penyambung URL Lintas-Baris & Perbaikan Spasi OCR:** Menyambung kembali URL panjang yang terpotong ke baris berikutnya serta memperbaiki spasi salah baca OCR pada skema `https://`, titik domain, garis miring, dan simbol `@` email.
-- **Email, Telepon, Satuan & 25 Mata Uang Offline:** Kirim/salin email, panggil/salin nomor telepon, konversi `°C/°F/K`, `km/mi`, `cm/in`, `kg/lb`, `mph/km/h`, `L/gal` secara eksak offline, serta konversi **25 mata uang** 100% offline di overlay memakai tabel kurs lokal.
+- **Email, Telepon, Satuan & 25+ Mata Uang Offline:** Kirim/salin email, panggil/salin nomor telepon, konversi `°C/°F/K`, `km/mi`, `cm/in`, `kg/lb`, `mph/km/h`, `L/gal` secara eksak offline, serta konversi mata uang 100% offline di overlay memakai tabel kurs lokal.
 - **Pemindai QR Otomatis Terfokus:** Mem-parsing **QRIS Indonesia (EMVCo TLV)**, PayNow, DuitNow, PromptPay, UPI, **QR Wi-Fi** (sambung 1 ketuk Android 11+), URL, dan kontak di dalam seleksi.
 
-### 6. Mode Pilih Teks Terfokus (`Scoped Select Text`)
+### 6. Pemilih Aplikasi Safe Mode & Log Diagnostik Aman Privasi
 
-Ketuk **Pilih Teks** di bilah atas untuk menyorot baris teks khusus di dalam kotak seleksi aktif (bilah aksi bawah otomatis bersembunyi hingga teks diketuk agar tidak menutupi layar), lalu **Salin**, **Terjemahkan**, **Buka Link**, atau **Cari di Web**.
+Cari aplikasi perbankan & sensitif terpasang dengan ikon asli (nol `QUERY_ALL_PACKAGES`), cadangkan seluruh pengaturan lokal ke `.json` (SAF), serta tinjau log diagnostik teknis yang tidak pernah mencatat teks layar maupun gambar.
 
 <table>
   <tr>
-    <td width="40%" align="center">
-      <img src="docs/assets/v1.1/previews/11-overlay-select-text.gif" alt="Mode Pilih Teks Terfokus" width="250" /><br />
-      <sub>Rekaman asli Android 14 · <a href="docs/assets/v1.1/videos/11-overlay-select-text.mp4">Tonton MP4 30 FPS</a></sub>
+    <td width="50%" align="center">
+      <img src="docs/assets/v1.2/previews/03-v12-safemode-picker-diagnostics.gif" alt="Pemilih Aplikasi Safe Mode dan Log Diagnostik Aman Privasi" width="235" /><br />
+      <sub>Filter real-time Safe Mode &amp; Log Diagnostik · <a href="docs/assets/v1.2/videos/03-v12-safemode-picker-diagnostics.mp4">MP4</a></sub>
     </td>
-    <td width="60%" valign="top">
-      <ul>
-        <li><b>OCR potongan resolusi tinggi + filter ketat:</b> Memotong area seleksi pada resolusi tajam dan menyaring node cadangan secara ketat di dalam batas seleksi sambil tetap melewati kolom kata sandi.</li>
-        <li><b>Aksi tautan cerdas:</b> URL yang terdeteksi di mode Pilih Teks ditandai warna sian dan dapat diketuk langsung untuk <b>Salin Link</b> atau <b>Buka Link</b>.</li>
-      </ul>
+    <td width="50%" align="center">
+      <img src="docs/assets/v1.2/screenshots/18-overlay-scoped-select-text.png" alt="Mode Pilih Teks Terfokus dengan Sorotan URL Sian" width="235" /><br />
+      <sub>Mode Pilih Teks Terfokus dengan sorotan URL sian siap ketuk</sub>
     </td>
   </tr>
 </table>
+
+- **Pemilih Aplikasi Safe Mode:** Pencarian instan di daftar aplikasi peluncur (`ACTION_MAIN` + `CATEGORY_LAUNCHER` `<queries>`) dengan perlindungan otomatis aplikasi keuangan/autentikator.
+- **Pilih Teks Terfokus & Aksi Tautan Cerdas:** OCR potongan resolusi tinggi + filter batas seleksi ketat melewati kolom kata sandi dan menandai URL dengan warna sian untuk **Salin Link** atau **Buka Link** sekali ketuk.
 
 ### 7. Custom Action Panel, Personalisasi Tema & Bahasa Arab RTL Penuh
 
@@ -193,12 +195,12 @@ Sesuaikan tampilan, posisi tombol, dan arah bahasa Bubble agar menyatu sempurna 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/v1.1/previews/04-panel-customize.gif" alt="Kustomisasi Panel Aksi Bubble" width="235" /><br />
-      <sub>Kustomisasi Panel Aksi &amp; geser urutan mulus · <a href="docs/assets/v1.1/videos/04-panel-customize.mp4">MP4</a></sub>
+      <img src="docs/assets/v1.2/previews/04-v12-theme-amoled-arabic-rtl.gif" alt="Pergantian Tema Light Dark True AMOLED dan Bahasa Arab RTL" width="235" /><br />
+      <sub>Tema Light, Dark, True AMOLED &amp; Arab RTL · <a href="docs/assets/v1.2/videos/04-v12-theme-amoled-arabic-rtl.mp4">MP4</a></sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/v1.1/previews/02-theme-amoled-switch.gif" alt="Pergantian Tema Light Dark dan True AMOLED" width="235" /><br />
-      <sub>Tema Light, Dark, True AMOLED Black &amp; palet · <a href="docs/assets/v1.1/videos/02-theme-amoled-switch.mp4">MP4</a></sub>
+      <img src="docs/assets/v1.1/previews/04-panel-customize.gif" alt="Kustomisasi Panel Aksi Bubble" width="235" /><br />
+      <sub>Kustomisasi Panel Aksi &amp; geser urutan · <a href="docs/assets/v1.1/videos/04-panel-customize.mp4">MP4</a></sub>
     </td>
   </tr>
 </table>
@@ -208,43 +210,43 @@ Sesuaikan tampilan, posisi tombol, dan arah bahasa Bubble agar menyatu sempurna 
 
 ---
 
-## Galeri Tampilan Aplikasi
+## Galeri Tampilan Aplikasi (`v1.2.0`)
 
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/01-tab-general-light.png" alt="Tab Umum Mode Terang" width="180" /><br />
-      <sub><b>Umum (Light)</b></sub>
+      <img src="docs/assets/v1.2/screenshots/01-tab-general.png" alt="Tab Umum v1.2.0" width="180" /><br />
+      <sub><b>Umum (v1.2.0)</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/02-tab-translation.png" alt="Tab Terjemahan" width="180" /><br />
-      <sub><b>Terjemahan</b></sub>
+      <img src="docs/assets/v1.2/screenshots/04a-tab-detection-qr-email.png" alt="Tab Deteksi Baru" width="180" /><br />
+      <sub><b>Tab Deteksi (BARU)</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/03-tab-search.png" alt="Tab Mesin Pencarian" width="180" /><br />
-      <sub><b>Mesin Pencarian</b></sub>
+      <img src="docs/assets/v1.2/screenshots/10b-language-manager-paddleocr.png" alt="Manajer PaddleOCR Mobile ONNX" width="180" /><br />
+      <sub><b>PaddleOCR (ONNX)</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/04-tab-selection.png" alt="Tab Seleksi dengan Pratinjau Langsung" width="180" /><br />
-      <sub><b>Seleksi &amp; Live Preview</b></sub>
+      <img src="docs/assets/v1.2/screenshots/11-language-manager-neural-nmt.png" alt="Manajer Neural NMT Opus-MT ONNX" width="180" /><br />
+      <sub><b>Neural NMT (ONNX)</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/05-tab-panel.png" alt="Tab Panel Aksi Kustom" width="180" /><br />
-      <sub><b>Custom Action Panel</b></sub>
+      <img src="docs/assets/v1.2/screenshots/16-overlay-adaptive-translation.png" alt="Terjemahan Adaptif Menyatu di Layar" width="180" /><br />
+      <sub><b>Terjemahan Adaptif</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/06-tab-appearance-amoled.png" alt="Tab Tampilan AMOLED Lavender" width="180" /><br />
-      <sub><b>Tampilan (AMOLED)</b></sub>
+      <img src="docs/assets/v1.2/screenshots/17c-overlay-smart-detection-all-popup.png" alt="Popup Terpadu Semua Item Terdeteksi" width="180" /><br />
+      <sub><b>Popup Semua (7)</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/07-tab-more-privacy.png" alt="Tab Lainnya Pembaruan dan Safe Mode" width="180" /><br />
-      <sub><b>Lainnya &amp; Safe Mode</b></sub>
+      <img src="docs/assets/v1.2/screenshots/12-safemode-app-picker.png" alt="Pemilih Aplikasi Safe Mode" width="180" /><br />
+      <sub><b>Safe Mode App Picker</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/11-overlay-live-translation.png" alt="Overlay Terjemahan Langsung" width="180" /><br />
-      <sub><b>Terjemahan Langsung</b></sub>
+      <img src="docs/assets/v1.2/screenshots/14-arabic-rtl-general.png" alt="Dukungan Penuh Bahasa Arab RTL" width="180" /><br />
+      <sub><b>Arab (AR · RTL)</b></sub>
     </td>
   </tr>
 </table>

@@ -64,7 +64,7 @@ Reading foreign-language apps, manga, games, articles, prices, or QR codes on An
 
 ## Featured Capabilities & Visual Previews
 
-> Visual previews below showcase Bubble's Material 3 Expressive workflow captured on **Android 14 (API 34, Pixel 6)**, enhanced in **v1.2.0** with the new **8th `Detection` tab**, **Adaptive In-Place Overlay**, **3-Engine OCR + Neural NMT (ONNX)**, **Arabic RTL**, and **Unified `All (N) ▾` Smart Detection**. High-clarity MP4 recordings are available in [`docs/assets/v1.1/videos/`](docs/assets/v1.1/videos/).
+> Visual previews below showcase authentic **Bubble v1.2.0** captures recorded directly on **Infinix Hot 40 Pro (Android 13, API 33)** alongside Android 14 visual search/panel workflows. Browse the full visual guide in **[docs/v1.2-Feature-Documentation.md](docs/v1.2-Feature-Documentation.md)** and high-clarity MP4 recordings in [`docs/assets/v1.2/videos/`](docs/assets/v1.2/videos/).
 
 ### 1. Material 3 Expressive 8-Tab Interface & `Detection` Hub
 
@@ -73,13 +73,13 @@ Clean top scrollable segments (**General**, **Translation**, **Search**, **Detec
 <table>
   <tr>
     <td width="40%" align="center">
-      <img src="docs/assets/v1.1/previews/01-tabs-navigation.gif" alt="Material 3 Expressive Top Tab Navigation" width="250" /><br />
-      <sub>Live Android 14 capture · <a href="docs/assets/v1.1/videos/01-tabs-navigation.mp4">Watch 30 FPS MP4</a></sub>
+      <img src="docs/assets/v1.2/previews/01-v12-8tabs-and-detection.gif" alt="Material 3 Expressive 8-Tab Navigation and Detection Tab" width="250" /><br />
+      <sub>Live Bubble v1.2.0 capture · <a href="docs/assets/v1.2/videos/01-v12-8tabs-and-detection.mp4">Watch 30 FPS MP4</a></sub>
     </td>
     <td width="60%" valign="top">
       <ul>
         <li><b>Real-time status dashboard:</b> Monitor Default Assistant, Accessibility, Capture Mode, Visual Search readiness, Offline Language count, and Overlay status at a glance in <b>General</b>.</li>
-        <li><b>Dedicated <code>Detection</code> tab (v1.2.0):</b> Manage Auto-Scan QR, Smart Links, Email &amp; Phone detection, offline Unit/Temperature conversion, and 25-currency offline conversion in one place.</li>
+        <li><b>Dedicated <code>Detection</code> tab (v1.2.0):</b> Manage Auto-Scan QR, Smart Links, Email &amp; Phone detection, offline Unit/Temperature conversion, and offline currency conversion in one place (<a href="docs/assets/v1.2/screenshots/04-tab-detection-full.png">full capture</a>).</li>
         <li><b>Live previews everywhere:</b> Test selection shapes, panel layout, translation pipeline, and color themes directly inside settings before launching the overlay.</li>
       </ul>
     </td>
@@ -92,19 +92,20 @@ Translate selected regions offline with background-matched adaptive overlays, mu
 
 <table>
   <tr>
-    <td width="40%" align="center">
-      <img src="docs/assets/v1.1/previews/07-overlay-live-translation.gif" alt="Live Screen Translation Overlay" width="250" /><br />
-      <sub>Live Android 14 capture · <a href="docs/assets/v1.1/videos/07-overlay-live-translation.mp4">Watch 30 FPS MP4</a></sub>
+    <td width="50%" align="center">
+      <img src="docs/assets/v1.2/previews/05-v12-live-overlay-adaptive-translation.gif" alt="Live Adaptive In-Place Translation Overlay" width="235" /><br />
+      <sub>Adaptive In-Place Overlay &amp; Original toggle · <a href="docs/assets/v1.2/videos/05-v12-live-overlay-adaptive-translation.mp4">MP4</a></sub>
     </td>
-    <td width="60%" valign="top">
-      <ul>
-        <li><b>Seamless Adaptive Overlay (v1.2.0):</b> Samples real background colors &amp; gradients with automatic <code>WCAG 4.5:1</code> contrast and <code>StaticLayout</code> text fitting.</li>
-        <li><b>ML Kit (59 languages) + Neural NMT (ONNX):</b> Confirmation guard before downloading missing ~30 MB models, plus 8 optional INT8 Opus-MT neural packs with automatic English pivot (e.g., <code>JA → EN → ID</code> offline).</li>
-        <li><b>3-Engine Hybrid OCR:</b> Unbundled ML Kit (Latin + Japanese + Korean + Chinese), optional <b>PaddleOCR v4 (ONNX)</b> packs, and permanent <b>Tesseract 5</b> <code>.traineddata</code> models.</li>
-      </ul>
+    <td width="50%" align="center">
+      <img src="docs/assets/v1.2/previews/02-v12-offline-ocr-neural-nmt.gif" alt="Offline ML Kit, Tesseract 5, PaddleOCR ONNX and Neural NMT Manager" width="235" /><br />
+      <sub>ML Kit, Tesseract 5, PaddleOCR &amp; Neural NMT · <a href="docs/assets/v1.2/videos/02-v12-offline-ocr-neural-nmt.mp4">MP4</a></sub>
     </td>
   </tr>
 </table>
+
+- **Seamless Adaptive Overlay (v1.2.0):** Samples real background colors & gradients with automatic `WCAG 4.5:1` contrast and `StaticLayout` text fitting so translations blend naturally into light and dark cards.
+- **ML Kit (59 languages) + Neural NMT (ONNX):** Confirmation guard before downloading missing ~30 MB models, plus 8 optional INT8 Opus-MT neural packs with automatic English pivot (e.g., `JA → EN → ID` offline).
+- **3-Engine Hybrid OCR:** Unbundled ML Kit (Latin + Japanese + Korean + Chinese), optional **PaddleOCR v4 (ONNX)** packs, and permanent **Tesseract 5** `.traineddata` models.
 
 ### 3. Multi-Engine Visual Search, Custom Delay, Custom Tabs & AdBlocker
 
@@ -146,45 +147,46 @@ Customize how Bubble frames your screen, or tap **Full Screen** when you intenti
 - **5 Shapes & 4 Border Styles:** Rectangle, Rounded, Ellipse, Freeform lasso, and Custom Curved with Solid, Dashed, Dotted, or Dash-Dot strokes and unified non-rectangular masking across OCR & Visual Search.
 - **Strict Inside-Selection Guarantee (v1.2.0):** By default, all OCR, QR, Link, Email, Phone, Unit, and Currency detectors read **exclusively inside your active selection frame**—never leaking content from outside the box unless you explicitly tap **Full Screen**.
 
-### 5. Smart Content Detection, Wrapped URL Stitcher, Offline Currency & QR Scanner
+### 5. Smart Content Detection, Wrapped URL Stitcher, Offline Currency & Unified `All (N) ▾` Popup
 
 Bubble automatically recognizes actionable items strictly inside your selection and groups multiple hits into a solid **`All (N) ▾`** popup with category filter chips, per-row **Copy**, and **Copy All**.
 
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/v1.1/previews/08-overlay-smart-link-xcom.gif" alt="Smart Link Detection on URL" width="235" /><br />
-      <sub>Smart URL &amp; multi-line link stitching · <a href="docs/assets/v1.1/videos/08-overlay-smart-link-xcom.mp4">MP4</a></sub>
+      <img src="docs/assets/v1.2/previews/06-v12-live-overlay-smart-detection-popup.gif" alt="QR Auto-Scan, Smart Detection All (7) Popup and Scoped Select Text" width="235" /><br />
+      <sub>QR → Unified <code>All (7) ▾</code> popup &amp; Select Text · <a href="docs/assets/v1.2/videos/06-v12-live-overlay-smart-detection-popup.mp4">MP4</a></sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/v1.1/previews/10-overlay-auto-qr-scan.gif" alt="Automatic QR Code Scanner Overlay" width="235" /><br />
-      <sub>Scoped Auto QR scanner (QRIS / Wi-Fi / URL) · <a href="docs/assets/v1.1/videos/10-overlay-auto-qr-scan.mp4">MP4</a></sub>
+      <img src="docs/assets/v1.2/screenshots/17c-overlay-smart-detection-all-popup.png" alt="Unified Material 3 Expressive All Detected Items Popup" width="235" /><br />
+      <sub>All Detected (7): Stitched URL, Email, Phone, 72°F → 22.2°C, Currency</sub>
     </td>
   </tr>
 </table>
 
 - **Wrapped URL Stitching & OCR Repair:** Reassembles long URLs split across multiple lines and repairs common OCR spacing glitches around schemes, dots, slashes, and `@` in emails.
-- **Offline Email, Phone, Units & 25 Currencies:** Compose/copy emails, dial/copy phone numbers, convert `°C/°F/K`, `km/mi`, `cm/in`, `kg/lb`, `mph/km/h`, `L/gal` with exact offline math, and convert **25 currencies** 100% offline in the overlay using built-in + cached local rates.
+- **Offline Email, Phone, Units & 25+ Currencies:** Compose/copy emails, dial/copy phone numbers, convert `°C/°F/K`, `km/mi`, `cm/in`, `kg/lb`, `mph/km/h`, `L/gal` with exact offline math, and convert currencies 100% offline in the overlay using built-in + cached local rates.
 - **Scoped Automatic QR Scanner:** Parses Indonesian **QRIS (EMVCo TLV)**, PayNow, DuitNow, PromptPay, UPI, **Wi-Fi QR** (1-tap Android 11+ connect), URLs, and vCards inside the selection.
 
-### 6. Scoped Select Text Mode
+### 6. Safe Mode Installed Apps Picker & Privacy-Safe Diagnostics
 
-Tap **Select Text** on the top bar to highlight selectable text lines strictly within your active selection box (with auto-hiding bottom bar until text is tapped), then **Copy**, **Translate**, **Open Link**, or **Web Search**.
+Search installed banking and sensitive apps with real app icons (zero `QUERY_ALL_PACKAGES`), back up all settings locally to `.json` (SAF), and inspect local technical diagnostic logs that never record screen text or images.
 
 <table>
   <tr>
-    <td width="40%" align="center">
-      <img src="docs/assets/v1.1/previews/11-overlay-select-text.gif" alt="Scoped Select Text Mode" width="250" /><br />
-      <sub>Live Android 14 capture · <a href="docs/assets/v1.1/videos/11-overlay-select-text.mp4">Watch 30 FPS MP4</a></sub>
+    <td width="50%" align="center">
+      <img src="docs/assets/v1.2/previews/03-v12-safemode-picker-diagnostics.gif" alt="Safe Mode Installed Apps Picker and Privacy-Safe Diagnostic Logs" width="235" /><br />
+      <sub>Real-time Safe Mode app filter &amp; Diagnostic Logs · <a href="docs/assets/v1.2/videos/03-v12-safemode-picker-diagnostics.mp4">MP4</a></sub>
     </td>
-    <td width="60%" valign="top">
-      <ul>
-        <li><b>High-res cropped OCR + strict fallback:</b> Crops your selection at crisp native resolution and filters fallback nodes strictly to selection bounds while skipping password fields.</li>
-        <li><b>Smart URL actions:</b> Detected URLs inside Select Text are highlighted in cyan and directly clickable for 1-tap <b>Copy Link</b> or <b>Open Link</b>.</li>
-      </ul>
+    <td width="50%" align="center">
+      <img src="docs/assets/v1.2/screenshots/18-overlay-scoped-select-text.png" alt="Scoped Select Text Highlighting URLs and Content" width="235" /><br />
+      <sub>Scoped Select Text with cyan-highlighted clickable URLs</sub>
     </td>
   </tr>
 </table>
+
+- **Safe Mode Installed Apps Picker:** Instant real-time search over launcher apps (`ACTION_MAIN` + `CATEGORY_LAUNCHER` `<queries>`) with automatic protection for financial/authenticator apps.
+- **Scoped Select Text & Smart URL Actions:** High-res cropped OCR + strict selection-scoped fallback skips password fields and highlights URLs in cyan for 1-tap **Copy Link** or **Open Link**.
 
 ### 7. Custom Action Panel, Theme Personalization & Full Arabic RTL
 
@@ -193,12 +195,12 @@ Make Bubble feel native to your workflow, display, and language direction.
 <table>
   <tr>
     <td width="50%" align="center">
-      <img src="docs/assets/v1.1/previews/04-panel-customize.gif" alt="Custom Action Panel Configuration" width="235" /><br />
-      <sub>Action Panel customization &amp; smooth drag-to-reorder · <a href="docs/assets/v1.1/videos/04-panel-customize.mp4">MP4</a></sub>
+      <img src="docs/assets/v1.2/previews/04-v12-theme-amoled-arabic-rtl.gif" alt="Light Dark True AMOLED Theme Switch and Full Arabic RTL" width="235" /><br />
+      <sub>Light, Dark, True AMOLED &amp; Arabic RTL switch · <a href="docs/assets/v1.2/videos/04-v12-theme-amoled-arabic-rtl.mp4">MP4</a></sub>
     </td>
     <td width="50%" align="center">
-      <img src="docs/assets/v1.1/previews/02-theme-amoled-switch.gif" alt="Light Dark and True AMOLED Theme Switch" width="235" /><br />
-      <sub>Light, Dark, True AMOLED Black &amp; palettes · <a href="docs/assets/v1.1/videos/02-theme-amoled-switch.mp4">MP4</a></sub>
+      <img src="docs/assets/v1.1/previews/04-panel-customize.gif" alt="Custom Action Panel Configuration" width="235" /><br />
+      <sub>Action Panel customization &amp; drag-to-reorder · <a href="docs/assets/v1.1/videos/04-panel-customize.mp4">MP4</a></sub>
     </td>
   </tr>
 </table>
@@ -208,43 +210,43 @@ Make Bubble feel native to your workflow, display, and language direction.
 
 ---
 
-## Application Preview Gallery
+## Application Preview Gallery (`v1.2.0`)
 
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/01-tab-general-light.png" alt="General Tab Light Mode" width="180" /><br />
-      <sub><b>General (Light)</b></sub>
+      <img src="docs/assets/v1.2/screenshots/01-tab-general.png" alt="General Tab v1.2.0" width="180" /><br />
+      <sub><b>General (v1.2.0)</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/02-tab-translation.png" alt="Translation Tab" width="180" /><br />
-      <sub><b>Translation</b></sub>
+      <img src="docs/assets/v1.2/screenshots/04a-tab-detection-qr-email.png" alt="New Detection Tab" width="180" /><br />
+      <sub><b>Detection Tab (NEW)</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/03-tab-search.png" alt="Search Engines Tab" width="180" /><br />
-      <sub><b>Search Engines</b></sub>
+      <img src="docs/assets/v1.2/screenshots/10b-language-manager-paddleocr.png" alt="PaddleOCR Mobile ONNX Manager" width="180" /><br />
+      <sub><b>PaddleOCR (ONNX)</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/04-tab-selection.png" alt="Selection Tab Live Preview" width="180" /><br />
-      <sub><b>Selection &amp; Live Preview</b></sub>
+      <img src="docs/assets/v1.2/screenshots/11-language-manager-neural-nmt.png" alt="Opus-MT INT8 ONNX Neural NMT" width="180" /><br />
+      <sub><b>Neural NMT (ONNX)</b></sub>
     </td>
   </tr>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/05-tab-panel.png" alt="Action Panel Tab" width="180" /><br />
-      <sub><b>Custom Action Panel</b></sub>
+      <img src="docs/assets/v1.2/screenshots/16-overlay-adaptive-translation.png" alt="Seamless Adaptive In-Place Translation" width="180" /><br />
+      <sub><b>Adaptive Translation</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/06-tab-appearance-amoled.png" alt="Appearance True AMOLED Lavender" width="180" /><br />
-      <sub><b>Appearance (AMOLED)</b></sub>
+      <img src="docs/assets/v1.2/screenshots/17c-overlay-smart-detection-all-popup.png" alt="Unified All Detected Popup" width="180" /><br />
+      <sub><b>Unified All (7) Popup</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/07-tab-more-privacy.png" alt="More Tab Updates and Safe Mode" width="180" /><br />
-      <sub><b>More &amp; Safe Mode</b></sub>
+      <img src="docs/assets/v1.2/screenshots/12-safemode-app-picker.png" alt="Safe Mode Installed Apps Picker" width="180" /><br />
+      <sub><b>Safe Mode App Picker</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.1/screenshots/11-overlay-live-translation.png" alt="Live Translation Overlay" width="180" /><br />
-      <sub><b>Live Translation</b></sub>
+      <img src="docs/assets/v1.2/screenshots/14-arabic-rtl-general.png" alt="Full Arabic RTL Support" width="180" /><br />
+      <sub><b>Arabic (AR · RTL)</b></sub>
     </td>
   </tr>
 </table>
