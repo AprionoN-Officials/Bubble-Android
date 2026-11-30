@@ -57,6 +57,8 @@ jobs:
 
           echo "Publishing draft release ID=${RELEASE_ID} for tag ${TARGET_TAG}..."
           gh api -X PATCH "repos/${REPO}/releases/${RELEASE_ID}" \
+            -f tag_name="${TARGET_TAG}" \
+            -f target_commitish="main" \
             -F draft=false \
             -f make_latest=true >/dev/null
 
