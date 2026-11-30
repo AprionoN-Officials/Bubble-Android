@@ -6,8 +6,8 @@ Only the latest stable release of **Bubble** receives security fixes:
 
 | Version | Supported |
 | :--- | :---: |
-| `v1.1.x` (latest) | ✅ Yes |
-| `< v1.1.0` | ❌ No |
+| `v1.2.x` (latest) | ✅ Yes |
+| `< v1.2.0` | ❌ No |
 
 ## Reporting a Vulnerability
 

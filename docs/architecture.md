@@ -1,26 +1,28 @@
 # Bubble — Technical Architecture (`com.bubble.screentools`)
 
-This document describes the verified runtime architecture of **Bubble v1.1.1** (`versionCode = 10`, `minSdk = 24`, `targetSdk = 35`, `compileSdk = 35`) directly audited from the source code.
+This document describes the verified runtime architecture of **Bubble v1.2.0** (`versionCode = 18`, `minSdk = 24`, `targetSdk = 35`, `compileSdk = 35`) directly audited from the source code.
 
 ---
 
 ## 1. High-Level Architecture
 
-Bubble follows a **lightweight, modular, single-module Android architecture** written in Kotlin using Android Views, Material 3 Expressive (`Theme.Material3.DayNight.NoActionBar` + Android 12+ Material You `DynamicColors`), and Kotlin Coroutines—without heavy DI, Compose, or generative LLM frameworks—to keep memory overhead and APK size compact.
+Bubble follows a **lightweight, modular, single-module Android architecture** written in Kotlin using Android Views, Material 3 Expressive (`Theme.Material3.DayNight.NoActionBar` + Android 12+ Material You `DynamicColors`), and Kotlin Coroutines—without heavy DI, Compose, or generative LLM frameworks—to keep memory overhead and signed APK size under 20 MB (`18.23 MB` `arm64-v8a` / `16.77 MB` `armeabi-v7a`).
 
 ```mermaid
 flowchart TD
-    subgraph ModeA["Mode A — Companion App & 7-Segment Personalization Hub"]
-        MA["MainActivity\n(Top Scrollable 7-Tab Material 3 Expressive UI)"]
-        TABS["7 Tab Builders\nGeneral | Translation | Search | Selection | Panel | Appearance | More"]
-        LM["LanguageManagerActivity\n(31 ML Kit Languages + Tesseract 5 OCR)"]
-        DON["DonationReminderManager + DonationReminderDialog\n(72h Cooldown Gate on Personalization Only)"]
+    subgraph ModeA["Mode A — Companion App & 8-Segment Personalization Hub"]
+        MA["MainActivity\n(Top Scrollable 8-Tab Material 3 Expressive UI + NEW Pills)"]
+        TABS["8 Tab Builders\nGeneral | Translation | Search | Detection | Selection | Panel | Appearance | More"]
+        LM["LanguageManagerActivity\n(59 ML Kit Languages + Tesseract 5 + PaddleOCR ONNX + Opus-MT Neural NMT)"]
+        DON["DonationReminderManager + DonationReminderDialog\n(SHOW_ON_FIRST_USE=false, Smart 3-Day Cooldown)"]
         UPD["UpdateManager + UpdateCheckJobService\n(GitHub Releases API + JobScheduler -> Browser Release Handoff)"]
+        BKP["SettingsBackupManager + BubbleLogger\n(SAF JSON Backup + Privacy-Safe 400-Line Diagnostics)"]
         PREFS["BubblePreferences\n(SharedPreferences + JSON Registries)"]
         MA --> TABS
         MA --> LM
         MA --> DON
         MA --> UPD
+        MA --> BKP
         TABS <--> PREFS
         LM <--> PREFS
     end
@@ -33,25 +35,25 @@ flowchart TD
     end
 
     subgraph Security["Privacy & Fail-Safe Gate"]
-        SM["SafeModeManager\n(Foreground Package & Protected Window Check)"]
+        SM["SafeModeManager\n(Searchable Installed App Picker + Protected Window Check)"]
     end
 
     subgraph ModeB["Mode B — Interactive Screen Session"]
         BAA["BubbleAssistantActivity\n(Fullscreen Session via SessionSnapshotStore)"]
         BOC["BubbleOverlayController\n(TYPE_ACCESSIBILITY_OVERLAY / WindowManager)"]
-        UI["Shared Overlay Views\nSelectionOverlayView + SelectionPathBuilder\nActionPanelView (2-Button Default / 6 Real Tools)\nSelectableTextOverlayView (Link-Aware) | TranslationOverlayRenderer"]
+        UI["Shared Overlay Views\nSelectionOverlayView + SelectionPathBuilder\nActionPanelView (2-Button Default / 7 Real Tools)\nSelectableTextOverlayView (Scoped) | TranslationOverlayRenderer (Adaptive WCAG 4.5:1)\nOverlayLanguageBarHelper (Unified All (N) Popup)"]
         BAA --> UI
         BOC --> UI
     end
 
-    subgraph Engines["Processing Engines"]
-        CAP["ScreenCaptureManager + BitmapCropHelper + OcrImagePreprocessor\n(All 5 Selection Shapes + Quality-Aware Preprocessing)"]
-        OCR["OCRManager\n(Optional Tesseract 5 -> ML Kit Play Services OCR)"]
-        A11Y["ScreenTextExtractor / AssistStructure\n(Fallback, skips password nodes)"]
-        TR["TranslationManager + TranslationContextProcessor\n(Fast/Accurate/Natural + Vertical CJK)"]
-        QR["QrCodeScanner + QrCodeParser + QrActionHelper\n(ML Kit Barcode -> QRIS/EMVCo/Wi-Fi/URL/vCard)"]
-        LNK["ScreenLinkDetector\n(Safe HTTP/HTTPS & Public-TLD URL Extraction)"]
-        VS["SearchEngineRegistry + LensIntegrationManager + VisualSearchWebActivity\n(Google Lens / Yandex / TinEye / Bing / SauceNAO / trace.moe / Custom)"]
+    subgraph Engines["Processing Engines (Strict Inside-Selection Scoping)"]
+        CAP["ScreenCaptureManager + BitmapCropHelper + OcrImagePreprocessor\n(All 5 Selection Shapes + High-Res Region Crop)"]
+        OCR["OCRManager + TextBlockRegionFilter\n(ML Kit Latin+CJK / PaddleOCR ONNX / Tesseract 5)"]
+        A11Y["ScreenTextExtractor / AssistStructure\n(Strict Selection-Scoped Fallback, skips password nodes)"]
+        TR["TranslationManager + ScriptLanguageResolver + NeuralNmtOnnxManager\n(Opus-MT INT8 ONNX Pivot + ML Kit 59 Langs + ~30 MB Guard)"]
+        QR["QrCodeScanner + QrCodeParser + QrActionHelper\n(Scoped ML Kit Barcode -> QRIS/EMVCo/Wi-Fi/URL/vCard)"]
+        LNK["ScreenLinkDetector + SmartContentDetector + CurrencyRateManager\n(Multi-Line URL Stitcher + Email/Phone/Units + 25 Offline Currencies)"]
+        VS["SearchEngineRegistry + LensIntegrationManager + VisualSearchWebActivity\n(7 Built-in + Custom Engines, Firefox/Brave Custom Tabs, AdBlock WebView)"]
         EXT["OverlayExtraActionsHelper\n(Copy/Save/Share Image)"]
     end
 
@@ -68,6 +70,7 @@ flowchart TD
     OCR --> TR
     A11Y --> TR
     CAP --> QR
+    CAP --> LNK
     CAP --> VS
     CAP --> EXT
 ```
@@ -78,16 +81,16 @@ flowchart TD
 
 | Package | Key Classes | Responsibility |
 | --- | --- | --- |
-| `com.bubble.screentools` | `BubbleApp` | Applies saved locale, applies saved `ThemeMode`, records initial usage baseline timestamp, and purges stale temp cache on startup. |
-| `ui.main` & `ui.main.tabs` | `MainActivity`, `UiKit`, `LanguageManagerActivity`, `GeneralTabBuilder`, `TranslationTabBuilder`, `SearchTabBuilder`, `SelectionTabBuilder`, `PanelTabBuilder`, `AppearanceTabBuilder`, `MoreTabBuilder` | Material 3 Expressive 7-tab top scrollable settings hub with General core settings (Language, Default Mode, Auto-QR, Auto-Link), vector `=` drag-to-reorder handles, live Selection, Action Panel, Theme, and Translation pipeline previews, offline model management, and update UI. |
-| `ui.overlay` | `BubbleAssistantActivity`, `BubbleOverlayController`, `ActionPanelView`, `OverlayExtraActionsHelper`, `OverlayLanguageBarHelper`, `OverlayRootFrameLayout`, `SelectionOverlayView`, `SelectionPathBuilder`, `SelectionGestureHandler`, `SelectableTextOverlayView`, `TranslationOverlayRenderer` | Full-screen Assistant & Accessibility overlay runtime sharing `ActionPanelView` and `SelectionOverlayView` with settings previews. Supports 5 selection shapes, 4 border styles, 6 working overlay tools, non-blocking Auto-QR & Auto-Link cards, link-aware `Select Text`, and customizable panel docking. |
+| `com.bubble.screentools` | `BubbleApp` | Applies saved locale (`en` / `id` / `ar` RTL), applies saved `ThemeMode`, initializes async `BubbleLogger`, and purges stale temp cache on startup. |
+| `ui.main` & `ui.main.tabs` | `MainActivity`, `UiKit`, `LanguageManagerActivity`, `GeneralTabBuilder`, `TranslationTabBuilder`, `SearchTabBuilder`, `DetectionTabBuilder`, `SelectionTabBuilder`, `PanelTabBuilder`, `AppearanceTabBuilder`, `MoreTabBuilder` | Material 3 Expressive **8-tab** top scrollable settings hub (with dedicated **`Detection`** tab), cumulative `NEW` pills, 1× post-update What's New dialog, conflict-free `=` drag-to-reorder handles, live previews, and 4-tab offline model manager (ML Kit, Tesseract 5, PaddleOCR ONNX, Neural NMT ONNX). |
+| `ui.overlay` | `BubbleAssistantActivity`, `BubbleOverlayController`, `ActionPanelView`, `OverlayExtraActionsHelper`, `OverlayLanguageBarHelper`, `OverlayRootFrameLayout`, `SelectionOverlayView`, `SelectionPathBuilder`, `SelectionGestureHandler`, `SelectableTextOverlayView`, `TranslationOverlayRenderer` | Full-screen Assistant & Accessibility overlay runtime with **Seamless Adaptive In-Place Translation (`WCAG 4.5:1`)**, 5 selection shapes, 4 border styles, 7 overlay tools, strict inside-selection QR/Link/Smart Content cards + unified solid **`All (N) ▾`** popup, and Scoped Select Text. |
 | `theme` | `ThemeManager`, `ThemePaletteGenerator` | Follow System / Light / Dark / AMOLED Black modes, Android 12+ Material You `DynamicColors`, pure-Kotlin WCAG-compliant tonal seed palette synthesis, Theme Scope isolation, and reduced-motion detection. |
 | `service` | `BubbleVoiceInteractionService`, `BubbleVoiceInteractionSessionService`, `BubbleVoiceInteractionSession`, `BubbleRecognitionService`, `BubbleAccessibilityService`, `BubbleTileService`, `OverlayTriggerActivity`, `MediaProjectionService` | OS integration entry points (Default Digital Assistant, Accessibility Service, Quick Settings Tile, legacy Android 7–10 MediaProjection fallback). |
-| `capture` | `ScreenCaptureManager`, `BitmapCropHelper`, `SessionSnapshotStore`, `MediaProjectionConsentActivity` | In-memory screenshot acquisition, non-rectangular shape masking (transparent for Visual Search, backdrop-filled for OCR), and quality-mode OCR preprocessing. |
-| `ocr` | `OCRManager`, `OcrImagePreprocessor`, `TesseractOcrManager`, `ScreenTextExtractor` | Hybrid OCR-first extraction with contrast preprocessing for Accurate/Natural modes, strictly validated `.traineddata` imports, and Accessibility/AssistStructure fallback. |
-| `translation` | `TranslationManager`, `TranslationContextProcessor`, `LanguageDetectionManager`, `SupportedLanguages` | Quality-mode aware context reconstruction (spatial paragraph & manga speech-bubble merging, vertical CJK right-to-left columns, de-hyphenation), Preferred/Fallback/Recent languages, and ML Kit on-device translation. |
-| `qr` | `QrCodeScanner`, `QrCodeParser`, `QrActionHelper` | Unbundled ML Kit Barcode Scanning (QR format), pure-Kotlin payload parser (QRIS/EMVCo TLV, Wi-Fi, URL, vCard/MECARD, UPI), and native Android action dispatch. |
-| `lens` | `SearchEngineRegistry`, `LensIntegrationManager`, `TemporaryImageProvider`, `VisualSearchWebActivity` | Separated Visual & Text search engine registry (Google Lens, Yandex, TinEye, Bing Visual, SauceNAO, trace.moe, Open With, plus custom engines), image quality/format pipeline (`Original`/`Balanced`/`Data Saver`), confirm-before-upload, and `FileProvider` serving `cacheDir/lens_temp/`. |
+| `capture` | `ScreenCaptureManager`, `BitmapCropHelper`, `SessionSnapshotStore`, `MediaProjectionConsentActivity` | In-memory screenshot acquisition, non-rectangular shape masking, high-resolution region cropping, and quality-mode OCR preprocessing. |
+| `ocr` | `OCRManager`, `OcrImagePreprocessor`, `TextBlockRegionFilter`, `PaddleOcrOnnxManager`, `TesseractOcrManager`, `ScreenTextExtractor` | 3-Engine Hybrid OCR (unbundled ML Kit Latin+CJK cascade, optional PaddleOCR `PP-OCRv4` ONNX, permanent Tesseract 5 `.traineddata`) + strict selection-bounds fallback filtering. |
+| `translation` | `TranslationManager`, `TranslationContextProcessor`, `ScriptLanguageResolver`, `NeuralNmtOnnxManager`, `UnigramTokenizer`, `LanguageDetectionManager`, `SupportedLanguages` | Script-First language detection, pure-Kotlin SentencePiece `UnigramTokenizer` + quantized Opus-MT INT8 ONNX with automatic offline English pivot (`JA → EN → ID`), ML Kit 59-language fallback with `~30 MB` download confirmation guard, and 256-entry `LruCache`. |
+| `qr` & `util` | `QrCodeScanner`, `QrCodeParser`, `QrActionHelper`, `ScreenLinkDetector`, `SmartContentDetector`, `CurrencyRateManager`, `SettingsBackupManager`, `BubbleLogger` | Scoped QR/QRIS/Wi-Fi parsing, multi-line wrapped URL stitcher & OCR spacing repair, offline Email/Phone/Unit/Temperature + 25-Currency conversion, SAF JSON backup (`schemaVersion = 1`), and privacy-safe async 400-line diagnostic logger. |
+| `lens` | `SearchEngineRegistry`, `LensIntegrationManager`, `TemporaryImageProvider`, `VisualSearchWebActivity`, `WebViewAdBlocker` | Visual & Text search engine registry (7 built-in + custom engines), Firefox/Brave Custom Tabs support, isolated-task WebView with local AdBlocker, image quality presets, and 5-minute `FileProvider` temp cache. |
 | `update` | `SemVer`, `GitHubReleaseParser`, `UpdateAssetSelector`, `UpdateManager`, `UpdateCheckJobService` | GitHub Releases API checker with SemVer comparison, ETag caching, rate-limit handling, ABI matching, lightweight `JobScheduler` scheduling, and direct browser handoff to GitHub Releases (zero `REQUEST_INSTALL_PACKAGES` permission). |
 | `donation` | `DonationConfig`, `DonationReminderManager`, `DonationReminderDialog` | Voluntary reminder triggered once on fresh install in customization menus (`Search`, `Selection`, `Panel`, `Appearance`) with a shared 72-hour global cooldown after Continue (never during overlay triggers), injectable clock for testing, and lifecycle-aware 5-second silent Continue delay. |
 | `security` | `SafeModeManager` | Evaluates foreground package against editable excluded list (14 default banking/e-wallet/authenticator/ID apps) and checks protected windows to halt scanning fail-safely. |

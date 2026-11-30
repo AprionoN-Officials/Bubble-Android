@@ -15,8 +15,8 @@ Thank you for your interest in contributing to **Bubble**! Every contribution—
 
 You do not need Git, Android Studio, or coding experience to translate Bubble:
 
-- **Live Browser Studio (1:1 UI Preview):** Open **[Bubble Translation Studio](https://apriononurhakim.store/Bubble-Android/)** and export `strings.xml` in one click.
-- **Offline Spreadsheet:** Download the **[Excel Translation Template (.xlsx)](https://apriononurhakim.store/Bubble-Android/Bubble-v1.1.1-Translation-Template.xlsx)**.
+- **Live Browser Studio (1:1 v1.2.0 UI Preview):** Open **[Bubble Translation Studio (v1.2.0)](https://apriononurhakim.store/Bubble-Android/)** and export `strings.xml` in one click.
+- **Offline Spreadsheet:** Download the **[Excel Translation Template (`Bubble-v1.2.0-Translation-Template.xlsx`)](https://apriononurhakim.store/Bubble-Android/Bubble-v1.2.0-Translation-Template.xlsx)**.
 - **Submit Your Translation:** Attach your exported file via the **[🌍 Submit Translation](https://github.com/AprionoN-Officials/Bubble-Android/issues/new?template=03_translation_submission.yml)** form.
 - **Track Status:** See all supported and open languages in **[Localization Master Tracker #4](https://github.com/AprionoN-Officials/Bubble-Android/issues/4)**.
 
@@ -54,7 +54,7 @@ cd Bubble-Android
 - Branch off `main` with a descriptive branch name (e.g., `fix/ocr-crop-edge`, `feat/smart-unit-converter`).
 - Keep Pull Requests focused on a single bug fix or scoped improvement that fits Bubble's lightweight design.
 - Verify `./gradlew testDebugUnitTest testReleaseUnitTest assembleDebug` passes cleanly before submitting.
-- If adding or modifying UI strings in `app/src/main/res/values/strings.xml`, update `values-in/strings.xml` as well and preserve printf placeholders (`%1$s`, `%1$d`, etc.).
+- If adding or modifying UI strings in `app/src/main/res/values/strings.xml`, update `values-in/strings.xml` and `values-ar/strings.xml` as well and preserve printf placeholders (`%1$s`, `%1$d`, etc.) verified by `I18nPlaceholderValidationTest`.
 - Attach before/after screenshots or screen recordings for any UI or overlay change.
 - Never commit `keystore/`, `*.jks`, `local.properties`, or temporary build artifacts.
 - Respect Bubble's privacy rules: **no analytics/tracking SDKs**, **no `QUERY_ALL_PACKAGES`**, and always respect **`FLAG_SECURE`** & **Safe Mode**.
