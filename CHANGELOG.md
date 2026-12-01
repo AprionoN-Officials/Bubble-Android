@@ -2,7 +2,32 @@
 
 All notable changes to **Bubble Android** (`com.bubble.screentools`) are documented in this file.
 
-## [1.2.0] — Adaptive In-Place Translation, Offline Neural Engines, Smart Detection & UX Polish (`versionCode = 18`, Scheduled 2026-12-01)
+## [1.2.1] — Imported Model Manager, Smart Detection Controls, AUTO CJK & Engine Delete (`versionCode = 19`, Released 2026-12-01)
+
+### Added
+- **Imported Model Manager `[NEW]` (`#18`)**:
+  - Dedicated management view inside PaddleOCR ONNX settings showing currently active Detection & Recognition models, switching between built-in and imported models, clean paired deletion, built-in downloads, and HTTP `HEAD` update checking.
+  - Binds imported Recognition `.onnx` + `.txt` dictionaries together as **1 validated model entry** (checking ONNX output `vocabSize` against dictionary line count on import) with automatic legacy `rec_custom.onnx` + `dict_custom.txt` migration and an auto-dismissing `NEW` badge (`BADGE_IMPORTED_MODEL_MANAGER`).
+- **Persistent Unified PaddleOCR Import Dialog (`#18`)**:
+  - Users choose **Detection (`.onnx`)** or **Recognition (`.onnx` + `.txt`)** first inside a persistent dialog with live filename preview; **Import** enables only once all required files are chosen.
+- **Smart Detection Controls & Standalone Button (`#16`)**:
+  - Added optional **Pause Auto-Translate when Smart Detection finds items** toggle in the **Detection** tab (manual Translate tap still translates immediately).
+  - Added standalone **`SMART_DETECT`** button to the customizable Action Panel so users can run Smart Detection independently of Translate and Visual Search.
+  - Added **`All (N) ▾`** (`btnQrViewAll`) pill directly to the QR result card.
+- **Search Engine Delete Button (`#19`)**:
+  - Added Delete button with confirmation dialog for both custom and built-in Visual/Text Search Engines with a strict minimum-1-engine safeguard per category and full recovery via **Reset to Defaults**.
+
+### Fixed & Improved
+- **Smart Detection Popup Deduplication & Auto-Search Timer Cancel (`#16`)**:
+  - Tapping **All / Semua (N)** or interacting with Smart Detection cards immediately cancels the Visual Search auto-search countdown timer.
+  - Enforced **maximum 1 popup per selection** with unified dismissal, full QR/URL/Email/Phone deduplication, and hyphenated wrapped-URL stitching (`ScreenLinkDetector`).
+- **Enhanced `AUTO` Non-Latin (CJK) Detection & PaddleOCR Fallback (`#17`)**:
+  - Parallel Japanese, Korean, and Chinese ML Kit recognition in `AUTO` translate mode, relaxed mixed-script detection in `ScriptLanguageResolver`, automatic ML Kit CJK fallback when a Latin-only PaddleOCR pack is active, and PaddleOCR DBNet BGR / crop padding / softmax-safe CTC improvements.
+- **Donation Reminder Policy Alignment (`#19`)**:
+  - Extended the non-intrusive 72-hour Donation Reminder consistently across the 6 settings tabs (**Translation, Search, Detection, Selection, Panel, Appearance**) while preserving the exact same 72-hour grace & shared global cooldown mechanism.
+- **Release APKs (`< 20 MB`)**: `Bubble-v1.2.1-arm64-v8a-release.apk` (`18.27 MB`) and `Bubble-v1.2.1-armeabi-v7a-release.apk` (`16.80 MB`), fully localized across `EN / ID / AR`.
+
+## [1.2.0] — Adaptive In-Place Translation, Offline Neural Engines, Smart Detection & UX Polish (`versionCode = 18`, Released 2026-12-01)
 
 ### Added
 - **Seamless In-Place Adaptive Translation Overlay (`#7`)**:

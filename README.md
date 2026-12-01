@@ -11,26 +11,28 @@ A lightweight, privacy-first Android screen assistant for seamless in-place adap
 **English** | [Bahasa Indonesia](README_ID.md)
 
 [![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024%E2%80%9335)-3DDC84?style=flat-square&logo=android&logoColor=white)](app/build.gradle.kts)
-[![Version](https://img.shields.io/badge/Version-1.2.0-2196F3?style=flat-square)](app/build.gradle.kts)
+[![Version](https://img.shields.io/badge/Version-1.2.1-2196F3?style=flat-square)](app/build.gradle.kts)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](build.gradle.kts)
 [![Gradle](https://img.shields.io/badge/Gradle-8.9-02303A?style=flat-square&logo=gradle&logoColor=white)](gradle/wrapper/gradle-wrapper.properties)
 [![Releases](https://img.shields.io/badge/Download-GitHub%20Releases-181717?style=flat-square&logo=github)](https://github.com/AprionoN-Officials/Bubble-Android/releases)
 [![Telegram](https://img.shields.io/badge/Telegram-Community%20Group-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/BubbleAndroid)
-[![Translate](https://img.shields.io/badge/Translate-Studio%201%3A1%20(v1.2.0)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://apriononurhakim.store/Bubble-Android/)
+[![Translate](https://img.shields.io/badge/Translate-Studio%201%3A1%20(v1.2.1)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://apriononurhakim.store/Bubble-Android/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
 
 </div>
 
 ---
 
-## What's New in v1.2.0 — Adaptive Overlay, Offline Neural AI & Smart Detection
+## What's New in v1.2.1 (Includes All v1.2.0 Features) — Imported Model Manager, Adaptive Overlay, Offline Neural AI & Smart Detection
 
+- **Imported Model Manager `[NEW]` & Persistent PaddleOCR Import Dialog (`#18`):** Manage active & imported PaddleOCR ONNX Detection/Recognition models (switch, delete, download, and check for updates), bind paired `.onnx` + `.txt` recognition dictionaries together as 1 validated model with ONNX vocab verification, and choose Detection or Recognition inside a persistent import dialog before importing.
+- **Smart Detection Controls, Standalone Mode & Deduplicated Popups (`#16`, `#19`):** Optional **Pause Auto-Translate when Smart Detection finds items** toggle, standalone **Smart Detection** button in the Action Panel, automatic Visual Search countdown cancellation on Smart Detection interaction, **max 1 popup per selection** with QR/URL/Email/Phone deduplication + `All (N) ▾` pill on the QR card, plus **Search Engine Delete** with a minimum-1-engine safeguard.
 - **Seamless In-Place Adaptive Translation Overlay (`#7`):** Samples real median and vertical-gradient background pixels behind every detected text line, automatically selecting high-contrast text (`WCAG 4.5:1`) with `StaticLayout` auto-fitting so translated overlays blend naturally into manga, web articles, games, and dark/light apps.
-- **3-Engine Hybrid OCR + Multi-Script CJK (`#9`):** Unbundled Google Play Services **ML Kit** now automatically cascades across **Latin, Japanese (`日本語`), Korean (`한국어`), and Chinese (`中文`)** (~10 KB APK delta), running alongside optional on-demand **PaddleOCR Mobile (`PP-OCRv4` ONNX)** scene-text packs and permanent built-in **Tesseract 5** `.traineddata` support.
+- **3-Engine Hybrid OCR + Enhanced `AUTO` Multi-Script CJK (`#9`, `#17`):** Unbundled Google Play Services **ML Kit** runs parallel **Japanese (`日本語`), Korean (`한국어`), and Chinese (`中文`)** recognition in `AUTO` translate mode (with automatic CJK fallback even when a Latin PaddleOCR ONNX model is active), running alongside optional on-demand **PaddleOCR Mobile (`PP-OCRv4`/`PP-OCRv5` ONNX)** scene-text packs and permanent built-in **Tesseract 5** `.traineddata` support.
 - **Offline Neural NMT (`Opus-MT INT8 ONNX`) & Smart Bridge (`#10`, `#13`):** Pure-Kotlin SentencePiece Unigram tokenizer + 8 downloadable quantized INT8 Opus-MT neural models supporting direct pairs and automatic offline **English Pivot** (e.g., `JA → EN → ID`), deterministic Unicode *Script-First* language detection, transparent ML Kit fallback (59 languages), and a **`~30 MB` Model Download Confirmation Guard**.
 - **Dedicated `Detection` Tab (8-Tab Hub) & Strict Inside-Selection Scope (`#5`, `#15`):** Expanded Material 3 Expressive top navigation (**General**, **Translation**, **Search**, **Detection**, **Selection**, **Panel**, **Appearance**, **More**) with cumulative `NEW` feature pills. All detectors (**QR Code**, **Multi-Line Wrapped URL Stitcher**, **Email**, **Phone**, **Exact Offline Unit/Temperature Converter**, and **25-Currency Offline-First Converter**) strictly scan **only inside your active selection box** at high cropped resolution and surface inside a solid Material 3 Expressive **`All (N) ▾`** popup.
-- **Full Arabic (`ar`) RTL Support & Localization Studio v1.2.0 (`#4`, `#8`):** Complete Arabic interface localization (contributed by [@Ultrate](https://github.com/Ultrate)) with full RTL layout mirroring across app and overlay, localized Live Pipeline Preview (`EN / ID / AR`), and an upgraded 1:1 Web Translation Studio.
-- **Local JSON Backup (SAF), Safe Mode App Picker & Privacy-Safe Diagnostics (`#6`, `#11`, `#12`, `#14`):** Versioned local `.json` settings backup/restore via Android SAF (zero cloud, zero storage permissions), searchable **Safe Mode Installed Apps Picker** (`ACTION_MAIN` `<queries>`, zero `QUERY_ALL_PACKAGES`), Firefox/Brave Custom Tabs support, 1× post-update *"What's New"* dialog, smart 3-day support reminder (`SHOW_ON_FIRST_USE = false`), async 400-line diagnostic logs (never logging screen text), and **< 20 MB** signed Release APKs (**`18.23 MB`** `arm64-v8a` / **`16.77 MB`** `armeabi-v7a`). See full [CHANGELOG.md](CHANGELOG.md).
+- **Full Arabic (`ar`) RTL Support & Localization Studio (`#4`, `#8`):** Complete Arabic interface localization (contributed by [@Ultrate](https://github.com/Ultrate)) with full RTL layout mirroring across app and overlay, localized Live Pipeline Preview (`EN / ID / AR`), and an upgraded 1:1 Web Translation Studio.
+- **Local JSON Backup (SAF), Safe Mode App Picker & Privacy-Safe Diagnostics (`#6`, `#11`, `#12`, `#14`):** Versioned local `.json` settings backup/restore via Android SAF (zero cloud, zero storage permissions), searchable **Safe Mode Installed Apps Picker** (`ACTION_MAIN` `<queries>`, zero `QUERY_ALL_PACKAGES`), Firefox/Brave Custom Tabs support, 1× post-update *"What's New"* dialog, smart 3-day support reminder (`SHOW_ON_FIRST_USE = false`), async 400-line diagnostic logs (never logging screen text), and **< 20 MB** signed Release APKs (**`18.27 MB`** `arm64-v8a` / **`16.80 MB`** `armeabi-v7a`). See full [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -58,7 +60,7 @@ Reading foreign-language apps, manga, games, articles, prices, or QR codes on An
 | **Dual Offline Translation Engines** | Choose fast **ML Kit On-Device Translation** (59 languages, with `~30 MB` download confirmation guard) or optional quantized **Opus-MT INT8 ONNX Neural NMT** (with automatic English pivot) + 256-entry RAM `LruCache`. |
 | **Strict Inside-Selection Smart Detection** | Scans **only inside the active selection box** for QR/QRIS, multi-line wrapped URLs, Emails, Phones, offline Units/Temperatures (`°C/°F/K`, `km/mi`, `kg/lb`), and **25 Offline Currencies** via a unified **`All (N) ▾`** popup. |
 | **Multi-Engine Visual Search + AdBlocker** | Supports **Google Lens**, **Yandex Images**, **TinEye**, **Bing Visual**, **SauceNAO**, **trace.moe**, **Open With**, custom engines, configurable delay, Firefox/Brave Custom Tabs, and built-in WebView AdBlocker. |
-| **Privacy-First & Under 20 MB** | RAM-only full-screen snapshots, password-field skip, `FLAG_SECURE` respect, zero `QUERY_ALL_PACKAGES`, searchable Safe Mode app exclusions, local SAF `.json` backup, zero-screen-text diagnostics, and **`18.23 MB`** signed Release APK. |
+| **Privacy-First & Under 20 MB** | RAM-only full-screen snapshots, password-field skip, `FLAG_SECURE` respect, zero `QUERY_ALL_PACKAGES`, searchable Safe Mode app exclusions, local SAF `.json` backup, zero-screen-text diagnostics, and **`18.27 MB`** signed Release APK. |
 
 ---
 
@@ -273,7 +275,7 @@ For component-level details, see [docs/architecture.md](docs/architecture.md).
 
 ## Getting Started
 
-1. **Install the APK:** Download the signed release APK matching your CPU architecture from [GitHub Releases](https://github.com/AprionoN-Officials/Bubble-Android/releases) (`arm64-v8a` **18.23 MB** for modern 64-bit phones, or `armeabi-v7a` **16.77 MB** for 32-bit devices).
+1. **Install the APK:** Download the signed release APK matching your CPU architecture from [GitHub Releases](https://github.com/AprionoN-Officials/Bubble-Android/releases) (`arm64-v8a` **18.27 MB** for modern 64-bit phones, or `armeabi-v7a` **16.80 MB** for 32-bit devices).
 2. **Choose Your Trigger Mode (Only Grant What You Need):**
    - **Option 1 — Default Digital Assistant (Recommended, Android 7–15):** Open Bubble → tap **Default Assistant** → select **Bubble**. Zero Accessibility or Overlay permission required.
    - **Option 2 — Accessibility & Quick Settings Tile:** Tap **Accessibility** → enable **Bubble**. On Android 11+, Bubble uses silent Accessibility screenshots.
@@ -319,11 +321,11 @@ Transparency about permissions and data handling based strictly on [`AndroidMani
 
 ## System Requirements
 
-| Requirement | Verified Value (`v1.2.0` · `versionCode = 18`) |
+| Requirement | Verified Value (`v1.2.1` · `versionCode = 19`) |
 | --- | --- |
 | **Minimum Android Version** | Android 7.0 Nougat (API 24) |
 | **Target / Compile SDK** | Android 15 (API 35) |
-| **Verified Signed Release APK Size** | `arm64-v8a`: **18.23 MiB** (`19,118,133 bytes`) — **< 20 MB** with ONNX + Tesseract 5 built-in<br>`armeabi-v7a`: **16.77 MiB** (`17,579,538 bytes`) |
+| **Verified Signed Release APK Size** | `arm64-v8a`: **18.27 MiB** (`19,152,649 bytes`) — **< 20 MB** with ONNX + Tesseract 5 built-in<br>`armeabi-v7a`: **16.80 MiB** (`17,614,057 bytes`) |
 | **Google Play Services** | Used for default unbundled ML Kit OCR (Latin/CJK), Language-ID, and Barcode/QR scanning. Offline PaddleOCR ONNX, Tesseract 5, Opus-MT Neural NMT ONNX, `ScriptLanguageResolver`, and ML Kit Translation work 100% offline once packs are downloaded. |
 | **Model Storage (Optional On-Demand)** | ~30 MB per ML Kit language (with download confirmation guard); ~12–18 MB per PaddleOCR ONNX pack; ~35–55 MB per Opus-MT INT8 NMT pack; ~4–15 MB per Tesseract `.traineddata`. |
 
@@ -373,7 +375,7 @@ cd Bubble-Android
 ## 🌍 Help Translate Bubble & Join the Community
 
 ### Help Translate Bubble (No Coding Required!)
-Bubble v1.2.0 ships built-in with **English (`en`)**, **Indonesian (`id`)**, and **Arabic (`ar` · full RTL)**! Help bring Bubble to Japanese, Korean, Chinese, Spanish, Portuguese, French, Russian, Vietnamese, Thai, and more—no Git, Android Studio, or coding needed:
+Bubble v1.2.1 ships built-in with **English (`en`)**, **Indonesian (`id`)**, and **Arabic (`ar` · full RTL)**! Help bring Bubble to Japanese, Korean, Chinese, Spanish, Portuguese, French, Russian, Vietnamese, Thai, and more—no Git, Android Studio, or coding needed:
 
 1. **🌐 Translate Online (Live 1:1 v1.2.0 Android Preview):** Open **[Bubble Translation Studio (v1.2.0)](https://apriononurhakim.store/Bubble-Android/)** to translate directly in your browser on a 1:1 8-tab Bubble v1.2.0 phone mockup (with live `EN / ID / AR` & RTL preview) and export `strings.xml` in one click.
 2. **📊 Or Translate Offline in Excel / Sheets:** Download the **[Excel Translation Template (`Bubble-v1.2.0-Translation-Template.xlsx`)](https://apriononurhakim.store/Bubble-Android/Bubble-v1.2.0-Translation-Template.xlsx)**.

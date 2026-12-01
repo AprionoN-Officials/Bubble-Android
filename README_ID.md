@@ -11,26 +11,28 @@ Asisten layar Android yang ringan dan mengutamakan privasi untuk penerjemahan la
 [English](README.md) | **Bahasa Indonesia**
 
 [![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024%E2%80%9335)-3DDC84?style=flat-square&logo=android&logoColor=white)](app/build.gradle.kts)
-[![Versi](https://img.shields.io/badge/Versi-1.2.0-2196F3?style=flat-square)](app/build.gradle.kts)
+[![Versi](https://img.shields.io/badge/Versi-1.2.1-2196F3?style=flat-square)](app/build.gradle.kts)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](build.gradle.kts)
 [![Gradle](https://img.shields.io/badge/Gradle-8.9-02303A?style=flat-square&logo=gradle&logoColor=white)](gradle/wrapper/gradle-wrapper.properties)
 [![Rilis](https://img.shields.io/badge/Unduh-GitHub%20Releases-181717?style=flat-square&logo=github)](https://github.com/AprionoN-Officials/Bubble-Android/releases)
 [![Telegram](https://img.shields.io/badge/Telegram-Grup%20Komunitas-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/BubbleAndroid)
-[![Terjemahkan](https://img.shields.io/badge/Terjemahkan-Studio%201%3A1%20(v1.2.0)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://apriononurhakim.store/Bubble-Android/)
+[![Terjemahkan](https://img.shields.io/badge/Terjemahkan-Studio%201%3A1%20(v1.2.1)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://apriononurhakim.store/Bubble-Android/)
 [![Lisensi: GPL v3](https://img.shields.io/badge/Lisensi-GPLv3-blue?style=flat-square)](LICENSE)
 
 </div>
 
 ---
 
-## Pembaruan v1.2.0 — Adaptive Overlay, Offline Neural AI & Smart Detection
+## Pembaruan v1.2.1 (Mencakup Seluruh Fitur v1.2.0) — Imported Model Manager, Adaptive Overlay, Offline Neural AI & Smart Detection
 
+- **Imported Model Manager `[BARU]` & Dialog Impor PaddleOCR Persisten (`#18`):** Kelola model Deteksi & Rekognisi PaddleOCR ONNX aktif maupun yang diimpor (ganti model, hapus, unduh, dan cek pembaruan), ikat pasangan `.onnx` + `.txt` rekognisi menjadi 1 model tervalidasi (pengecekan `vocabSize` vs kamus), serta pilih jenis model Deteksi atau Rekognisi di dalam dialog impor yang tidak langsung menutup.
+- **Kontrol Deteksi Pintar, Mode Mandiri & Popup Bebas Duplikat (`#16`, `#19`):** Opsi **Jeda Terjemah Otomatis saat Deteksi Pintar menemukan item**, tombol mandiri **Deteksi Pintar** di Panel Aksi, pembatalan otomatis timer Pencarian Visual saat berinteraksi dengan Deteksi Pintar, **jaminan maksimal 1 popup per seleksi** lengkap dengan deduplikasi QR/URL/Email/Telepon + pill `Semua (N) ▾` di kartu QR, serta tombol **Hapus Mesin Pencari** dengan pengaman minimal 1 mesin.
 - **Seamless In-Place Adaptive Translation Overlay (`#7`):** Mencuplik piksel warna median dan gradien vertikal asli di balik setiap baris teks, memilih warna teks berkontras tinggi secara otomatis (`WCAG 4.5:1`) dengan penyesuaian ukuran `StaticLayout` sehingga kotak terjemahan menyatu alami pada komik/manga, artikel web, game, maupun aplikasi gelap/terang.
-- **3 Mesin OCR Hibrida + Multi-Script CJK (`#9`):** **ML Kit** (unbundled Google Play Services) kini otomatis mengenali **Latin, Jepang (`日本語`), Korea (`한국어`), dan Mandarin (`中文`)** (hanya ~10 KB tambahan di APK), berdampingan dengan paket opsional **PaddleOCR Mobile (`PP-OCRv4` ONNX)** untuk teks kompleks serta **Tesseract 5** `.traineddata` permanen.
+- **3 Mesin OCR Hibrida + Deteksi `AUTO` Multi-Script CJK (`#9`, `#17`):** **ML Kit** (unbundled Google Play Services) menjalankan pengenalan **Jepang (`日本語`), Korea (`한국어`), dan Mandarin (`中文`)** secara paralel pada mode terjemah `AUTO` (dengan fallback CJK otomatis meski model PaddleOCR Latin sedang aktif), berdampingan dengan paket opsional **PaddleOCR Mobile (`PP-OCRv4`/`PP-OCRv5` ONNX)** serta **Tesseract 5** `.traineddata` permanen.
 - **Offline Neural NMT (`Opus-MT INT8 ONNX`) & Smart Bridge (`#10`, `#13`):** Tokenizer SentencePiece Unigram Kotlin murni + 8 paket model neural INT8 Opus-MT on-demand dengan dukungan pasangan langsung maupun **Pivot Bahasa Inggris Otomatis** secara offline (mis. `JA → EN → ID`), deteksi bahasa *Script-First* deterministik, cadangan ML Kit transparan (59 bahasa), serta **Konfirmasi Unduh Model `~30 MB`**.
 - **Tab Khusus `Deteksi` (8 Tab Navigasi) & Pembatasan Ketat Di Dalam Seleksi (`#5`, `#15`):** Navigasi Material 3 Expressive diperluas menjadi **8 tab** (**Umum**, **Terjemahan**, **Pencarian**, **Deteksi**, **Seleksi**, **Panel**, **Tampilan**, **Lainnya**) dengan lencana fitur `BARU` kumulatif. Seluruh detektor (**Kode QR**, **Penyambung URL Terputus Lintas-Baris**, **Email**, **Nomor Telepon**, **Konverter Suhu/Satuan Eksak Offline**, dan **Konverter 25 Mata Uang Offline-First**) memindai **100% ketat hanya di dalam kotak seleksi aktif** pada resolusi tinggi dan tampil rapi di popup Material 3 Expressive **`Semua (N) ▾`**.
-- **Dukungan Penuh Bahasa Arab (`ar`) RTL & Studio Lokalisasi v1.2.0 (`#4`, `#8`):** Lokalisasi antarmuka Bahasa Arab lengkap (kontribusi [@Ultrate](https://github.com/Ultrate)) dengan pembalikan tata letak cermin RTL di seluruh aplikasi dan overlay, Live Pipeline Preview terlokalisasi (`EN / ID / AR`), serta pembaruan Web Translation Studio 1:1.
-- **Cadangan Pengaturan JSON Lokal (SAF), Pemilih Aplikasi Safe Mode & Diagnostik Aman Privasi (`#6`, `#11`, `#12`, `#14`):** Ekspor/impor pengaturan `.json` berversi lewat Android SAF (tanpa cloud & tanpa izin penyimpanan luas), **Pemilih Aplikasi Terpasang Safe Mode** dengan pencarian cepat (`ACTION_MAIN` `<queries>`, nol `QUERY_ALL_PACKAGES`), dukungan Firefox/Brave Custom Tabs, dialog *"Yang Baru"* 1× pasca-update, pengingat dukungan pintar 3 hari (`SHOW_ON_FIRST_USE = false`), log diagnostik ring-buffer 400 baris (tidak pernah mencatat teks layar), serta APK Release *signed* **< 20 MB** (**`18,23 MB`** `arm64-v8a` / **`16,77 MB`** `armeabi-v7a`). Lihat detail lengkap di [CHANGELOG.md](CHANGELOG.md).
+- **Dukungan Penuh Bahasa Arab (`ar`) RTL & Studio Lokalisasi (`#4`, `#8`):** Lokalisasi antarmuka Bahasa Arab lengkap (kontribusi [@Ultrate](https://github.com/Ultrate)) dengan pembalikan tata letak cermin RTL di seluruh aplikasi dan overlay, Live Pipeline Preview terlokalisasi (`EN / ID / AR`), serta pembaruan Web Translation Studio 1:1.
+- **Cadangan Pengaturan JSON Lokal (SAF), Pemilih Aplikasi Safe Mode & Diagnostik Aman Privasi (`#6`, `#11`, `#12`, `#14`):** Ekspor/impor pengaturan `.json` berversi lewat Android SAF (tanpa cloud & tanpa izin penyimpanan luas), **Pemilih Aplikasi Terpasang Safe Mode** dengan pencarian cepat (`ACTION_MAIN` `<queries>`, nol `QUERY_ALL_PACKAGES`), dukungan Firefox/Brave Custom Tabs, dialog *"Yang Baru"* 1× pasca-update, pengingat dukungan pintar 3 hari (`SHOW_ON_FIRST_USE = false`), log diagnostik ring-buffer 400 baris (tidak pernah mencatat teks layar), serta APK Release *signed* **< 20 MB** (**`18,27 MB`** `arm64-v8a` / **`16,80 MB`** `armeabi-v7a`). Lihat detail lengkap di [CHANGELOG.md](CHANGELOG.md).
 
 ---
 
@@ -58,7 +60,7 @@ Memahami aplikasi, komik/manga, game, artikel, harga mata uang asing, atau kode 
 | **Dua Mesin Terjemahan Offline** | Pilih **ML Kit On-Device Translation** yang cepat (59 bahasa, dilengkapi konfirmasi unduh `~30 MB`) atau opsional **Opus-MT INT8 ONNX Neural NMT** (dengan pivot Bahasa Inggris otomatis) + cache RAM `LruCache` 256 entri. |
 | **Deteksi Pintar Ketat Dalam Seleksi** | Memindai **hanya di dalam kotak seleksi aktif** untuk QR/QRIS, URL terputus lintas-baris, Email, Telepon, Satuan/Suhu offline (`°C/°F/K`, `km/mi`, `kg/lb`), dan **25 Mata Uang Offline** lewat popup terpadu **`Semua (N) ▾`**. |
 | **Pencarian Visual Multi-Mesin + AdBlocker** | Mendukung **Google Lens**, **Yandex Images**, **TinEye**, **Bing Visual**, **SauceNAO**, **trace.moe**, **Buka Dengan**, mesin kustom, jeda pencarian kustom, Firefox/Brave Custom Tabs, dan AdBlocker WebView lokal. |
-| **Utamakan Privasi & Di Bawah 20 MB** | Tangkapan layar penuh hanya di RAM, melewati kolom sandi, menghormati `FLAG_SECURE`, nol izin `QUERY_ALL_PACKAGES`, pemilih aplikasi Safe Mode, backup `.json` lokal SAF, diagnostik tanpa teks layar, dan APK Release **`18,23 MB`**. |
+| **Utamakan Privasi & Di Bawah 20 MB** | Tangkapan layar penuh hanya di RAM, melewati kolom sandi, menghormati `FLAG_SECURE`, nol izin `QUERY_ALL_PACKAGES`, pemilih aplikasi Safe Mode, backup `.json` lokal SAF, diagnostik tanpa teks layar, dan APK Release **`18,27 MB`**. |
 
 ---
 
@@ -273,7 +275,7 @@ Detail arsitektur komponen lengkap tersedia di [docs/architecture.md](docs/archi
 
 ## Panduan Memulai (Getting Started)
 
-1. **Instal APK:** Unduh APK rilis resmi *signed* sesuai arsitektur perangkat dari [GitHub Releases](https://github.com/AprionoN-Officials/Bubble-Android/releases) (`arm64-v8a` **18,23 MB** untuk HP Android 64-bit modern, atau `armeabi-v7a` **16,77 MB** untuk perangkat 32-bit).
+1. **Instal APK:** Unduh APK rilis resmi *signed* sesuai arsitektur perangkat dari [GitHub Releases](https://github.com/AprionoN-Officials/Bubble-Android/releases) (`arm64-v8a` **18,27 MB** untuk HP Android 64-bit modern, atau `armeabi-v7a` **16,80 MB** untuk perangkat 32-bit).
 2. **Pilih Mode Aktivasi (Berikan Izin Seperlunya Saja):**
    - **Opsi 1 — Asisten Digital Default (Disarankan, Android 7–15):** Buka Bubble → ketuk **Asisten Default** → pilih **Bubble**. Mode ini tidak memerlukan izin Aksesibilitas maupun izin Overlay.
    - **Opsi 2 — Aksesibilitas & Quick Settings Tile:** Ketuk **Aksesibilitas** → aktifkan **Bubble**. Di Android 11+, Bubble mengambil tangkapan layar senyap lewat Aksesibilitas.
@@ -319,11 +321,11 @@ Penjelasan transparan mengenai izin dan penanganan data berdasarkan [`AndroidMan
 
 ## Persyaratan Sistem
 
-| Persyaratan | Nilai Terverifikasi (`v1.2.0` · `versionCode = 18`) |
+| Persyaratan | Nilai Terverifikasi (`v1.2.1` · `versionCode = 19`) |
 | --- | --- |
 | **Versi Android Minimum** | Android 7.0 Nougat (API 24) |
 | **Target / Compile SDK** | Android 15 (API 35) |
-| **Ukuran APK Release Signed Terverifikasi** | `arm64-v8a`: **18,23 MiB** (`19.118.133 byte`) — **< 20 MB** lengkap dengan ONNX + Tesseract 5 di dalam APK<br>`armeabi-v7a`: **16,77 MiB** (`17.579.538 byte`) |
+| **Ukuran APK Release Signed Terverifikasi** | `arm64-v8a`: **18,27 MiB** (`19.152.649 byte`) — **< 20 MB** lengkap dengan ONNX + Tesseract 5 di dalam APK<br>`armeabi-v7a`: **16,80 MiB** (`17.614.057 byte`) |
 | **Google Play Services** | Digunakan untuk ML Kit OCR bawaan (Latin/CJK), Language-ID, dan pemindai QR Barcode. PaddleOCR ONNX, Tesseract 5, Opus-MT Neural NMT ONNX, `ScriptLanguageResolver`, serta Terjemahan Offline ML Kit berjalan 100% offline setelah paket model diunduh. |
 | **Penyimpanan Model (Opsional On-Demand)** | ~30 MB per bahasa ML Kit (dengan konfirmasi sebelum unduh); ~12–18 MB per paket PaddleOCR ONNX; ~35–55 MB per paket Opus-MT INT8 NMT; ~4–15 MB per file `.traineddata` Tesseract. |
 
@@ -373,7 +375,7 @@ cd Bubble-Android
 ## 🌍 Bantu Menerjemahkan Bubble & Gabung Komunitas
 
 ### Bantu Saya Menerjemahkan Bubble (Tanpa Coding!)
-Bubble v1.2.0 kini hadir bawaan dalam **Bahasa Inggris (`en`)**, **Bahasa Indonesia (`id`)**, dan **Bahasa Arab (`ar` · RTL penuh)**! Anda bisa ikut membantu menerjemahkan Bubble ke bahasa Jepang, Korea, Mandarin, Spanyol, Portugis, Prancis, Rusia, Vietnam, Thailand, dan lainnya — tanpa perlu Git, Android Studio, atau keahlian coding:
+Bubble v1.2.1 kini hadir bawaan dalam **Bahasa Inggris (`en`)**, **Bahasa Indonesia (`id`)**, dan **Bahasa Arab (`ar` · RTL penuh)**! Anda bisa ikut membantu menerjemahkan Bubble ke bahasa Jepang, Korea, Mandarin, Spanyol, Portugis, Prancis, Rusia, Vietnam, Thailand, dan lainnya — tanpa perlu Git, Android Studio, atau keahlian coding:
 
 1. **🌐 Terjemahkan Langsung di Browser (Pratinjau 1:1 v1.2.0):** Buka **[Bubble Translation Studio (v1.2.0)](https://apriononurhakim.store/Bubble-Android/)** untuk menerjemahkan sambil melihat simulasi aplikasi Bubble v1.2.0 (8 tab + dukungan `EN / ID / AR` RTL) secara 1:1 dan ekspor `strings.xml` dalam sekali klik.
 2. **📊 Atau Terjemahkan Offline via Excel / Sheets:** Unduh **[Template Excel (`Bubble-v1.2.0-Translation-Template.xlsx`)](https://apriononurhakim.store/Bubble-Android/Bubble-v1.2.0-Translation-Template.xlsx)**.

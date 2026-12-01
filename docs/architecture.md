@@ -1,12 +1,12 @@
 # Bubble — Technical Architecture (`com.bubble.screentools`)
 
-This document describes the verified runtime architecture of **Bubble v1.2.0** (`versionCode = 18`, `minSdk = 24`, `targetSdk = 35`, `compileSdk = 35`) directly audited from the source code.
+This document describes the verified runtime architecture of **Bubble v1.2.1** (`versionCode = 19`, `minSdk = 24`, `targetSdk = 35`, `compileSdk = 35`) directly audited from the source code.
 
 ---
 
 ## 1. High-Level Architecture
 
-Bubble follows a **lightweight, modular, single-module Android architecture** written in Kotlin using Android Views, Material 3 Expressive (`Theme.Material3.DayNight.NoActionBar` + Android 12+ Material You `DynamicColors`), and Kotlin Coroutines—without heavy DI, Compose, or generative LLM frameworks—to keep memory overhead and signed APK size under 20 MB (`18.23 MB` `arm64-v8a` / `16.77 MB` `armeabi-v7a`).
+Bubble follows a **lightweight, modular, single-module Android architecture** written in Kotlin using Android Views, Material 3 Expressive (`Theme.Material3.DayNight.NoActionBar` + Android 12+ Material You `DynamicColors`), and Kotlin Coroutines—without heavy DI, Compose, or generative LLM frameworks—to keep memory overhead and signed APK size under 20 MB (`18.27 MB` `arm64-v8a` / `16.80 MB` `armeabi-v7a`).
 
 ```mermaid
 flowchart TD
