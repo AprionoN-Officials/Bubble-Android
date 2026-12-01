@@ -15,8 +15,8 @@ Thank you for your interest in contributing to **Bubble**! Every contribution—
 
 You do not need Git, Android Studio, or coding experience to translate Bubble:
 
-- **Live Browser Studio (1:1 v1.2.0 UI Preview):** Open **[Bubble Translation Studio (v1.2.0)](https://apriononurhakim.store/Bubble-Android/)** and export `strings.xml` in one click.
-- **Offline Spreadsheet:** Download the **[Excel Translation Template (`Bubble-v1.2.0-Translation-Template.xlsx`)](https://apriononurhakim.store/Bubble-Android/Bubble-v1.2.0-Translation-Template.xlsx)**.
+- **Live Browser Studio (1:1 v1.2.1 UI Preview):** Open **[Bubble Translation Studio (v1.2.1)](https://apriononurhakim.store/Bubble-Android/)** and export `strings.xml` in one click.
+- **Offline Spreadsheet:** Download the **[Excel Translation Template (`Bubble-v1.2.1-Translation-Template.xlsx`)](https://apriononurhakim.store/Bubble-Android/Bubble-v1.2.1-Translation-Template.xlsx)**.
 - **Submit Your Translation:** Attach your exported file via the **[🌍 Submit Translation](https://github.com/AprionoN-Officials/Bubble-Android/issues/new?template=03_translation_submission.yml)** form.
 - **Track Status:** See all supported and open languages in **[Localization Master Tracker #4](https://github.com/AprionoN-Officials/Bubble-Android/issues/4)**.
 

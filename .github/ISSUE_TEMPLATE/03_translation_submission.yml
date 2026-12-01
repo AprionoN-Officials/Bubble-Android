@@ -11,8 +11,8 @@ body:
         No coding, Git, or Pull Request is required — each language submission gets its own clean review ticket linked under our Master Localization Tracker (**#4**).
 
         **Quick Tools (100% Free & Beginner-Friendly):**
-        - 🌐 **[Bubble Translation Studio (Live 1:1 v1.2.0 Previewer)](https://apriononurhakim.store/Bubble-Android/)** — Translate directly in your browser with a live 1:1 Android mockup (8 tabs + RTL preview) and export `strings.xml` in one click.
-        - 📊 **[Excel Translation Template (.xlsx)](https://apriononurhakim.store/Bubble-Android/Bubble-v1.2.0-Translation-Template.xlsx)** — Translate offline in Excel / Google Sheets and attach the `.xlsx` file here.
+        - 🌐 **[Bubble Translation Studio (Live 1:1 v1.2.1 Previewer)](https://apriononurhakim.store/Bubble-Android/)** — Translate directly in your browser with a live 1:1 Android mockup (8 tabs + RTL preview) and export `strings.xml` in one click.
+        - 📊 **[Excel Translation Template (.xlsx)](https://apriononurhakim.store/Bubble-Android/Bubble-v1.2.1-Translation-Template.xlsx)** — Translate offline in Excel / Google Sheets and attach the `.xlsx` file here.
 
   - type: input
     id: language_name
@@ -59,7 +59,7 @@ body:
     attributes:
       label: Attach Your Translation File
       description: Drag and drop your exported `strings-<lang>.xml`, `.xlsx`, or `.csv` file into this box (or paste a link / XML snippet).
-      placeholder: "Drag & drop your strings-ja.xml or Bubble-v1.2.0-Translation-Template.xlsx here..."
+      placeholder: "Drag & drop your strings-ja.xml or Bubble-v1.2.1-Translation-Template.xlsx here..."
     validations:
       required: true
 

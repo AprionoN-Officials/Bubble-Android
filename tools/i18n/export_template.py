@@ -8,7 +8,7 @@ and produces:
 
 Usage:
   python tools/i18n/export_template.py
-  python tools/i18n/export_template.py --lang-code ja --lang-name "Japanese" --out Bubble-v1.2.0-ja.xlsx
+  python tools/i18n/export_template.py --lang-code ja --lang-name "Japanese" --out Bubble-v1.2.1-ja.xlsx
 """
 
 from __future__ import annotations
@@ -52,6 +52,7 @@ SECTION_TO_SHEET = [
     ("Language & OCR Manager Activity", "11_Lang_Neural_OCR"),
     ("Optional Offline Neural NMT", "11_Lang_Neural_OCR"),
     ("Visual Search WebView", "11_Lang_Neural_OCR"),
+    ("v1.2.1", "12_v121_Updates"),
 ]
 
 SHEET_LABELS = {
@@ -66,6 +67,7 @@ SHEET_LABELS = {
     "09_More_Privacy": "More Tab (Updates, Safe Mode Picker, JSON Backup, Diagnostics)",
     "10_Overlay_UI": "Live Overlay, Scoped Select Text & Unified All (N) Popup",
     "11_Lang_Neural_OCR": "Offline Languages, Tesseract 5, PaddleOCR & Neural NMT ONNX",
+    "12_v121_Updates": "v1.2.1 New Strings (Imported Model Manager, Smart Detect, Delete)",
 }
 
 
@@ -176,7 +178,7 @@ def build_workbook(
 
     # Guide banner
     ws_guide.merge_cells("A1:F1")
-    ws_guide["A1"] = "🫧 Bubble Android v1.2.0 — Community Translation Template"
+    ws_guide["A1"] = "🫧 Bubble Android v1.2.1 — Community Translation Template"
     ws_guide["A1"].font = font_title
     ws_guide["A1"].fill = fill_header
     ws_guide["A1"].alignment = Alignment(horizontal="left", vertical="center", indent=1)
@@ -186,7 +188,7 @@ def build_workbook(
         ("Target Language Code (ISO, e.g. ja / ko / vi / es / ar):", lang_code or "xx"),
         ("Target Language Name (e.g. Japanese / Español):", lang_name or "Your Language"),
         ("Translator / Contributor Name (GitHub @handle):", ""),
-        ("Bubble App Version:", "1.2.0"),
+        ("Bubble App Version:", "1.2.1"),
     ]
     for idx, (label, val) in enumerate(guide_meta, start=3):
         ws_guide.cell(idx, 1, label).font = Font(name="Segoe UI", size=10, bold=True, color="1E2235")
@@ -348,7 +350,7 @@ def build_workbook(
 
     # Totals row
     ws_guide.cell(dash_row, 1, "TOTAL").font = Font(name="Segoe UI", size=10, bold=True)
-    ws_guide.cell(dash_row, 2, "All Bubble Android v1.2.0 Strings").font = Font(name="Segoe UI", size=10, bold=True)
+    ws_guide.cell(dash_row, 2, "All Bubble Android v1.2.1 Strings").font = Font(name="Segoe UI", size=10, bold=True)
     ws_guide.cell(dash_row, 3, f"=SUM(C16:C{dash_row-1})").alignment = Alignment(horizontal="center")
     ws_guide.cell(dash_row, 4, f"=SUM(D16:D{dash_row-1})").alignment = Alignment(horizontal="center")
     c_tot_pct = ws_guide.cell(dash_row, 5, f"=IF(C{dash_row}=0,0,D{dash_row}/C{dash_row})")
@@ -374,7 +376,7 @@ def write_previewer_default_js(
     ar_map: dict[str, str],
 ) -> None:
     payload = {
-        "version": "1.2.0",
+        "version": "1.2.1",
         "totalKeys": len(en_entries),
         "sheets": SHEET_LABELS,
         "entries": [
@@ -415,12 +417,12 @@ def main() -> None:
     ar_map = {e["key"]: e["text"] for e in ar_entries}
 
     OUT_TEMPLATES.mkdir(parents=True, exist_ok=True)
-    out_path = Path(args.out) if args.out else (OUT_TEMPLATES / "Bubble-v1.2.0-Translation-Template.xlsx")
+    out_path = Path(args.out) if args.out else (OUT_TEMPLATES / "Bubble-v1.2.1-Translation-Template.xlsx")
     build_workbook(en_entries, id_map, out_path, lang_code=args.lang_code, lang_name=args.lang_name)
     print(f"Generated blank template ({len(en_entries)} strings): {out_path}")
 
     if args.with_sample_id:
-        sample_path = OUT_TEMPLATES / "Bubble-v1.2.0-Sample-ID.xlsx"
+        sample_path = OUT_TEMPLATES / "Bubble-v1.2.1-Sample-ID.xlsx"
         build_workbook(
             en_entries,
             id_map,
