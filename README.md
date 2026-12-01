@@ -212,21 +212,21 @@ Make Bubble feel native to your workflow, display, and language direction.
 
 ---
 
-## Application Preview Gallery (`v1.2.0`)
+## Application Preview Gallery (`v1.2.1`)
 
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.2/screenshots/01-tab-general.png" alt="General Tab v1.2.0" width="180" /><br />
-      <sub><b>General (v1.2.0)</b></sub>
+      <img src="docs/assets/v1.2/screenshots/01-tab-general.png" alt="General Tab v1.2" width="180" /><br />
+      <sub><b>General</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.2/screenshots/04a-tab-detection-qr-email.png" alt="New Detection Tab" width="180" /><br />
-      <sub><b>Detection Tab (NEW)</b></sub>
+      <img src="docs/assets/v1.2/screenshots/04a-tab-detection-qr-email.png" alt="Detection Tab v1.2.1" width="180" /><br />
+      <sub><b>Detection Tab (v1.2.1)</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.2/screenshots/10b-language-manager-paddleocr.png" alt="PaddleOCR Mobile ONNX Manager" width="180" /><br />
-      <sub><b>PaddleOCR (ONNX)</b></sub>
+      <img src="docs/assets/v1.2/screenshots/10b-language-manager-paddleocr.png" alt="Imported Model Manager PaddleOCR ONNX" width="180" /><br />
+      <sub><b>Imported Model Manager</b></sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/assets/v1.2/screenshots/11-language-manager-neural-nmt.png" alt="Opus-MT INT8 ONNX Neural NMT" width="180" /><br />
@@ -240,7 +240,7 @@ Make Bubble feel native to your workflow, display, and language direction.
     </td>
     <td align="center" width="25%">
       <img src="docs/assets/v1.2/screenshots/17c-overlay-smart-detection-all-popup.png" alt="Unified All Detected Popup" width="180" /><br />
-      <sub><b>Unified All (7) Popup</b></sub>
+      <sub><b>Unified All (N) Popup</b></sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/assets/v1.2/screenshots/12-safemode-app-picker.png" alt="Safe Mode Installed Apps Picker" width="180" /><br />
@@ -251,7 +251,27 @@ Make Bubble feel native to your workflow, display, and language direction.
       <sub><b>Arabic (AR · RTL)</b></sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/assets/v1.2/screenshots/10d-dialog-paddle-import-rec.png" alt="Persistent PaddleOCR Import Dialog" width="180" /><br />
+      <sub><b>PaddleOCR Import Dialog</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/assets/v1.2/screenshots/03c-dialog-delete-engine.png" alt="Search Engine Delete Confirmation" width="180" /><br />
+      <sub><b>Search Engine Delete</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/assets/v1.2/screenshots/08b-dialog-whats-new.png" alt="What's New in Bubble v1.2.1" width="180" /><br />
+      <sub><b>What's New (v1.2.1)</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/assets/v1.2/screenshots/16e-overlay-lang-picker.png" alt="Live Overlay Language Picker" width="180" /><br />
+      <sub><b>Overlay Language Picker</b></sub>
+    </td>
+  </tr>
 </table>
+
+> Browse all **47 screenshots** (every tab, popup, picker, color dialog, Light/AMOLED theme, and live overlay) in [`docs/v1.2-Feature-Documentation.md`](docs/v1.2-Feature-Documentation.md).
 
 ---
 

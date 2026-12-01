@@ -212,21 +212,21 @@ Sesuaikan tampilan, posisi tombol, dan arah bahasa Bubble agar menyatu sempurna 
 
 ---
 
-## Galeri Tampilan Aplikasi (`v1.2.0`)
+## Galeri Tampilan Aplikasi (`v1.2.1`)
 
 <table>
   <tr>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.2/screenshots/01-tab-general.png" alt="Tab Umum v1.2.0" width="180" /><br />
-      <sub><b>Umum (v1.2.0)</b></sub>
+      <img src="docs/assets/v1.2/screenshots/01-tab-general.png" alt="Tab Umum v1.2" width="180" /><br />
+      <sub><b>Umum</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.2/screenshots/04a-tab-detection-qr-email.png" alt="Tab Deteksi Baru" width="180" /><br />
-      <sub><b>Tab Deteksi (BARU)</b></sub>
+      <img src="docs/assets/v1.2/screenshots/04a-tab-detection-qr-email.png" alt="Tab Deteksi v1.2.1" width="180" /><br />
+      <sub><b>Tab Deteksi (v1.2.1)</b></sub>
     </td>
     <td align="center" width="25%">
-      <img src="docs/assets/v1.2/screenshots/10b-language-manager-paddleocr.png" alt="Manajer PaddleOCR Mobile ONNX" width="180" /><br />
-      <sub><b>PaddleOCR (ONNX)</b></sub>
+      <img src="docs/assets/v1.2/screenshots/10b-language-manager-paddleocr.png" alt="Imported Model Manager PaddleOCR ONNX" width="180" /><br />
+      <sub><b>Imported Model Manager</b></sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/assets/v1.2/screenshots/11-language-manager-neural-nmt.png" alt="Manajer Neural NMT Opus-MT ONNX" width="180" /><br />
@@ -240,7 +240,7 @@ Sesuaikan tampilan, posisi tombol, dan arah bahasa Bubble agar menyatu sempurna 
     </td>
     <td align="center" width="25%">
       <img src="docs/assets/v1.2/screenshots/17c-overlay-smart-detection-all-popup.png" alt="Popup Terpadu Semua Item Terdeteksi" width="180" /><br />
-      <sub><b>Popup Semua (7)</b></sub>
+      <sub><b>Popup Semua (N)</b></sub>
     </td>
     <td align="center" width="25%">
       <img src="docs/assets/v1.2/screenshots/12-safemode-app-picker.png" alt="Pemilih Aplikasi Safe Mode" width="180" /><br />
@@ -251,7 +251,27 @@ Sesuaikan tampilan, posisi tombol, dan arah bahasa Bubble agar menyatu sempurna 
       <sub><b>Arab (AR · RTL)</b></sub>
     </td>
   </tr>
+  <tr>
+    <td align="center" width="25%">
+      <img src="docs/assets/v1.2/screenshots/10d-dialog-paddle-import-rec.png" alt="Dialog Impor PaddleOCR Persisten" width="180" /><br />
+      <sub><b>Dialog Impor PaddleOCR</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/assets/v1.2/screenshots/03c-dialog-delete-engine.png" alt="Konfirmasi Hapus Mesin Pencari" width="180" /><br />
+      <sub><b>Hapus Mesin Pencari</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/assets/v1.2/screenshots/08b-dialog-whats-new.png" alt="Apa yang Baru di Bubble v1.2.1" width="180" /><br />
+      <sub><b>Apa yang Baru (v1.2.1)</b></sub>
+    </td>
+    <td align="center" width="25%">
+      <img src="docs/assets/v1.2/screenshots/16e-overlay-lang-picker.png" alt="Pemilih Bahasa di Live Overlay" width="180" /><br />
+      <sub><b>Pemilih Bahasa Overlay</b></sub>
+    </td>
+  </tr>
 </table>
+
+> Lihat seluruh **47 tangkapan layar lengkap** (semua tab, popup, dialog pemilih warna/bahasa/kurs, tema Terang/AMOLED, & live overlay) di [`docs/v1.2-Feature-Documentation.md`](docs/v1.2-Feature-Documentation.md).
 
 ---
 
