@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/logo/bubble-logo.png" alt="Logo Bubble" width="88" height="88" />
+<img src="docs/assets/v1.2/bubble-1.2-hero-banner.png" alt="Bubble 1.2 — Banner Material 3 Expressive" width="100%" />
 
 # Bubble
 
