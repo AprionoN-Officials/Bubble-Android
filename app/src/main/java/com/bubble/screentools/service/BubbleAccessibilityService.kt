@@ -18,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 class BubbleAccessibilityService : AccessibilityService() {
 
@@ -130,7 +131,9 @@ class BubbleAccessibilityService : AccessibilityService() {
         // using AccessibilityService.takeScreenshot() — ZERO "Start recording" dialog!
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             serviceScope.launch {
-                val capture = screenCaptureManager.captureFullScreenViaAccessibility(this@BubbleAccessibilityService)
+                val capture = withTimeoutOrNull(700L) {
+                    screenCaptureManager.captureFullScreenViaAccessibility(this@BubbleAccessibilityService)
+                }
                 when (capture) {
                     is ScreenCaptureManager.FullScreenCaptureResult.Success -> {
                         controller.show(

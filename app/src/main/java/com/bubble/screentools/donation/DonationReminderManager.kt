@@ -32,8 +32,10 @@ class DonationReminderManager(
      * Core functionality, overlay triggers, basic translation, Safe Mode, permissions, and update checks are NEVER gated.
      */
     enum class GateDestination(val isPersonalizationEligible: Boolean) {
-        // Eligible in-app customization menus (shared global 72h cooldown after Continue)
+        // Eligible in-app settings & customization tabs (shared global 72h cooldown after Continue)
+        TRANSLATION_SETTINGS_MAIN(true),
         SEARCH_SETTINGS_MAIN(true),
+        DETECTION_SETTINGS(true),
         SELECTION_CUSTOMIZATION(true),
         ACTION_PANEL_CUSTOMIZATION(true),
         APPEARANCE_THEME_CUSTOMIZATION(true),

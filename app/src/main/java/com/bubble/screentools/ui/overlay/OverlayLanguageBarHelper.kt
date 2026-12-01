@@ -48,7 +48,9 @@ class OverlayLanguageBarHelper(
     private val onRequestRescanTextBlocks: (() -> Unit)? = null,
     private val onEnterTextSelectRequested: (() -> Unit)? = null,
     private val onTextSelectStatusHint: ((String?) -> Unit)? = null,
-    private val onDismissOverlayRequested: () -> Unit = {}
+    private val onDismissOverlayRequested: () -> Unit = {},
+    private val onSmartDetectionInteraction: () -> Unit = {},
+    private val onSmartDetectionFound: (Int) -> Unit = {}
 ) {
     private val topControlsBar: View = rootView.findViewById(R.id.topControlsBar)
     private val bottomActionRow: View = rootView.findViewById(R.id.bottomActionRow)
@@ -82,6 +84,7 @@ class OverlayLanguageBarHelper(
     private val tvQrBadge: TextView = rootView.findViewById(R.id.tvQrBadge)
     private val tvQrTitle: TextView = rootView.findViewById(R.id.tvQrTitle)
     private val tvQrSubtitle: TextView = rootView.findViewById(R.id.tvQrSubtitle)
+    private val btnQrViewAll: TextView = rootView.findViewById(R.id.btnQrViewAll)
     private val btnQrPrimary: TextView = rootView.findViewById(R.id.btnQrPrimaryAction)
     private val btnQrSecondary: TextView = rootView.findViewById(R.id.btnQrSecondaryAction)
     private val btnDismissQr: View = rootView.findViewById(R.id.btnDismissQr)
@@ -121,11 +124,13 @@ class OverlayLanguageBarHelper(
 
     var lastDetectedSourceLang: String? = null
     private var activeQr: DetectedQrResult? = null
+    private var detectedQrs: List<DetectedQrResult> = emptyList()
     private var snapshotProvider: (() -> Bitmap?)? = null
     private var detectedLinks: List<ScreenLinkDetector.DetectedLink> = emptyList()
-    private var userDismissedLinkCard: Boolean = false
     private var detectedSmartItems: List<SmartContentDetector.SmartItem> = emptyList()
-    private var userDismissedSmartCard: Boolean = false
+    // Single unified dismiss flag per selection: closing X on ANY detection card hides the popup cleanly
+    // so a second card NEVER pops up right behind it!
+    private var userDismissedSmartPopup: Boolean = false
     private var regionPrefersSmartCard: Boolean = false
     private var selectedLinks: List<ScreenLinkDetector.DetectedLink> = emptyList()
     private var fullScreenTextBlocks: List<TextBlockResult> = emptyList()
@@ -307,10 +312,25 @@ class OverlayLanguageBarHelper(
         }
 
         btnDismissQr.setOnClickListener {
-            hideQrCard()
+            onSmartDetectionInteraction()
+            userDismissedSmartPopup = true
+            updateFloatingCardsVisibility()
+        }
+
+        btnQrViewAll.setOnClickListener {
+            onSmartDetectionInteraction()
+            openUnifiedDetectedItemsPicker(initialFilter = "all")
+        }
+
+        tvQrSubtitle.setOnClickListener {
+            onSmartDetectionInteraction()
+            if (totalDistinctDetectedCount() > 1) {
+                openUnifiedDetectedItemsPicker(initialFilter = "all")
+            }
         }
 
         btnQrPrimary.setOnClickListener {
+            onSmartDetectionInteraction()
             val detected = activeQr ?: return@setOnClickListener
             val parsed = detected.parsed
             if (parsed is QrCodeParser.ParsedQr.Payment && !parsed.isDirectUri) {
@@ -328,6 +348,7 @@ class OverlayLanguageBarHelper(
         }
 
         btnQrSecondary.setOnClickListener {
+            onSmartDetectionInteraction()
             val detected = activeQr ?: return@setOnClickListener
             val shouldDismiss = QrActionHelper.executeSecondaryAction(
                 context = context,
@@ -340,28 +361,34 @@ class OverlayLanguageBarHelper(
         }
 
         btnDismissLink.setOnClickListener {
-            userDismissedLinkCard = true
+            onSmartDetectionInteraction()
+            userDismissedSmartPopup = true
             updateFloatingCardsVisibility()
         }
 
         tvLinkSubtitle.setOnClickListener {
-            if (totalDetectedItemsCount() > 1) {
+            onSmartDetectionInteraction()
+            if (totalDistinctDetectedCount() > 1) {
                 openUnifiedDetectedItemsPicker(initialFilter = "all")
             }
         }
 
         btnLinkViewAll.setOnClickListener {
+            onSmartDetectionInteraction()
             openUnifiedDetectedItemsPicker(initialFilter = "all")
         }
 
         btnLinkPrimary.setOnClickListener {
-            if (detectedLinks.isNotEmpty()) {
-                handleOpenDetectedLinks(detectedLinks)
+            onSmartDetectionInteraction()
+            val visibleLinks = dedupedDetectedLinks()
+            if (visibleLinks.isNotEmpty()) {
+                handleOpenDetectedLinks(visibleLinks)
             }
         }
 
         btnLinkSecondary.setOnClickListener {
-            val primary = detectedLinks.firstOrNull() ?: return@setOnClickListener
+            onSmartDetectionInteraction()
+            val primary = dedupedDetectedLinks().firstOrNull() ?: return@setOnClickListener
             QrActionHelper.copyToClipboard(
                 context,
                 context.getString(R.string.overlay_label_link),
@@ -370,27 +397,32 @@ class OverlayLanguageBarHelper(
         }
 
         btnDismissSmart.setOnClickListener {
-            userDismissedSmartCard = true
+            onSmartDetectionInteraction()
+            userDismissedSmartPopup = true
             regionPrefersSmartCard = false
             updateFloatingCardsVisibility()
         }
 
         tvSmartSubtitle.setOnClickListener {
-            if (totalDetectedItemsCount() > 1) {
+            onSmartDetectionInteraction()
+            if (totalDistinctDetectedCount() > 1) {
                 openUnifiedDetectedItemsPicker(initialFilter = "all")
             }
         }
 
         btnSmartViewAll.setOnClickListener {
+            onSmartDetectionInteraction()
             openUnifiedDetectedItemsPicker(initialFilter = "all")
         }
 
         btnSmartPrimary.setOnClickListener {
+            onSmartDetectionInteraction()
             val item = detectedSmartItems.firstOrNull() ?: return@setOnClickListener
             executeSmartPrimaryAction(item)
         }
 
         btnSmartSecondary.setOnClickListener {
+            onSmartDetectionInteraction()
             val item = detectedSmartItems.firstOrNull() ?: return@setOnClickListener
             executeSmartSecondaryAction(item)
         }
@@ -409,6 +441,7 @@ class OverlayLanguageBarHelper(
         val nextScope = regionBounds?.takeIf { !it.isEmpty }?.let { RectF(it) }
         if (currentSelectionScopeBounds != nextScope) {
             hasHighResRegionDetectionForCurrentScope = false
+            userDismissedSmartPopup = false
         }
         currentSelectionScopeBounds = nextScope
         if (!isTextSelectMode) {
@@ -459,31 +492,142 @@ class OverlayLanguageBarHelper(
         )
     }
 
+    private fun qrNormalizedUrls(): Set<String> {
+        if (detectedQrs.isEmpty()) return emptySet()
+        val set = HashSet<String>(detectedQrs.size * 2)
+        for (qr in detectedQrs) {
+            set.add(normalizeComparableUrl(qr.rawValue))
+            when (val p = qr.parsed) {
+                is QrCodeParser.ParsedQr.Url -> set.add(normalizeComparableUrl(p.url))
+                else -> Unit
+            }
+        }
+        return set
+    }
+
+    /**
+     * Filters out OCR-detected links whose URL already matches — or is a line-wrapped truncated
+     * prefix of — a detected QR code or another longer detected link, so a QR code + its wrapped
+     * printed URL caption are NEVER counted or displayed twice.
+     */
+    private fun dedupedDetectedLinks(source: List<ScreenLinkDetector.DetectedLink> = detectedLinks): List<ScreenLinkDetector.DetectedLink> {
+        if (source.isEmpty()) return emptyList()
+        val uniqueLinks = deduplicateLinksList(source)
+        val qrUrls = qrNormalizedUrls()
+        if (qrUrls.isEmpty()) return uniqueLinks
+        return uniqueLinks.filterNot { link ->
+            val normFull = normalizeComparableUrl(link.normalizedUrl)
+            val normDisp = normalizeComparableUrl(link.displayUrl)
+            qrUrls.any { qrNorm ->
+                isDuplicateOrTruncatedUrl(normFull, qrNorm) ||
+                    isDuplicateOrTruncatedUrl(normDisp, qrNorm)
+            }
+        }
+    }
+
+    private fun dedupedDetectedSmartItems(): List<SmartContentDetector.SmartItem> {
+        if (detectedSmartItems.isEmpty()) return emptyList()
+        if (detectedQrs.isEmpty()) return detectedSmartItems
+        val qrEmails = HashSet<String>()
+        val qrPhoneDigits = HashSet<String>()
+        for (qr in detectedQrs) {
+            when (val p = qr.parsed) {
+                is QrCodeParser.ParsedQr.Email -> qrEmails.add(p.address.trim().lowercase())
+                is QrCodeParser.ParsedQr.Contact -> {
+                    p.email?.trim()?.lowercase()?.takeIf { it.isNotBlank() }?.let { qrEmails.add(it) }
+                    p.phone?.filter { it.isDigit() }?.takeIf { it.length >= 6 }?.let { qrPhoneDigits.add(it) }
+                }
+                else -> {
+                    val raw = qr.rawValue.trim()
+                    if (raw.startsWith("mailto:", true)) {
+                        qrEmails.add(raw.removePrefix("mailto:").substringBefore('?').trim().lowercase())
+                    } else if (raw.startsWith("tel:", true)) {
+                        raw.filter { it.isDigit() }.takeIf { it.length >= 6 }?.let { qrPhoneDigits.add(it) }
+                    }
+                }
+            }
+        }
+        if (qrEmails.isEmpty() && qrPhoneDigits.isEmpty()) return detectedSmartItems
+        return detectedSmartItems.filterNot { item ->
+            when (item) {
+                is SmartContentDetector.SmartItem.Email -> item.address.trim().lowercase() in qrEmails
+                is SmartContentDetector.SmartItem.Phone -> item.dialNumber.filter { it.isDigit() } in qrPhoneDigits
+                else -> false
+            }
+        }
+    }
+
     private fun totalDetectedItemsCount(): Int {
-        val linkCount = if (preferences.autoLinkDetectEnabled) detectedLinks.size else 0
-        val smartCount = if (preferences.hasAnyExtraSmartDetectorEnabled()) detectedSmartItems.size else 0
+        val linkCount = if (preferences.autoLinkDetectEnabled || currentMode == ActionMode.SMART_DETECT) {
+            dedupedDetectedLinks().size
+        } else 0
+        val smartCount = if (preferences.hasAnyExtraSmartDetectorEnabled() || currentMode == ActionMode.SMART_DETECT) {
+            dedupedDetectedSmartItems().size
+        } else 0
         return linkCount + smartCount
     }
 
+    private fun totalDistinctDetectedCount(): Int = detectedQrs.size + totalDetectedItemsCount()
+
+    fun hasAnySmartDetectionForCurrentRegion(): Boolean {
+        return totalDistinctDetectedCount() > 0
+    }
+
+    fun openSmartDetectionResultsForActiveMode(): Boolean {
+        val total = totalDistinctDetectedCount()
+        if (total <= 0) return false
+        onSmartDetectionInteraction()
+        userDismissedSmartPopup = false
+        if (total == 1) {
+            // Single item detected (e.g. 1 QR or 1 link) -> show ONLY the clean single floating card, NEVER a second overlapping modal!
+            closePicker()
+            updateFloatingCardsVisibility()
+            return true
+        }
+        openUnifiedDetectedItemsPicker(initialFilter = "all")
+        return true
+    }
+
+    private fun notifySmartDetectionIfAny() {
+        val count = totalDistinctDetectedCount()
+        if (count > 0) {
+            onSmartDetectionFound(count)
+        }
+    }
+
     private fun refreshViewAllPills() {
-        val total = totalDetectedItemsCount()
+        val total = totalDistinctDetectedCount()
         if (total > 1) {
             val label = context.getString(R.string.overlay_view_all_pill_fmt, total)
+            btnQrViewAll.text = label
+            btnQrViewAll.visibility = View.VISIBLE
             btnLinkViewAll.text = label
             btnLinkViewAll.visibility = View.VISIBLE
             btnSmartViewAll.text = label
             btnSmartViewAll.visibility = View.VISIBLE
         } else {
+            btnQrViewAll.visibility = View.GONE
             btnLinkViewAll.visibility = View.GONE
             btnSmartViewAll.visibility = View.GONE
+        }
+        refreshQrCardSubtitle()
+    }
+
+    private fun refreshQrCardSubtitle() {
+        val qr = activeQr ?: return
+        val extraCount = (totalDistinctDetectedCount() - 1).coerceAtLeast(0)
+        val base = qr.parsed.subtitle
+        tvQrSubtitle.text = if (extraCount > 0) {
+            "$base • " + context.getString(R.string.smart_more_items_fmt, extraCount)
+        } else {
+            base
         }
     }
 
     fun clearDetectedCards() {
         detectedLinks = emptyList()
         detectedSmartItems = emptyList()
-        userDismissedLinkCard = false
-        userDismissedSmartCard = false
+        userDismissedSmartPopup = false
         regionPrefersSmartCard = false
         hasHighResRegionDetectionForCurrentScope = false
         refreshViewAllPills()
@@ -539,15 +683,28 @@ class OverlayLanguageBarHelper(
         if (markHighRes) {
             hasHighResRegionDetectionForCurrentScope = true
         }
-        val regionLinks = if (preferences.autoLinkDetectEnabled && scopedBlocks.isNotEmpty()) {
+        val forceAllForStandalone = (currentMode == ActionMode.SMART_DETECT)
+        val regionLinks = if ((preferences.autoLinkDetectEnabled || forceAllForStandalone) && scopedBlocks.isNotEmpty()) {
             ScreenLinkDetector.extractLinksFromBlocks(scopedBlocks)
         } else {
             emptyList()
         }
-        val regionSmart = if (preferences.hasAnyExtraSmartDetectorEnabled() && scopedBlocks.isNotEmpty()) {
+        val regionSmart = if ((preferences.hasAnyExtraSmartDetectorEnabled() || forceAllForStandalone) && scopedBlocks.isNotEmpty()) {
+            val cfg = if (forceAllForStandalone) {
+                SmartContentDetector.DetectionConfig(
+                    detectEmails = true,
+                    detectPhones = true,
+                    detectUnits = true,
+                    detectCurrencies = true,
+                    targetCurrencyCode = preferences.targetCurrencyCode,
+                    rateTable = sessionRateTable
+                )
+            } else {
+                buildSessionSmartConfig()
+            }
             SmartContentDetector.extractFromBlocks(
                 blocks = scopedBlocks,
-                config = buildSessionSmartConfig()
+                config = cfg
             )
         } else {
             emptyList()
@@ -557,24 +714,23 @@ class OverlayLanguageBarHelper(
             regionLinks.isNotEmpty() -> {
                 regionPrefersSmartCard = false
                 detectedSmartItems = regionSmart
-                if (regionSmart.isNotEmpty()) {
-                    userDismissedSmartCard = false
-                    bindPrimarySmartItem(regionSmart.first(), extraCount = regionSmart.size - 1)
+                val visibleSmart = dedupedDetectedSmartItems()
+                if (visibleSmart.isNotEmpty()) {
+                    bindPrimarySmartItem(visibleSmart.first(), extraCount = visibleSmart.size - 1)
                 }
-                showDetectedLinks(regionLinks, resetDismiss = true)
+                showDetectedLinks(regionLinks, resetDismiss = false)
             }
             regionSmart.isNotEmpty() -> {
                 regionPrefersSmartCard = true
                 detectedLinks = emptyList()
-                showDetectedSmartItems(regionSmart, resetDismiss = true)
+                showDetectedSmartItems(regionSmart, resetDismiss = false)
             }
             else -> {
                 // Moved selection over an empty area -> clear stale cards from prior selection
                 detectedLinks = emptyList()
                 detectedSmartItems = emptyList()
-                userDismissedLinkCard = false
-                userDismissedSmartCard = false
                 regionPrefersSmartCard = false
+                refreshViewAllPills()
                 updateFloatingCardsVisibility()
             }
         }
@@ -602,7 +758,7 @@ class OverlayLanguageBarHelper(
                 mergeExtraDetectedLinks(extraLinks)
             }
         }
-        if (preferences.hasAnyExtraSmartDetectorEnabled()) {
+        if (preferences.hasAnyExtraSmartDetectorEnabled() || currentMode == ActionMode.SMART_DETECT) {
             val extraSmart = SmartContentDetector.extractFromBlocks(
                 blocks = strictlyInside,
                 config = buildSessionSmartConfig()
@@ -626,14 +782,18 @@ class OverlayLanguageBarHelper(
     }
 
     fun showDetectedSmartItems(items: List<SmartContentDetector.SmartItem>, resetDismiss: Boolean = false) {
-        if (!preferences.hasAnyExtraSmartDetectorEnabled() || items.isEmpty()) return
+        if ((!preferences.hasAnyExtraSmartDetectorEnabled() && currentMode != ActionMode.SMART_DETECT) || items.isEmpty()) return
         detectedSmartItems = items
         if (resetDismiss) {
-            userDismissedSmartCard = false
+            userDismissedSmartPopup = false
         }
-        bindPrimarySmartItem(items.first(), extraCount = items.size - 1)
+        val visibleSmart = dedupedDetectedSmartItems()
+        if (visibleSmart.isNotEmpty()) {
+            bindPrimarySmartItem(visibleSmart.first(), extraCount = visibleSmart.size - 1)
+        }
         refreshViewAllPills()
         updateFloatingCardsVisibility()
+        notifySmartDetectionIfAny()
     }
 
     private fun bindPrimarySmartItem(item: SmartContentDetector.SmartItem, extraCount: Int) {
@@ -742,13 +902,40 @@ class OverlayLanguageBarHelper(
     )
 
     private fun openUnifiedDetectedItemsPicker(initialFilter: String = "all") {
+        onSmartDetectionInteraction()
         val accent = ThemeManager.resolveOverlayAccentColor(context, preferences)
         val density = context.resources.displayMetrics.density
         val dp = { v: Float -> (v * density).toInt() }
 
         val rows = ArrayList<UnifiedDetectedRow>()
-        if (preferences.autoLinkDetectEnabled) {
-            for (link in detectedLinks) {
+        for (qrSnapshot in detectedQrs) {
+            val parsed = qrSnapshot.parsed
+            rows.add(
+                UnifiedDetectedRow(
+                    categoryKey = "qr",
+                    badgeText = parsed.badgeLabel,
+                    badgeColor = Color.parseColor("#64B5F6"),
+                    title = parsed.title,
+                    subtitle = parsed.subtitle,
+                    copyPayload = qrSnapshot.rawValue,
+                    onPrimaryAction = {
+                        closePicker()
+                        if (parsed is QrCodeParser.ParsedQr.Payment && !parsed.isDirectUri) {
+                            openPaymentAppPicker(qrSnapshot)
+                        } else {
+                            val shouldDismiss = QrActionHelper.executePrimaryAction(
+                                context = context,
+                                detected = qrSnapshot,
+                                sourceSnapshot = snapshotProvider?.invoke()
+                            )
+                            if (shouldDismiss) onDismissOverlayRequested()
+                        }
+                    }
+                )
+            )
+        }
+        if (preferences.autoLinkDetectEnabled || currentMode == ActionMode.SMART_DETECT) {
+            for (link in dedupedDetectedLinks()) {
                 rows.add(
                     UnifiedDetectedRow(
                         categoryKey = "link",
@@ -767,8 +954,8 @@ class OverlayLanguageBarHelper(
                 )
             }
         }
-        if (preferences.hasAnyExtraSmartDetectorEnabled()) {
-            for (item in detectedSmartItems) {
+        if (preferences.hasAnyExtraSmartDetectorEnabled() || currentMode == ActionMode.SMART_DETECT) {
+            for (item in dedupedDetectedSmartItems()) {
                 when (item) {
                     is SmartContentDetector.SmartItem.Email -> rows.add(
                         UnifiedDetectedRow(
@@ -850,6 +1037,7 @@ class OverlayLanguageBarHelper(
 
         fun categoryChipLabel(key: String, count: Int): String = when (key) {
             "all" -> "${context.getString(R.string.diagnostic_filter_all)} ($count)"
+            "qr" -> "QR ($count)"
             "link" -> "${context.getString(R.string.overlay_filter_links)} ($count)"
             "email" -> "${context.getString(R.string.overlay_filter_email)} ($count)"
             "phone" -> "${context.getString(R.string.overlay_filter_phone)} ($count)"
@@ -968,44 +1156,41 @@ class OverlayLanguageBarHelper(
 
         renderFilteredRows()
         pickerOverlay.visibility = View.VISIBLE
+        // Immediately hide single floating cards so they NEVER overlap behind the All-Items modal!
+        updateFloatingCardsVisibility()
     }
 
     fun showDetectedLinks(links: List<ScreenLinkDetector.DetectedLink>, resetDismiss: Boolean = false) {
-        if (!preferences.autoLinkDetectEnabled || links.isEmpty()) return
-        detectedLinks = links
+        if ((!preferences.autoLinkDetectEnabled && currentMode != ActionMode.SMART_DETECT) || links.isEmpty()) return
+        detectedLinks = deduplicateLinksList(links)
         if (resetDismiss) {
-            userDismissedLinkCard = false
+            userDismissedSmartPopup = false
         }
-        val first = links.first()
-        tvLinkTitle.text = context.getString(R.string.overlay_link_found_title)
-        tvLinkSubtitle.text = if (links.size == 1) {
-            first.displayUrl
-        } else {
-            context.getString(R.string.overlay_link_more_fmt, first.displayUrl, links.size - 1)
+        val visibleLinks = dedupedDetectedLinks()
+        if (visibleLinks.isNotEmpty()) {
+            val first = visibleLinks.first()
+            tvLinkTitle.text = context.getString(R.string.overlay_link_found_title)
+            tvLinkSubtitle.text = if (visibleLinks.size == 1) {
+                first.displayUrl
+            } else {
+                context.getString(R.string.overlay_link_more_fmt, first.displayUrl, visibleLinks.size - 1)
+            }
         }
         refreshViewAllPills()
         updateFloatingCardsVisibility()
+        notifySmartDetectionIfAny()
     }
 
     /**
      * Merges extra links (e.g. from AssistStructure / Accessibility tree on social apps like Facebook)
-     * into the non-blocking link card without duplicating already-detected OCR links.
+     * into the non-blocking link card without duplicating already-detected OCR links or wrapped URL prefixes.
      */
     fun mergeExtraDetectedLinks(extraLinks: List<ScreenLinkDetector.DetectedLink>) {
-        if (!preferences.autoLinkDetectEnabled || extraLinks.isEmpty()) return
-        val seen = HashSet<String>(detectedLinks.size + extraLinks.size)
-        val merged = ArrayList<ScreenLinkDetector.DetectedLink>(detectedLinks.size + extraLinks.size)
-        for (link in detectedLinks) {
-            if (seen.add(link.normalizedUrl.lowercase().trimEnd('/'))) {
-                merged.add(link)
-            }
-        }
-        for (link in extraLinks) {
-            if (seen.add(link.normalizedUrl.lowercase().trimEnd('/'))) {
-                merged.add(link)
-            }
-        }
-        if (merged.size > detectedLinks.size) {
+        if ((!preferences.autoLinkDetectEnabled && currentMode != ActionMode.SMART_DETECT) || extraLinks.isEmpty()) return
+        val beforeCount = dedupedDetectedLinks().size
+        val merged = deduplicateLinksList(detectedLinks + extraLinks)
+        val afterVisible = dedupedDetectedLinks(merged)
+        if (merged != detectedLinks || afterVisible.size != beforeCount) {
             showDetectedLinks(merged, resetDismiss = false)
         }
     }
@@ -1040,15 +1225,17 @@ class OverlayLanguageBarHelper(
     }
 
     private fun updateFloatingCardsVisibility() {
-        if (isTextSelectMode || hasTranslationResult) {
+        if (isTextSelectMode || hasTranslationResult || pickerOverlay.visibility == View.VISIBLE || userDismissedSmartPopup) {
             qrResultCard.visibility = View.GONE
             linkResultCard.visibility = View.GONE
             smartContentCard.visibility = View.GONE
             return
         }
         val showQr = activeQr != null
-        val canShowLink = detectedLinks.isNotEmpty() && !userDismissedLinkCard && preferences.autoLinkDetectEnabled
-        val canShowSmart = detectedSmartItems.isNotEmpty() && !userDismissedSmartCard && preferences.hasAnyExtraSmartDetectorEnabled()
+        val uniqueLinks = dedupedDetectedLinks()
+        val uniqueSmart = dedupedDetectedSmartItems()
+        val canShowLink = uniqueLinks.isNotEmpty() && (preferences.autoLinkDetectEnabled || currentMode == ActionMode.SMART_DETECT)
+        val canShowSmart = uniqueSmart.isNotEmpty() && (preferences.hasAnyExtraSmartDetectorEnabled() || currentMode == ActionMode.SMART_DETECT)
         when {
             showQr -> {
                 qrResultCard.visibility = View.VISIBLE
@@ -1193,28 +1380,43 @@ class OverlayLanguageBarHelper(
     }
 
     fun showDetectedQr(detected: DetectedQrResult, getSnapshot: () -> Bitmap?) {
-        activeQr = detected
+        showDetectedQrs(listOf(detected), getSnapshot)
+    }
+
+    fun showDetectedQrs(detectedList: List<DetectedQrResult>, getSnapshot: () -> Bitmap?) {
+        val unique = deduplicateQrResults(detectedList)
+        val primary = unique.firstOrNull()
+        if (primary == null) {
+            hideQrCard()
+            return
+        }
+        detectedQrs = unique
+        activeQr = primary
         snapshotProvider = getSnapshot
-        val parsed = detected.parsed
+        val parsed = primary.parsed
         val labels = QrActionHelper.getActionLabels(parsed)
 
         tvQrBadge.text = parsed.badgeLabel
         tvQrTitle.text = parsed.title
-        tvQrSubtitle.text = parsed.subtitle
         btnQrPrimary.text = labels.primaryLabel
         btnQrSecondary.text = labels.secondaryLabel
+        refreshViewAllPills()
         updateFloatingCardsVisibility()
+        notifySmartDetectionIfAny()
     }
 
     fun hideQrCard() {
+        detectedQrs = emptyList()
         activeQr = null
         snapshotProvider = null
+        refreshViewAllPills()
         updateFloatingCardsVisibility()
     }
 
     fun closePicker(): Boolean {
         if (pickerOverlay.visibility != View.VISIBLE) return false
         pickerOverlay.visibility = View.GONE
+        updateFloatingCardsVisibility()
         return true
     }
 
@@ -1489,5 +1691,68 @@ class OverlayLanguageBarHelper(
             pickerList.addView(row)
         }
         pickerOverlay.visibility = View.VISIBLE
+        updateFloatingCardsVisibility()
+    }
+
+    companion object {
+        fun normalizeComparableUrl(raw: String): String {
+            return raw.trim()
+                .lowercase()
+                .removePrefix("https://")
+                .removePrefix("http://")
+                .removePrefix("www.")
+                .trimEnd('/')
+        }
+
+        /**
+         * Returns true when two normalized URLs are identical OR share the same host and one is
+         * a line-wrapped truncated prefix of the other (e.g. `github.com/user/bubbl` vs
+         * `github.com/user/bubble-android`).
+         */
+        fun isDuplicateOrTruncatedUrl(normA: String, normB: String): Boolean {
+            if (normA.isBlank() || normB.isBlank()) return false
+            if (normA == normB) return true
+            val hostA = normA.substringBefore('/')
+            val hostB = normB.substringBefore('/')
+            if (hostA.isBlank() || hostA != hostB) return false
+            val shorter = if (normA.length <= normB.length) normA else normB
+            val longer = if (normA.length <= normB.length) normB else normA
+            // Must include at least host + "/" + some path characters before treating as wrapped truncation
+            val hasPath = shorter.length > hostA.length + 1
+            return hasPath && longer.startsWith(shorter)
+        }
+
+        /**
+         * Deduplicates a list of detected links, collapsing line-wrapped truncated fragments
+         * into the longest complete URL on the same host.
+         */
+        fun deduplicateLinksList(links: List<ScreenLinkDetector.DetectedLink>): List<ScreenLinkDetector.DetectedLink> {
+            if (links.size <= 1) return links
+            // Sort longest first so complete URLs win over wrapped line-1 fragments
+            val sortedByLength = links.sortedByDescending { normalizeComparableUrl(it.normalizedUrl).length }
+            val kept = ArrayList<ScreenLinkDetector.DetectedLink>(links.size)
+            val keptNorms = ArrayList<String>(links.size)
+            for (link in sortedByLength) {
+                val norm = normalizeComparableUrl(link.normalizedUrl)
+                if (keptNorms.none { existing -> isDuplicateOrTruncatedUrl(norm, existing) }) {
+                    kept.add(link)
+                    keptNorms.add(norm)
+                }
+            }
+            return kept
+        }
+
+        fun deduplicateQrResults(items: List<DetectedQrResult>): List<DetectedQrResult> {
+            if (items.size <= 1) return items
+            val seen = HashSet<String>(items.size)
+            val out = ArrayList<DetectedQrResult>(items.size)
+            for (item in items) {
+                val key = normalizeComparableUrl(item.rawValue)
+                if (seen.add(key)) {
+                    out.add(item)
+                }
+            }
+            return out
+        }
     }
 }

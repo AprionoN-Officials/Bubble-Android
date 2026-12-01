@@ -331,12 +331,16 @@ object ScreenLinkDetector {
         if (sameLine && nextFirstToken.startsWith("/")) return true
 
         val prevHasOpenContinuation = prevLastToken.last() in setOf('-', '/', '_', '?', '&', '=', '%', '.', '#', '~', ':')
+        val prevInUrlPath = prevLastToken.indexOf("://").let { idx ->
+            if (idx >= 0) prevLastToken.indexOf('/', idx + 3) >= 0 else prevLastToken.contains('/')
+        }
         val nextLooksLikePathContinuation = nextFirstToken.contains('/') ||
             nextFirstToken.contains('?') ||
             nextFirstToken.contains('&') ||
             nextFirstToken.contains('=') ||
             nextFirstToken.contains('_') ||
             nextFirstToken.startsWith("-") ||
+            (prevInUrlPath && nextFirstToken.contains('-')) ||
             (prevHasOpenContinuation && URL_CONTINUATION_TOKEN_REGEX.matches(nextFirstToken))
 
         // Mid-word wrap right inside a path segment: e.g. ".../AprionoN-Official" + "s/Bubble-Android"

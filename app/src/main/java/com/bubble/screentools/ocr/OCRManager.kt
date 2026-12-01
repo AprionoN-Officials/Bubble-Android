@@ -15,6 +15,8 @@ import com.google.mlkit.vision.text.japanese.JapaneseTextRecognizerOptions
 import com.google.mlkit.vision.text.korean.KoreanTextRecognizerOptions
 import com.google.mlkit.vision.text.latin.TextRecognizerOptions
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.resume
@@ -60,7 +62,7 @@ class OCRManager(
 
     private fun getOrCreatePaddle(): PaddleOnnxOcrManager? {
         val ctx = context ?: return null
-        return paddleManager ?: PaddleOnnxOcrManager(ctx).also { paddleManager = it }
+        return paddleManager ?: PaddleOnnxOcrManager.getShared(ctx).also { paddleManager = it }
     }
 
     suspend fun recognizeBitmap(
@@ -71,25 +73,61 @@ class OCRManager(
         scaleX: Float = scaleFactor,
         scaleY: Float = scaleFactor,
         padPx: Int = 0,
-        enableCjkFallback: Boolean = true
+        enableCjkFallback: Boolean = true,
+        preferFastMlKit: Boolean = false
     ): List<TextBlockResult> {
         val prefs = preferences
         val ctx = context
-        if (prefs != null && ctx != null) {
+        if (!preferFastMlKit && prefs != null && ctx != null) {
             when (prefs.ocrEngineMode) {
                 com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX -> {
                     val pack = prefs.activePaddlePack
+                    val detId = prefs.activePaddleDetId
+                    val packIsLatinOnly = PaddleOnnxOcrManager.isActivePackLatinOnly(ctx, pack)
+                    val explicitNonLatinSource = !prefs.autoDetectLanguage &&
+                        PaddleOnnxOcrManager.isNonLatinSourceLanguage(prefs.sourceLanguageCode)
                     val paddle = getOrCreatePaddle()
-                    if (paddle != null && PaddleOnnxOcrManager.isReadyForPack(ctx, pack)) {
+                    if (!(packIsLatinOnly && explicitNonLatinSource) &&
+                        paddle != null &&
+                        PaddleOnnxOcrManager.isReadyForPack(ctx, pack, detId)
+                    ) {
                         val paddleBlocks = paddle.recognizeBitmap(
                             bitmap = bitmap,
                             cropOffsetLeft = cropOffsetLeft - padPx / scaleX,
                             cropOffsetTop = cropOffsetTop - padPx / scaleY,
                             scaleX = scaleX,
                             scaleY = scaleY,
-                            packId = pack
+                            packId = pack,
+                            detId = detId
                         )
                         if (paddleBlocks.isNotEmpty()) {
+                            // In AUTO mode (or whenever Latin PaddleOCR output looks sparse), also check ML Kit CJK
+                            // in parallel so Japanese/Korean/Chinese screens work reliably even when a Latin ONNX model is active!
+                            if (packIsLatinOnly && enableCjkFallback && (prefs.autoDetectLanguage || shouldCascadeToCjk(paddleBlocks))) {
+                                val scriptOrder = buildMlKitScriptOrder(
+                                    autoDetect = prefs.autoDetectLanguage,
+                                    sourceLangPref = prefs.sourceLanguageCode,
+                                    preferredSources = prefs.preferredSourceLanguages
+                                )
+                                val cjkCandidates = runCjkRecognizersParallel(
+                                    cjkScripts = scriptOrder.filter { it != SCRIPT_LATIN },
+                                    bitmap = bitmap,
+                                    cropOffsetLeft = cropOffsetLeft,
+                                    cropOffsetTop = cropOffsetTop,
+                                    scaleX = scaleX,
+                                    scaleY = scaleY,
+                                    padPx = padPx,
+                                    lineLevel = true
+                                )
+                                val winner = selectBestMlKitCandidate(
+                                    latinBlocks = paddleBlocks,
+                                    cjkCandidates = cjkCandidates,
+                                    scriptOrder = scriptOrder
+                                )
+                                if (winner !== paddleBlocks && countScriptChars(winner).totalCjkCount > 0) {
+                                    return winner
+                                }
+                            }
                             return paddleBlocks
                         }
                     }
@@ -167,39 +205,17 @@ class OCRManager(
                 bmpScale = actualScale
             }
 
-            val rawLines = if (preferences?.ocrEngineMode == com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX &&
-                context != null &&
-                PaddleOnnxOcrManager.isReadyForPack(context, preferences.activePaddlePack)
-            ) {
-                getOrCreatePaddle()?.recognizeBitmap(
-                    bitmap = workingBitmap,
-                    cropOffsetLeft = 0f,
-                    cropOffsetTop = 0f,
-                    scaleX = viewToBmpX * bmpScale,
-                    scaleY = viewToBmpY * bmpScale,
-                    packId = preferences.activePaddlePack
-                )?.takeIf { it.isNotEmpty() } ?: recognizeWithMlKit(
-                    bitmap = workingBitmap,
-                    cropOffsetLeft = 0f,
-                    cropOffsetTop = 0f,
-                    scaleX = viewToBmpX * bmpScale,
-                    scaleY = viewToBmpY * bmpScale,
-                    padPx = 0,
-                    lineLevel = true,
-                    enableCjkFallback = false
-                )
-            } else {
-                recognizeWithMlKit(
-                    bitmap = workingBitmap,
-                    cropOffsetLeft = 0f,
-                    cropOffsetTop = 0f,
-                    scaleX = viewToBmpX * bmpScale,
-                    scaleY = viewToBmpY * bmpScale,
-                    padPx = 0,
-                    lineLevel = true,
-                    enableCjkFallback = false
-                )
-            }
+            // Always use fast, low-heat ML Kit for background full-screen scans (never CPU-heavy ONNX on every open!)
+            val rawLines = recognizeWithMlKit(
+                bitmap = workingBitmap,
+                cropOffsetLeft = 0f,
+                cropOffsetTop = 0f,
+                scaleX = viewToBmpX * bmpScale,
+                scaleY = viewToBmpY * bmpScale,
+                padPx = 0,
+                lineLevel = true,
+                enableCjkFallback = false
+            )
             return TextBlockSanitizer.sanitizeForSelectText(
                 blocks = rawLines,
                 viewWidth = effectiveViewW.toFloat(),
@@ -260,40 +276,63 @@ class OCRManager(
             )
         }
 
-        // Auto-detect or Latin source: skip CJK cascade when Latin already produced strong multi-word yield
-        if (!shouldCascadeToCjk(primaryBlocks)) {
+        // In AUTO mode, ALWAYS check CJK recognizers in parallel (~45ms, translate-only — never on background scans!)
+        // so Japanese, Korean, and Chinese text is reliably detected even alongside English headers/URLs or when
+        // ML Kit Latin hallucinates Kanji/Hangul strokes as fake Latin letters.
+        val isAutoMode = preferences?.autoDetectLanguage ?: true
+        if (!isAutoMode && !shouldCascadeToCjk(primaryBlocks)) {
             return primaryBlocks
         }
 
         val cjkScripts = scriptOrder.filter { it != SCRIPT_LATIN }
-        val cjkCandidates = LinkedHashMap<String, List<TextBlockResult>>(cjkScripts.size)
-        for (script in cjkScripts) {
-            if (bitmap.isRecycled) break
-            val candidate = processWithSingleRecognizer(
-                script = script,
-                bitmap = bitmap,
-                cropOffsetLeft = cropOffsetLeft,
-                cropOffsetTop = cropOffsetTop,
-                scaleX = scaleX,
-                scaleY = scaleY,
-                padPx = padPx,
-                lineLevel = lineLevel
-            )
-            cjkCandidates[script] = candidate
-            val counts = countScriptChars(candidate)
-            // Unambiguous early exits so Japanese/Korean return immediately on first match
-            if (script == SCRIPT_JAPANESE && counts.kanaCount > 0) break
-            if (script == SCRIPT_KOREAN && counts.hangulCount > 0) break
-            if (script == SCRIPT_CHINESE && counts.hanCount > 0 && counts.kanaCount == 0 && SCRIPT_JAPANESE in cjkCandidates) {
-                break
-            }
-        }
+        val cjkCandidates = runCjkRecognizersParallel(
+            cjkScripts = cjkScripts,
+            bitmap = bitmap,
+            cropOffsetLeft = cropOffsetLeft,
+            cropOffsetTop = cropOffsetTop,
+            scaleX = scaleX,
+            scaleY = scaleY,
+            padPx = padPx,
+            lineLevel = lineLevel
+        )
 
         return selectBestMlKitCandidate(
             latinBlocks = primaryBlocks,
             cjkCandidates = cjkCandidates,
             scriptOrder = scriptOrder
         )
+    }
+
+    private suspend fun runCjkRecognizersParallel(
+        cjkScripts: List<String>,
+        bitmap: Bitmap,
+        cropOffsetLeft: Float,
+        cropOffsetTop: Float,
+        scaleX: Float,
+        scaleY: Float,
+        padPx: Int,
+        lineLevel: Boolean
+    ): Map<String, List<TextBlockResult>> = coroutineScope {
+        val jobs = cjkScripts.map { script ->
+            script to async {
+                if (bitmap.isRecycled) emptyList()
+                else processWithSingleRecognizer(
+                    script = script,
+                    bitmap = bitmap,
+                    cropOffsetLeft = cropOffsetLeft,
+                    cropOffsetTop = cropOffsetTop,
+                    scaleX = scaleX,
+                    scaleY = scaleY,
+                    padPx = padPx,
+                    lineLevel = lineLevel
+                )
+            }
+        }
+        val out = LinkedHashMap<String, List<TextBlockResult>>(jobs.size)
+        for ((script, deferred) in jobs) {
+            out[script] = deferred.await()
+        }
+        out
     }
 
     private suspend fun processWithSingleRecognizer(
@@ -394,7 +433,7 @@ class OCRManager(
         chineseRecognizer = null
         tesseractManager?.release()
         tesseractManager = null
-        paddleManager?.release()
+        // Keep process-shared PaddleOnnxOcrManager cached to avoid expensive ONNX re-compilation on every Bubble open
         paddleManager = null
     }
 
@@ -515,11 +554,13 @@ class OCRManager(
             val jaCounts = countScriptChars(jaBlocks)
             val koCounts = countScriptChars(koBlocks)
             val zhCounts = countScriptChars(zhBlocks)
+            val latinAlnum = countScriptChars(latinBlocks).latinAlnumCount
+            val minCjkToOverrideStrongLatin = if (latinAlnum >= 16) 2 else 1
 
-            if (jaCounts.kanaCount > 0) return jaBlocks
-            if (koCounts.hangulCount > 0) return koBlocks
+            if (jaCounts.kanaCount >= minCjkToOverrideStrongLatin) return jaBlocks
+            if (koCounts.hangulCount >= minCjkToOverrideStrongLatin) return koBlocks
 
-            if (zhCounts.hanCount > 0 || jaCounts.hanCount > 0) {
+            if (zhCounts.hanCount >= minCjkToOverrideStrongLatin || jaCounts.hanCount >= minCjkToOverrideStrongLatin) {
                 return when {
                     zhCounts.hanCount > jaCounts.hanCount -> zhBlocks
                     jaCounts.hanCount > zhCounts.hanCount -> jaBlocks

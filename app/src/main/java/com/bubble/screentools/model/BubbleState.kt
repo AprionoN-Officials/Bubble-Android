@@ -46,7 +46,8 @@ data class SelectionConfig(
 
 enum class ActionMode {
     TRANSLATE,
-    VISUAL_SEARCH
+    VISUAL_SEARCH,
+    SMART_DETECT
 }
 
 enum class VisualSearchEngine(val displayName: String, val shortLabel: String) {
@@ -175,6 +176,7 @@ data class ThemeConfig(
 enum class ActionPanelButtonType(val id: String, val isDefaultEnabled: Boolean) {
     TRANSLATE("translate", true),
     SEARCH_IMAGE("search_image", true),
+    SMART_DETECT("smart_detect", false),
     FULL_SCREEN("full_screen", false),
     SELECT_TEXT("select_text", false),
     COPY_IMAGE("copy_image", false),

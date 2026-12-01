@@ -291,7 +291,19 @@ class BubbleAssistantActivity : AppCompatActivity() {
             onTextSelectStatusHint = { hint ->
                 updateStatusHint(hint)
             },
-            onDismissOverlayRequested = { finishCleanly() }
+            onDismissOverlayRequested = { finishCleanly() },
+            onSmartDetectionInteraction = {
+                debounceJob?.cancel()
+                uploadConfirmCard.visibility = View.GONE
+                pendingConfirmedSearchRegion = null
+                updateStatusHint(null)
+            },
+            onSmartDetectionFound = { count ->
+                if (preferences.pauseAutoTranslateOnSmartDetect && activeMode == ActionMode.TRANSLATE && debounceJob?.isActive == true) {
+                    debounceJob?.cancel()
+                    updateStatusHint(getString(R.string.overlay_smart_detect_paused_translate_hint, count))
+                }
+            }
         )
 
         btnToggleOriginal.setOnClickListener {
@@ -347,12 +359,13 @@ class BubbleAssistantActivity : AppCompatActivity() {
                 btnCopyResultText.visibility = View.GONE
                 languageBarHelper.setTranslationResultVisible(false)
                 languageBarHelper.updateSelectionScopePreview(region.bounds)
-                if (preferences.autoQrScanEnabled) {
+                val isStandaloneSmart = (activeMode == ActionMode.SMART_DETECT)
+                if (preferences.autoQrScanEnabled || isStandaloneSmart) {
                     runAutoQrScanForRegion(region)
                 } else {
                     languageBarHelper.hideQrCard()
                 }
-                if (preferences.autoLinkDetectEnabled || preferences.hasAnyExtraSmartDetectorEnabled()) {
+                if (preferences.autoLinkDetectEnabled || preferences.hasAnyExtraSmartDetectorEnabled() || isStandaloneSmart) {
                     languageBarHelper.updateLinksForRegion(region.bounds)
                     runRegionSmartDetectionScan(region)
                 } else {
@@ -361,6 +374,7 @@ class BubbleAssistantActivity : AppCompatActivity() {
                 val shouldAutoRun = when (activeMode) {
                     ActionMode.TRANSLATE -> preferences.autoTranslateSelection
                     ActionMode.VISUAL_SEARCH -> preferences.autoSearchAfterSelection && !wasMoveOnly
+                    ActionMode.SMART_DETECT -> false
                 }
                 if (shouldAutoRun) {
                     scheduleDebouncedAction(region)
@@ -388,14 +402,10 @@ class BubbleAssistantActivity : AppCompatActivity() {
             if (isFinishing) return@post
             val initialRegion = selectionView.getCurrentRegion()
             languageBarHelper.updateSelectionScopePreview(initialRegion.bounds)
-            if (initialRegion.isValid()) {
-                if (preferences.autoQrScanEnabled && frozenScreenshot != null) {
-                    runAutoQrScanForRegion(initialRegion)
-                }
-                if (preferences.autoLinkDetectEnabled || preferences.hasAnyExtraSmartDetectorEnabled()) {
-                    runRegionSmartDetectionScan(initialRegion, debounceMs = 0L)
-                }
+            if (initialRegion.isValid() && preferences.autoQrScanEnabled && frozenScreenshot != null) {
+                runAutoQrScanForRegion(initialRegion)
             }
+            // Single fast ML Kit full-screen pass populates Select Text & initial Smart Detection without heating CPU
             runAutoFullScreenTextScan()
         }
     }
@@ -450,6 +460,19 @@ class BubbleAssistantActivity : AppCompatActivity() {
                         // Switching from Translate -> Search (or tapping Search fresh) ALWAYS respects user's configured delay!
                         scheduleDebouncedAction(region)
                     }
+                }
+            }
+            ActionPanelButtonType.SMART_DETECT -> {
+                activeMode = ActionMode.SMART_DETECT
+                preferences.lastActionMode = activeMode
+                actionPanelView.updateActiveMode(activeMode)
+                languageBarHelper.setVisibleForMode(activeMode)
+                translationRenderer.clear()
+                btnToggleOriginal.visibility = View.GONE
+                btnCopyResultText.visibility = View.GONE
+                languageBarHelper.setTranslationResultVisible(false)
+                if (region.isValid()) {
+                    executeStandaloneSmartDetection(region)
                 }
             }
             ActionPanelButtonType.FULL_SCREEN -> {
@@ -687,7 +710,7 @@ class BubbleAssistantActivity : AppCompatActivity() {
      * so small monospace links, emails, units, and currencies are read reliably without EVER
      * detecting anything outside the selection frame.
      */
-    private fun runRegionSmartDetectionScan(region: SelectionRegion, debounceMs: Long = 160L) {
+    private fun runRegionSmartDetectionScan(region: SelectionRegion, debounceMs: Long = 260L) {
         val snapshot = frozenScreenshot ?: return
         if (snapshot.isRecycled || !region.isValid()) return
         regionSmartScanJob?.cancel()
@@ -714,7 +737,8 @@ class BubbleAssistantActivity : AppCompatActivity() {
                     scaleX = cropped.scaleX,
                     scaleY = cropped.scaleY,
                     padPx = cropped.padPx,
-                    enableCjkFallback = false
+                    enableCjkFallback = false,
+                    preferFastMlKit = true
                 )
             } finally {
                 if (!cropped.bitmap.isRecycled) cropped.bitmap.recycle()
@@ -755,13 +779,88 @@ class BubbleAssistantActivity : AppCompatActivity() {
             } finally {
                 if (!cropped.bitmap.isRecycled) cropped.bitmap.recycle()
             }
-            val first = found.firstOrNull()
             if (!isFinishing) {
-                if (first != null) {
-                    languageBarHelper.showDetectedQr(first) { frozenScreenshot }
+                if (found.isNotEmpty()) {
+                    languageBarHelper.showDetectedQrs(found) { frozenScreenshot }
                 } else {
                     languageBarHelper.hideQrCard()
                 }
+            }
+        }
+    }
+
+    private fun executeStandaloneSmartDetection(region: SelectionRegion) {
+        val snapshot = frozenScreenshot
+        if (snapshot == null || snapshot.isRecycled || !region.isValid()) {
+            updateStatusHint(getString(R.string.overlay_smart_detect_none))
+            return
+        }
+        activeTaskJob?.cancel()
+        qrScanJob?.cancel()
+        regionSmartScanJob?.cancel()
+        activeTaskJob = lifecycleScope.launch {
+            updateStatusHint(getString(R.string.overlay_smart_detect_scanning))
+            val croppedQr = withContext(Dispatchers.Default) {
+                BitmapCropHelper.cropAndMask(
+                    source = snapshot,
+                    region = region,
+                    maxDimensionPx = 1400,
+                    viewWidth = selectionView.width,
+                    viewHeight = selectionView.height,
+                    forOcr = false
+                )
+            }
+            val foundQr = try {
+                qrScanner.scanBitmap(
+                    bitmap = croppedQr.bitmap,
+                    offsetLeft = croppedQr.cropLeft,
+                    offsetTop = croppedQr.cropTop,
+                    scaleFactor = croppedQr.scaleX
+                )
+            } finally {
+                if (!croppedQr.bitmap.isRecycled) croppedQr.bitmap.recycle()
+            }
+            if (!isFinishing) {
+                if (foundQr.isNotEmpty()) {
+                    languageBarHelper.showDetectedQrs(foundQr) { frozenScreenshot }
+                } else {
+                    languageBarHelper.hideQrCard()
+                }
+            }
+            val croppedOcr = withContext(Dispatchers.Default) {
+                BitmapCropHelper.cropAndMask(
+                    source = snapshot,
+                    region = region,
+                    maxDimensionPx = performanceManager.getMaxOcrDimensionPx(),
+                    viewWidth = selectionView.width,
+                    viewHeight = selectionView.height,
+                    forOcr = true,
+                    qualityMode = preferences.translationQualityMode
+                )
+            }
+            val regionBlocks = try {
+                ocrManager.recognizeBitmap(
+                    bitmap = croppedOcr.bitmap,
+                    cropOffsetLeft = croppedOcr.cropLeft,
+                    cropOffsetTop = croppedOcr.cropTop,
+                    scaleFactor = croppedOcr.scaleX,
+                    scaleX = croppedOcr.scaleX,
+                    scaleY = croppedOcr.scaleY,
+                    padPx = croppedOcr.padPx,
+                    enableCjkFallback = false,
+                    preferFastMlKit = true
+                )
+            } finally {
+                if (!croppedOcr.bitmap.isRecycled) croppedOcr.bitmap.recycle()
+            }
+            if (isFinishing) return@launch
+            languageBarHelper.updateDetectedFromRegionBlocks(regionBlocks)
+            if (assistTextBlocks.isNotEmpty()) {
+                languageBarHelper.mergeRegionScopedFallbackBlocks(assistTextBlocks)
+            }
+            updateStatusHint(null)
+            if (!languageBarHelper.openSmartDetectionResultsForActiveMode()) {
+                updateStatusHint(getString(R.string.overlay_smart_detect_none))
             }
         }
     }
@@ -772,6 +871,12 @@ class BubbleAssistantActivity : AppCompatActivity() {
             when (activeMode) {
                 ActionMode.TRANSLATE -> {
                     delay(performanceManager.getTranslateDebounceMs())
+                    if (preferences.pauseAutoTranslateOnSmartDetect &&
+                        languageBarHelper.hasAnySmartDetectionForCurrentRegion()
+                    ) {
+                        updateStatusHint(getString(R.string.overlay_smart_detect_paused_translate_hint, 1))
+                        return@launch
+                    }
                     executeTranslate(region)
                 }
                 ActionMode.VISUAL_SEARCH -> {
@@ -791,6 +896,7 @@ class BubbleAssistantActivity : AppCompatActivity() {
                         requestVisualSearch(region)
                     }
                 }
+                ActionMode.SMART_DETECT -> Unit
             }
         }
     }
@@ -1197,13 +1303,8 @@ class BubbleAssistantActivity : AppCompatActivity() {
             if (isFinishing) return@post
             val currentRegion = selectionView.getCurrentRegion()
             languageBarHelper.updateSelectionScopePreview(currentRegion.bounds)
-            if (currentRegion.isValid()) {
-                if (preferences.autoQrScanEnabled && frozenScreenshot != null) {
-                    runAutoQrScanForRegion(currentRegion)
-                }
-                if (preferences.autoLinkDetectEnabled || preferences.hasAnyExtraSmartDetectorEnabled()) {
-                    runRegionSmartDetectionScan(currentRegion, debounceMs = 0L)
-                }
+            if (currentRegion.isValid() && preferences.autoQrScanEnabled && frozenScreenshot != null) {
+                runAutoQrScanForRegion(currentRegion)
             }
             runAutoFullScreenTextScan()
         }

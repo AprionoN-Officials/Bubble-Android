@@ -60,13 +60,13 @@ object ScriptLanguageResolver {
 
         val normalizedPreferred = preferredSources.map { it.trim().lowercase() }
 
-        // Hiragana/Katakana is uniquely Japanese even when mixed with Kanji or short English UI words
-        if (kanaCount > 0 && (kanaCount + hanziCount) * 2 >= latinCount) {
+        // Hiragana/Katakana is uniquely Japanese even when mixed with Kanji or English headers/UI labels
+        if (kanaCount > 0 && ((kanaCount + hanziCount) * 2 >= latinCount || (kanaCount >= 2 && (kanaCount + hanziCount) * 4 >= latinCount))) {
             return "ja"
         }
 
-        // Hangul is uniquely Korean
-        if (hangulCount > 0 && hangulCount >= hanziCount && hangulCount * 2 >= latinCount) {
+        // Hangul is uniquely Korean even when mixed with English UI labels
+        if (hangulCount > 0 && hangulCount >= hanziCount && (hangulCount * 2 >= latinCount || (hangulCount >= 2 && hangulCount * 4 >= latinCount))) {
             return "ko"
         }
 
@@ -82,7 +82,7 @@ object ScriptLanguageResolver {
             "hanzi_script" to hanziCount
         )
         val (topScript, topCount) = scriptCounts.maxByOrNull { it.second } ?: return null
-        if (topCount <= 0 || topCount * 2 < latinCount) {
+        if (topCount <= 0 || (topCount * 2 < latinCount && !(topCount >= 3 && topCount * 3 >= latinCount))) {
             return null
         }
 

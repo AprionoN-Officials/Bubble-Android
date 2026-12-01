@@ -323,7 +323,7 @@ object TranslationTabBuilder {
 
         val tessModels = TesseractOcrManager.listInstalledModels(context)
         val paddlePacks = com.bubble.screentools.ocr.PaddleOnnxOcrManager.listInstalledPackIds(context)
-        val paddleDetReady = com.bubble.screentools.ocr.PaddleOnnxOcrManager.isDetectionModelInstalled(context)
+        val paddleDetReady = com.bubble.screentools.ocr.PaddleOnnxOcrManager.isDetectionModelInstalled(context, preferences.activePaddleDetId)
         val neuralNmtPacks = com.bubble.screentools.translation.NeuralNmtOnnxManager.listInstalledPackIds(context)
 
         // Translation Engine Selector: ML Kit (Default) | Optional Offline Neural NMT (ONNX)
@@ -419,7 +419,11 @@ object TranslationTabBuilder {
         val ocrStatusText = when (preferences.ocrEngineMode) {
             com.bubble.screentools.model.OcrEngineMode.PADDLE_ONNX -> {
                 if (paddleDetReady && paddlePacks.isNotEmpty()) {
-                    context.getString(R.string.ocr_engine_paddle_fmt, preferences.activePaddlePack, paddlePacks.size)
+                    val activePackLabel = com.bubble.screentools.ocr.PaddleOnnxOcrManager.getDisplayNameForPack(
+                        context,
+                        preferences.activePaddlePack
+                    )
+                    context.getString(R.string.ocr_engine_paddle_fmt, activePackLabel, paddlePacks.size)
                 } else {
                     context.getString(R.string.ocr_engine_paddle_missing)
                 }

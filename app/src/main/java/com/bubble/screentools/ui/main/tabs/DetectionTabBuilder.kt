@@ -79,6 +79,19 @@ object DetectionTabBuilder {
                 dismissDetectionBadges()
             }
         )
+        qrLinkBox.addView(UiKit.createDivider(context, palette))
+        qrLinkBox.addView(
+            UiKit.createSwitchRow(
+                context = context,
+                label = context.getString(R.string.switch_pause_auto_translate_on_detect),
+                checked = preferences.pauseAutoTranslateOnSmartDetect,
+                palette = palette,
+                subtitle = context.getString(R.string.pause_auto_translate_on_detect_subtitle)
+            ) {
+                preferences.pauseAutoTranslateOnSmartDetect = it
+                dismissDetectionBadges()
+            }
+        )
         container.addView(qrLinkCard)
 
         // 2. Email & Phone Detection Card

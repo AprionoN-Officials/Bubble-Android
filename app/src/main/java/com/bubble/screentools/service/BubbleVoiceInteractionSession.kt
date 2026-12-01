@@ -42,6 +42,10 @@ class BubbleVoiceInteractionSession(context: Context) : VoiceInteractionSession(
         dispatchSessionIfReady(force = true)
     }
 
+    private val postScreenshotGraceRunnable = Runnable {
+        dispatchSessionIfReady(force = true)
+    }
+
     override fun onShow(args: Bundle?, showFlags: Int) {
         super.onShow(args, showFlags)
         // Always terminate any lingering previous overlay/assistant session so old scans never reopen
@@ -62,7 +66,9 @@ class BubbleVoiceInteractionSession(context: Context) : VoiceInteractionSession(
         window?.window?.decorView?.alpha = 0f
 
         mainHandler.removeCallbacks(fallbackDispatchRunnable)
-        mainHandler.postDelayed(fallbackDispatchRunnable, 1200L)
+        mainHandler.removeCallbacks(postScreenshotGraceRunnable)
+        // Never stall 1.2s waiting for OS AssistStructure when it's disabled/slow
+        mainHandler.postDelayed(fallbackDispatchRunnable, 700L)
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
@@ -95,7 +101,13 @@ class BubbleVoiceInteractionSession(context: Context) : VoiceInteractionSession(
             }.getOrNull()
         }
         screenshotReceived = true
-        dispatchSessionIfReady(force = false)
+        if (assistReceived) {
+            dispatchSessionIfReady(force = false)
+        } else {
+            // Once the screenshot is ready, give AssistStructure at most 160ms instead of blocking for 1.2s!
+            mainHandler.removeCallbacks(postScreenshotGraceRunnable)
+            mainHandler.postDelayed(postScreenshotGraceRunnable, 160L)
+        }
     }
 
     private fun dispatchSessionIfReady(force: Boolean) {
@@ -104,6 +116,7 @@ class BubbleVoiceInteractionSession(context: Context) : VoiceInteractionSession(
 
         dispatched = true
         mainHandler.removeCallbacks(fallbackDispatchRunnable)
+        mainHandler.removeCallbacks(postScreenshotGraceRunnable)
 
         // Safe Mode check when foreground package is known
         val pkg = foregroundPackage
@@ -165,11 +178,13 @@ class BubbleVoiceInteractionSession(context: Context) : VoiceInteractionSession(
 
     override fun onHide() {
         mainHandler.removeCallbacks(fallbackDispatchRunnable)
+        mainHandler.removeCallbacks(postScreenshotGraceRunnable)
         super.onHide()
     }
 
     override fun onDestroy() {
         mainHandler.removeCallbacks(fallbackDispatchRunnable)
+        mainHandler.removeCallbacks(postScreenshotGraceRunnable)
         capturedScreenshot?.let { if (!it.isRecycled) it.recycle() }
         capturedScreenshot = null
         super.onDestroy()

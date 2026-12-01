@@ -145,6 +145,7 @@ class ChangelogBadgeManager(
         const val VERSION_CODE_V12_CORE = 14
         const val VERSION_CODE_V12_DETECTION = 15
         const val VERSION_CODE_V12_POLISH = 16
+        const val VERSION_CODE_V121 = 19
 
         // v1.1 Highlights (shown ONLY if a user jumps straight from v1.0 -> v1.2, skipping v1.1)
         const val BADGE_V11_ACTION_PANEL = "v11_action_panel"
@@ -159,6 +160,9 @@ class ChangelogBadgeManager(
         const val BADGE_DETECTION_TAB = "v12_detection_tab"
         const val BADGE_SAFE_MODE_APP_PICKER = "v12_safe_mode_app_picker"
 
+        // v1.2.1 Highlights
+        const val BADGE_IMPORTED_MODEL_MANAGER = "v121_imported_model_manager"
+
         val ALL_FEATURE_SPECS: List<FeatureBadgeSpec> = listOf(
             FeatureBadgeSpec(BADGE_V11_ACTION_PANEL, VERSION_CODE_V11, "v1.1"),
             FeatureBadgeSpec(BADGE_V11_APPEARANCE_THEME, VERSION_CODE_V11, "v1.1"),
@@ -168,14 +172,16 @@ class ChangelogBadgeManager(
             FeatureBadgeSpec(BADGE_BACKUP_AND_LOGS, VERSION_CODE_V12_CORE, "v1.2"),
             FeatureBadgeSpec(BADGE_SMART_DETECTION_CARD, VERSION_CODE_V12_DETECTION, "v1.2"),
             FeatureBadgeSpec(BADGE_DETECTION_TAB, VERSION_CODE_V12_POLISH, "v1.2"),
-            FeatureBadgeSpec(BADGE_SAFE_MODE_APP_PICKER, VERSION_CODE_V12_POLISH, "v1.2")
+            FeatureBadgeSpec(BADGE_SAFE_MODE_APP_PICKER, VERSION_CODE_V12_POLISH, "v1.2"),
+            FeatureBadgeSpec(BADGE_IMPORTED_MODEL_MANAGER, VERSION_CODE_V121, "v1.2.1")
         )
 
         val TAB_GENERAL_BADGES = emptyList<String>()
         val TAB_TRANSLATION_BADGES = listOf(
             BADGE_ADAPTIVE_OVERLAY,
             BADGE_NEURAL_AND_PADDLE,
-            BADGE_MODEL_DOWNLOAD_GUARD
+            BADGE_MODEL_DOWNLOAD_GUARD,
+            BADGE_IMPORTED_MODEL_MANAGER
         )
         val TAB_DETECTION_BADGES = listOf(
             BADGE_SMART_DETECTION_CARD,

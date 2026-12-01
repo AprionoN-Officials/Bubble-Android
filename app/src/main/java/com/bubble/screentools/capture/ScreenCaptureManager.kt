@@ -20,6 +20,7 @@ import android.view.WindowManager
 import androidx.annotation.RequiresApi
 import com.bubble.screentools.model.SelectionRegion
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
@@ -79,7 +80,7 @@ class ScreenCaptureManager(private val context: Context) {
         try {
             service.takeScreenshot(
                 Display.DEFAULT_DISPLAY,
-                service.mainExecutor,
+                Dispatchers.Default.asExecutor(),
                 object : AccessibilityService.TakeScreenshotCallback {
                     override fun onSuccess(screenshot: AccessibilityService.ScreenshotResult) {
                         if (resumed) {

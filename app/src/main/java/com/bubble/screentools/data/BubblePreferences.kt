@@ -156,11 +156,17 @@ class BubblePreferences(context: Context) {
         get() = prefs.getString(KEY_ACTIVE_TESSERACT_LANG, "") ?: ""
         set(value) = prefs.edit().putString(KEY_ACTIVE_TESSERACT_LANG, value.trim()).apply()
 
-    // Optional PaddleOCR Mobile ONNX pack id (e.g. latin, en, ch, ar, ko, custom)
+    // Optional PaddleOCR Mobile ONNX pack id (e.g. latin, en, ch, ar, ko, custom, or imp_rec_*)
     var activePaddlePack: String
         get() = prefs.getString(KEY_ACTIVE_PADDLE_PACK, com.bubble.screentools.ocr.PaddleOnnxOcrManager.DEFAULT_PACK_ID)
             ?: com.bubble.screentools.ocr.PaddleOnnxOcrManager.DEFAULT_PACK_ID
         set(value) = prefs.edit().putString(KEY_ACTIVE_PADDLE_PACK, value.trim().lowercase()).apply()
+
+    // Active PaddleOCR Detection model ID ("builtin_det_v4" or imported "imp_det_*")
+    var activePaddleDetId: String
+        get() = prefs.getString(KEY_ACTIVE_PADDLE_DET_ID, com.bubble.screentools.ocr.PaddleOnnxOcrManager.BUILTIN_DET_ID)
+            ?: com.bubble.screentools.ocr.PaddleOnnxOcrManager.BUILTIN_DET_ID
+        set(value) = prefs.edit().putString(KEY_ACTIVE_PADDLE_DET_ID, value.trim()).apply()
 
     // Translation Engine selection (ML Kit default / Optional Offline Neural NMT ONNX with ML Kit fallback)
     var translationEngineMode: com.bubble.screentools.model.TranslationEngineMode
@@ -210,6 +216,10 @@ class BubblePreferences(context: Context) {
     var searchEnginesJson: String?
         get() = prefs.getString(KEY_SEARCH_ENGINES_JSON, null)
         set(value) = prefs.edit().putString(KEY_SEARCH_ENGINES_JSON, value).apply()
+
+    var deletedBuiltInSearchEngineIds: Set<String>
+        get() = prefs.getStringSet(KEY_DELETED_BUILTIN_ENGINES, emptySet())?.toSet() ?: emptySet()
+        set(value) = prefs.edit().putStringSet(KEY_DELETED_BUILTIN_ENGINES, value.toSet()).apply()
 
     var searchImageQuality: SearchImageQuality
         get() = runCatching {
@@ -288,6 +298,11 @@ class BubblePreferences(context: Context) {
     var autoLinkDetectEnabled: Boolean
         get() = prefs.getBoolean(KEY_AUTO_LINK_DETECT, true)
         set(value) = prefs.edit().putBoolean(KEY_AUTO_LINK_DETECT, value).apply()
+
+    // Pause automatic translation when Smart Detection detects QR/links/contacts/units/currency
+    var pauseAutoTranslateOnSmartDetect: Boolean
+        get() = prefs.getBoolean(KEY_PAUSE_AUTO_TRANSLATE_ON_DETECT, false)
+        set(value) = prefs.edit().putBoolean(KEY_PAUSE_AUTO_TRANSLATE_ON_DETECT, value).apply()
 
     // --- Smart Content Detection Expansion (Update-08 / Issue #5) ---
     var autoEmailDetectEnabled: Boolean
@@ -678,6 +693,7 @@ class BubblePreferences(context: Context) {
         private const val KEY_ACTIVE_TESSERACT_LANG = "active_tesseract_lang"
         private const val KEY_OCR_ENGINE_MODE = "ocr_engine_mode"
         private const val KEY_ACTIVE_PADDLE_PACK = "active_paddle_pack"
+        private const val KEY_ACTIVE_PADDLE_DET_ID = "active_paddle_det_id"
         private const val KEY_TRANSLATION_ENGINE_MODE = "translation_engine_mode"
         private const val KEY_CONFIRM_BEFORE_MODEL_DOWNLOAD = "confirm_before_model_download"
         private const val KEY_VISUAL_SEARCH_ENGINE = "visual_search_engine"
@@ -686,6 +702,7 @@ class BubblePreferences(context: Context) {
         private const val KEY_LAST_VISUAL_ENGINE_ID = "last_visual_engine_id"
         private const val KEY_REMEMBER_LAST_ENGINE = "remember_last_engine"
         private const val KEY_SEARCH_ENGINES_JSON = "search_engines_json"
+        private const val KEY_DELETED_BUILTIN_ENGINES = "deleted_builtin_search_engines"
         private const val KEY_SEARCH_IMAGE_QUALITY = "search_image_quality"
         private const val KEY_SEARCH_IMAGE_FORMAT = "search_image_format"
         private const val KEY_SEARCH_MAX_RES_PX = "search_max_res_px"
@@ -700,6 +717,7 @@ class BubblePreferences(context: Context) {
         const val MAX_VISUAL_SEARCH_DELAY_MS = 60_000L
         private const val KEY_AUTO_QR_SCAN = "auto_qr_scan"
         private const val KEY_AUTO_LINK_DETECT = "auto_link_detect"
+        private const val KEY_PAUSE_AUTO_TRANSLATE_ON_DETECT = "pause_auto_translate_on_smart_detect"
         private const val KEY_AUTO_EMAIL_DETECT = "auto_email_detect"
         private const val KEY_AUTO_PHONE_DETECT = "auto_phone_detect"
         private const val KEY_AUTO_UNIT_CONVERT = "auto_unit_convert"

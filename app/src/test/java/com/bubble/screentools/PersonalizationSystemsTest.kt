@@ -40,9 +40,10 @@ class PersonalizationSystemsTest {
         assertEquals(1, sanitizedEmpty.enabledButtons.size)
         assertEquals(ActionPanelButtonType.TRANSLATE, sanitizedEmpty.enabledButtons.first())
 
-        // Verify removed tools are absent, FULL_SCREEN is available, and default stays 2 buttons
-        assertEquals(7, ActionPanelButtonType.entries.size)
+        // Verify removed tools are absent, FULL_SCREEN & SMART_DETECT are available, and default stays 2 buttons
+        assertEquals(8, ActionPanelButtonType.entries.size)
         assertEquals(ActionPanelButtonType.FULL_SCREEN, ActionPanelButtonType.fromId("full_screen"))
+        assertEquals(ActionPanelButtonType.SMART_DETECT, ActionPanelButtonType.fromId("smart_detect"))
         assertEquals(null, ActionPanelButtonType.fromId("read_aloud"))
         assertEquals(null, ActionPanelButtonType.fromId("color_picker"))
         assertEquals(null, ActionPanelButtonType.fromId("scan_qr"))

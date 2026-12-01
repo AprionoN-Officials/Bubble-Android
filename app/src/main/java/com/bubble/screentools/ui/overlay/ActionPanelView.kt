@@ -237,7 +237,8 @@ class ActionPanelView @JvmOverloads constructor(
 
     private fun isButtonActive(type: ActionPanelButtonType): Boolean {
         return (type == ActionPanelButtonType.TRANSLATE && currentActiveMode == ActionMode.TRANSLATE) ||
-            (type == ActionPanelButtonType.SEARCH_IMAGE && currentActiveMode == ActionMode.VISUAL_SEARCH)
+            (type == ActionPanelButtonType.SEARCH_IMAGE && currentActiveMode == ActionMode.VISUAL_SEARCH) ||
+            (type == ActionPanelButtonType.SMART_DETECT && currentActiveMode == ActionMode.SMART_DETECT)
     }
 
     private fun createActionButton(
@@ -324,6 +325,7 @@ class ActionPanelView @JvmOverloads constructor(
         fun getIconResFor(type: ActionPanelButtonType): Int = when (type) {
             ActionPanelButtonType.TRANSLATE -> R.drawable.ic_translate
             ActionPanelButtonType.SEARCH_IMAGE -> R.drawable.ic_visual_search
+            ActionPanelButtonType.SMART_DETECT -> R.drawable.ic_smart_detect
             ActionPanelButtonType.FULL_SCREEN -> R.drawable.ic_fullscreen
             ActionPanelButtonType.SELECT_TEXT -> R.drawable.ic_select_text
             ActionPanelButtonType.COPY_IMAGE -> R.drawable.ic_copy_image
@@ -334,6 +336,7 @@ class ActionPanelView @JvmOverloads constructor(
         fun getLabelFor(context: Context, type: ActionPanelButtonType): String = when (type) {
             ActionPanelButtonType.TRANSLATE -> context.getString(R.string.action_translate)
             ActionPanelButtonType.SEARCH_IMAGE -> context.getString(R.string.action_visual_search)
+            ActionPanelButtonType.SMART_DETECT -> context.getString(R.string.panel_action_smart_detect)
             ActionPanelButtonType.FULL_SCREEN -> context.getString(R.string.panel_action_full_screen)
             ActionPanelButtonType.SELECT_TEXT -> context.getString(R.string.overlay_select_text)
             ActionPanelButtonType.COPY_IMAGE -> context.getString(R.string.panel_action_copy_image)

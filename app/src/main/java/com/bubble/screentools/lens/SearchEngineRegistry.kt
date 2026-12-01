@@ -16,15 +16,17 @@ import java.util.UUID
 class SearchEngineRegistry(private val preferences: BubblePreferences) {
 
     fun getAllEngines(): List<SearchEngineItem> {
+        val deletedBuiltIns = preferences.deletedBuiltInSearchEngineIds
         val stored = preferences.searchEnginesJson?.let { parseJson(it) }
         if (stored.isNullOrEmpty()) {
-            return BUILT_IN_ENGINES
+            return BUILT_IN_ENGINES.filterNot { it.id in deletedBuiltIns }
         }
-        // Merge any newly added built-ins so upgrades never lose new engines
-        val byId = stored.associateBy { it.id }.toMutableMap()
+        // Merge any newly added built-ins so upgrades never lose new engines,
+        // while respecting built-in engines explicitly deleted by the user.
+        val byId = stored.filterNot { it.isBuiltIn && it.id in deletedBuiltIns }.associateBy { it.id }.toMutableMap()
         var nextOrder = (stored.maxOfOrNull { it.order } ?: 0) + 1
         for (builtIn in BUILT_IN_ENGINES) {
-            if (!byId.containsKey(builtIn.id)) {
+            if (builtIn.id !in deletedBuiltIns && !byId.containsKey(builtIn.id)) {
                 byId[builtIn.id] = builtIn.copy(order = nextOrder++)
             }
         }
@@ -122,22 +124,49 @@ class SearchEngineRegistry(private val preferences: BubblePreferences) {
         validated
     }
 
-    fun deleteCustomEngine(id: String): Boolean {
+    fun deleteEngine(id: String): Boolean {
         val all = getAllEngines()
         val target = all.firstOrNull { it.id == id } ?: return false
-        if (target.isBuiltIn) return false
-        val updated = all.filterNot { it.id == id }
-        saveAll(updated)
-        if (preferences.defaultVisualEngineId == id) {
-            preferences.defaultVisualEngineId = ID_GOOGLE_LENS
+        val remainingSameType = all.filter { it.type == target.type && it.id != id }
+        if (remainingSameType.isEmpty()) return false // Always keep at least one engine of each type!
+
+        var updated = all.filterNot { it.id == id }
+        // Guarantee at least one remaining engine of that type stays enabled
+        if (remainingSameType.none { it.enabled }) {
+            val promoteId = remainingSameType.first().id
+            updated = updated.map { if (it.id == promoteId) it.copy(enabled = true) else it }
         }
-        if (preferences.defaultTextEngineId == id) {
-            preferences.defaultTextEngineId = ID_TEXT_GOOGLE
+        if (target.isBuiltIn) {
+            val del = preferences.deletedBuiltInSearchEngineIds.toMutableSet()
+            del.add(target.id)
+            preferences.deletedBuiltInSearchEngineIds = del
+        }
+        saveAll(updated)
+        val fallbackSameType = updated.firstOrNull { it.type == target.type && it.enabled }
+            ?: updated.first { it.type == target.type }
+        if (target.type == SearchEngineType.VISUAL) {
+            if (preferences.defaultVisualEngineId == id) {
+                preferences.defaultVisualEngineId = fallbackSameType.id
+            }
+            if (preferences.lastUsedVisualEngineId == id) {
+                preferences.lastUsedVisualEngineId = fallbackSameType.id
+            }
+        } else {
+            if (preferences.defaultTextEngineId == id) {
+                preferences.defaultTextEngineId = fallbackSameType.id
+            }
         }
         return true
     }
 
+    fun deleteCustomEngine(id: String): Boolean {
+        val target = getAllEngines().firstOrNull { it.id == id } ?: return false
+        if (target.isBuiltIn) return false
+        return deleteEngine(id)
+    }
+
     fun resetToDefaults() {
+        preferences.deletedBuiltInSearchEngineIds = emptySet()
         preferences.searchEnginesJson = null
         preferences.defaultVisualEngineId = ID_GOOGLE_LENS
         preferences.lastUsedVisualEngineId = ID_GOOGLE_LENS

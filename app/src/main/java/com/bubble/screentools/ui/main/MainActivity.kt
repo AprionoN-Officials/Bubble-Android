@@ -389,7 +389,9 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
         // Fallback after Activity recreation: map destinationKey back to tab
         val dest = runCatching { DonationReminderManager.GateDestination.valueOf(destinationKey) }.getOrNull()
         when (dest) {
+            DonationReminderManager.GateDestination.TRANSLATION_SETTINGS_MAIN -> selectTabInternal(TAB_TRANSLATION, animate = true)
             DonationReminderManager.GateDestination.SEARCH_SETTINGS_MAIN -> selectTabInternal(TAB_SEARCH, animate = true)
+            DonationReminderManager.GateDestination.DETECTION_SETTINGS -> selectTabInternal(TAB_DETECTION, animate = true)
             DonationReminderManager.GateDestination.SELECTION_CUSTOMIZATION -> selectTabInternal(TAB_SELECTION, animate = true)
             DonationReminderManager.GateDestination.ACTION_PANEL_CUSTOMIZATION -> selectTabInternal(TAB_PANEL, animate = true)
             DonationReminderManager.GateDestination.APPEARANCE_THEME_CUSTOMIZATION -> selectTabInternal(TAB_APPEARANCE, animate = true)
@@ -993,12 +995,12 @@ class MainActivity : AppCompatActivity(), DonationReminderDialog.HostCallback {
     }
 
     private fun tabIndexToGateDestination(index: Int): DonationReminderManager.GateDestination = when (index) {
+        TAB_TRANSLATION -> DonationReminderManager.GateDestination.TRANSLATION_SETTINGS_MAIN
+        TAB_SEARCH -> DonationReminderManager.GateDestination.SEARCH_SETTINGS_MAIN
+        TAB_DETECTION -> DonationReminderManager.GateDestination.DETECTION_SETTINGS
         TAB_SELECTION -> DonationReminderManager.GateDestination.SELECTION_CUSTOMIZATION
         TAB_PANEL -> DonationReminderManager.GateDestination.ACTION_PANEL_CUSTOMIZATION
         TAB_APPEARANCE -> DonationReminderManager.GateDestination.APPEARANCE_THEME_CUSTOMIZATION
-        TAB_TRANSLATION -> DonationReminderManager.GateDestination.BASIC_TRANSLATION_SETTINGS
-        TAB_SEARCH -> DonationReminderManager.GateDestination.SEARCH_SETTINGS_MAIN
-        TAB_DETECTION -> DonationReminderManager.GateDestination.GENERAL_DASHBOARD
         TAB_MORE -> DonationReminderManager.GateDestination.SAFE_MODE_AND_PRIVACY
         else -> DonationReminderManager.GateDestination.GENERAL_DASHBOARD
     }

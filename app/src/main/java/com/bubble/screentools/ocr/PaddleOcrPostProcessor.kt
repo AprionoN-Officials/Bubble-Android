@@ -1,5 +1,6 @@
 package com.bubble.screentools.ocr
 
+import kotlin.math.exp
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -38,9 +39,9 @@ object PaddleOcrPostProcessor {
         mapHeight: Int,
         srcWidth: Int,
         srcHeight: Int,
-        binaryThreshold: Float = 0.30f,
-        boxScoreThreshold: Float = 0.48f,
-        unclipRatio: Float = 1.6f,
+        binaryThreshold: Float = 0.28f,
+        boxScoreThreshold: Float = 0.42f,
+        unclipRatio: Float = 1.75f,
         minBoxSidePx: Int = 3
     ): List<DetectedBox> {
         if (mapWidth <= 0 || mapHeight <= 0 || probMap.size < mapWidth * mapHeight) return emptyList()
@@ -152,7 +153,7 @@ object PaddleOcrPostProcessor {
     fun decodeCtc(
         logits: Array<FloatArray>,
         dictionary: List<String>,
-        minConfidence: Float = 0.25f
+        minConfidence: Float = 0.15f
     ): DecodedText {
         if (logits.isEmpty() || dictionary.isEmpty()) return DecodedText("", 0f)
         val sb = StringBuilder()
@@ -164,11 +165,14 @@ object PaddleOcrPostProcessor {
             if (step.isEmpty()) continue
             var bestIdx = 0
             var bestVal = step[0]
+            var minVal = step[0]
             for (v in 1 until step.size) {
-                if (step[v] > bestVal) {
-                    bestVal = step[v]
+                val cur = step[v]
+                if (cur > bestVal) {
+                    bestVal = cur
                     bestIdx = v
                 }
+                if (cur < minVal) minVal = cur
             }
             if (bestIdx != 0 && bestIdx != lastIndex) {
                 val dictIdx = bestIdx - 1
@@ -179,7 +183,17 @@ object PaddleOcrPostProcessor {
                 }
                 if (token != null) {
                     sb.append(token)
-                    confSum += bestVal.coerceIn(0f, 1f)
+                    // Handle both post-Softmax probabilities [0..1] and raw pre-Softmax logits cleanly
+                    val prob = if (minVal >= -0.001f && bestVal <= 1.001f) {
+                        bestVal.coerceIn(0f, 1f)
+                    } else {
+                        var sumExp = 0.0
+                        for (v in step) {
+                            sumExp += exp((v - bestVal).toDouble().coerceAtLeast(-50.0))
+                        }
+                        if (sumExp > 0.0) (1.0 / sumExp).toFloat().coerceIn(0f, 1f) else 0f
+                    }
+                    confSum += prob
                     charCount++
                 }
             }

@@ -136,9 +136,20 @@ object SearchTabBuilder {
                         showCustomEngineDialog(context, engine, SearchEngineType.VISUAL, registry) { callbacks.onChanged() }
                     }
                 })
+            }
+            if (visualEngines.size > 1) {
                 actionRow.addView(UiKit.createPillButton(context, context.getString(R.string.btn_delete), UiKit.ButtonVariant.TEXT, palette) {
-                    registry.deleteCustomEngine(engine.id)
-                    callbacks.onChanged()
+                    MaterialAlertDialogBuilder(context)
+                        .setTitle(context.getString(R.string.dialog_delete_engine_title))
+                        .setMessage(context.getString(R.string.dialog_delete_engine_msg, engine.name))
+                        .setPositiveButton(context.getString(R.string.btn_delete)) { _, _ ->
+                            if (!registry.deleteEngine(engine.id)) {
+                                Toast.makeText(context, context.getString(R.string.toast_keep_one_search_engine), Toast.LENGTH_SHORT).show()
+                            }
+                            callbacks.onChanged()
+                        }
+                        .setNegativeButton(context.getString(R.string.btn_cancel), null)
+                        .show()
                 })
             }
             rightColumn.addView(actionRow)
@@ -248,9 +259,20 @@ object SearchTabBuilder {
                         showCustomEngineDialog(context, engine, SearchEngineType.TEXT, registry) { callbacks.onChanged() }
                     }
                 })
+            }
+            if (textEngines.size > 1) {
                 row.addView(UiKit.createPillButton(context, context.getString(R.string.btn_delete), UiKit.ButtonVariant.TEXT, palette) {
-                    registry.deleteCustomEngine(engine.id)
-                    callbacks.onChanged()
+                    MaterialAlertDialogBuilder(context)
+                        .setTitle(context.getString(R.string.dialog_delete_engine_title))
+                        .setMessage(context.getString(R.string.dialog_delete_engine_msg, engine.name))
+                        .setPositiveButton(context.getString(R.string.btn_delete)) { _, _ ->
+                            if (!registry.deleteEngine(engine.id)) {
+                                Toast.makeText(context, context.getString(R.string.toast_keep_one_search_engine), Toast.LENGTH_SHORT).show()
+                            }
+                            callbacks.onChanged()
+                        }
+                        .setNegativeButton(context.getString(R.string.btn_cancel), null)
+                        .show()
                 })
             }
             rightColumn.addView(row)
