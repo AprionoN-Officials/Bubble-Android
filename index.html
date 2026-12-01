@@ -525,12 +525,12 @@
     <div class="brand">
       <div class="brand-icon">◎</div>
       <span>Bubble Translation Studio</span>
-      <span class="badge">v1.2.0 · 1:1 UI Previewer</span>
+      <span class="badge">v1.2.1 · 1:1 UI Previewer</span>
       <span id="loadedSourceBadge" class="badge" style="background:rgba(52,211,153,0.14);color:#34d399;border-color:rgba(52,211,153,0.35);">Loaded: English (EN)</span>
       <span id="autosaveBadge" class="badge" style="display:none;background:rgba(33,150,243,0.14);color:#7dd3fc;border-color:rgba(33,150,243,0.35);">Auto-saved ✓</span>
     </div>
     <div class="top-actions">
-      <a class="btn" id="btnDownloadTemplate" href="Bubble-v1.2.0-Translation-Template.xlsx" download>⬇ Excel Template (.xlsx)</a>
+      <a class="btn" id="btnDownloadTemplate" href="Bubble-v1.2.1-Translation-Template.xlsx" download>⬇ Excel Template (.xlsx)</a>
       <button class="btn" id="btnExportCsv">Download .csv</button>
       <button class="btn" id="btnExportXml">Export strings.xml</button>
       <button class="btn primary" id="btnSubmitGuide">Submit Translation</button>
@@ -620,7 +620,7 @@
     <section class="stage">
       <div class="stage-meta">
         <button class="btn" id="stageTabLeft" style="padding:3px 9px;font-size:11px;">‹ Scroll Tabs</button>
-        <span id="stageHint">1:1 Bubble v1.2.0 Mockup (8 Tabs) · Click any text to edit live</span>
+        <span id="stageHint">1:1 Bubble v1.2.1 Mockup (8 Tabs) · Click any text to edit live</span>
         <button class="btn" id="stageTabRight" style="padding:3px 9px;font-size:11px;">Scroll Tabs ›</button>
       </div>
       <div class="phone-frame" id="phoneFrame" style="width: 434px;">
@@ -744,8 +744,8 @@
         slider_btn_radius_fmt: ["24"],
         slider_margin_h_fmt: ["16"],
         slider_margin_v_fmt: ["24"],
-        update_current_version_fmt: ["1.2.0", 18],
-        update_latest_version_fmt: ["v1.2.0"],
+        update_current_version_fmt: ["1.2.1", 19],
+        update_latest_version_fmt: ["v1.2.1"],
         update_last_checked_fmt: ["Just now"],
         btn_excluded_apps_fmt: [14],
         overlay_select_text_count: [14],
@@ -761,13 +761,26 @@
         overlay_view_all_pill_fmt: [4],
         overlay_all_detected_title_fmt: [4],
         btn_view_logs_fmt: [12],
-        whats_new_title: ["1.2.0"],
+        whats_new_title: ["1.2.1"],
         translator_engine_mlkit_fmt: [2],
         translator_engine_neural_fmt: [2],
         nmt_pack_installed_fmt: ["~42 MB"],
         overlay_model_download_confirm_msg: ["Japanese", 30],
         overlay_model_download_confirm_btn: [30],
         excluded_picker_count_fmt: [14],
+        overlay_smart_detect_paused_translate_hint: [2],
+        dialog_delete_engine_msg: ["Bing Visual Search"],
+        paddle_active_summary_fmt: ["PP-OCRv4 Detection (Built-in)", "Bubble Latin v5"],
+        paddle_update_up_to_date_fmt: [3],
+        paddle_update_available_fmt: [1],
+        paddle_update_offline_fmt: ["Offline"],
+        paddle_imported_list_header_fmt: [1],
+        paddle_imported_rec_meta_fmt: ["7.7 MB", 836, "bubble_latin_v5.onnx", "dict.txt"],
+        paddle_imported_det_meta_fmt: ["4.7 MB", "det_v5.onnx"],
+        paddle_dialog_file_selected_fmt: ["bubble_latin_v5.onnx"],
+        paddle_dialog_delete_msg_fmt: ["Bubble Latin v5"],
+        toast_paddle_model_switched_fmt: ["Bubble Latin v5"],
+        toast_paddle_model_deleted_fmt: ["Bubble Latin v5"],
       };
 
       function escHtml(s) {
@@ -854,7 +867,7 @@
             <div style="min-width:0;flex:1;">
               <div class="b-title-row">
                 <span class="b-title">${tSpan("app_name")}</span>
-                <span class="b-ver">v1.2.0 • ${themeLbl}</span>
+                <span class="b-ver">v1.2.1 • ${themeLbl}</span>
               </div>
               <div class="b-tagline">${tSpan("app_tagline")}</div>
             </div>
@@ -1117,6 +1130,9 @@
               <div class="m3-sub">${tSpan("smart_detection_subtitle")}</div>
               <div class="m3-row"><span>${tSpan("switch_auto_qr")}</span><div class="m3-switch"></div></div>
               <div class="m3-row"><span>${tSpan("switch_auto_link_detect")}</span><div class="m3-switch"></div></div>
+              <div class="m3-divider"></div>
+              <div class="m3-row"><span>${tSpan("switch_pause_auto_translate_on_detect")}</span><div class="m3-switch off"></div></div>
+              <div class="m3-sub">${tSpan("pause_auto_translate_on_detect_subtitle")}</div>
             </div>
             <div class="m3-card">
               <div class="m3-card-title">${tSpan("section_detection_contacts")}</div>
@@ -1246,6 +1262,8 @@
               <div class="m3-engine-row">${DRAG_HANDLE}<span style="flex:1;font-size:13px;">#1 &nbsp;${tSpan("action_translate")}</span><div class="m3-switch"></div></div>
               <div class="m3-divider"></div>
               <div class="m3-engine-row">${DRAG_HANDLE}<span style="flex:1;font-size:13px;">#2 &nbsp;${tSpan("action_visual_search")}</span><div class="m3-switch"></div></div>
+              <div class="m3-divider"></div>
+              <div class="m3-row"><span>${tSpan("panel_action_smart_detect")}</span><div class="m3-switch off"></div></div>
               <div class="m3-divider"></div>
               <div class="m3-row"><span>${tSpan("panel_action_full_screen")}</span><div class="m3-switch off"></div></div>
               <div class="m3-divider"></div>
@@ -1464,7 +1482,7 @@
               </div>
               <div class="ov-selection">
                 <div style="font-size:12.5px;color:#e2e8f0;line-height:1.45;">
-                  <strong>Bubble Android v1.2.0 Release</strong><br/>
+                  <strong>Bubble Android v1.2.1 Release</strong><br/>
                   Adaptive In-Place Overlay, ML Kit CJK + Offline ONNX AI, and strict inside-selection Smart Detection!
                 </div>
                 <div style="margin-top:10px;padding:12px;border-radius:10px;background:#101828;border:1px solid #24304a;text-align:center;">
@@ -1549,9 +1567,27 @@
           <div class="b-tabs" style="justify-content:space-around;">
             <div class="b-tab active">${tSpan("tab_offline_translation")}</div>
             <div class="b-tab">${tSpan("tab_custom_ocr")}</div>
+            <div class="b-tab">${tSpan("tab_paddle_onnx")}</div>
             <div class="b-tab">${tSpan("tab_neural_nmt")}</div>
           </div>
           <div class="b-content">
+            <div class="m3-card">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <div class="m3-card-title">${tSpan("paddle_manager_title")}</div>
+                <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#1a73e8;color:#fff;">${tSpan("badge_new_feature")}</span>
+              </div>
+              <div class="m3-sub">${tSpan("paddle_manager_subtitle")}</div>
+              <div style="padding:8px 10px;border-radius:10px;background:rgba(26,115,232,0.12);font-size:11.5px;font-weight:600;">${tSpan("paddle_active_summary_fmt")}</div>
+              <div class="m3-btn-row">
+                <div class="m3-pill filled" style="background:#2196f3;color:#fff;">${tSpan("btn_import_custom_onnx")}</div>
+                <div class="m3-pill">${tSpan("btn_check_model_updates")}</div>
+              </div>
+              <div class="m3-label-bold">${tSpan("paddle_imported_list_header_fmt")}</div>
+              <div class="m3-row">
+                <div><strong>Bubble Latin v5 ★</strong><div class="m3-sub">${tSpan("paddle_imported_rec_meta_fmt")}</div></div>
+                <span class="m3-pill" style="min-height:30px;padding:3px 10px;">${tSpan("btn_delete")}</span>
+              </div>
+            </div>
             <div class="m3-sub">${tSpan("lang_manager_info")}</div>
             <div style="border-bottom:1.5px solid var(--m3-outline);padding:6px 2px;font-size:13px;color:var(--m3-sub);">${tSpan("lang_search_hint")}</div>
             <div class="m3-card" style="padding:12px 14px;">
@@ -1592,6 +1628,30 @@
               <div style="font-size:12px;color:#d4d8e3;line-height:1.45;">${tSpan("whats_new_body")}</div>
               <div style="display:flex;justify-content:flex-end;">
                 <span class="m3-pill filled" style="min-height:34px;padding:4px 18px;">${tSpan("btn_got_it")}</span>
+              </div>
+            </div>
+            <div class="android-dialog">
+              <div style="font-size:16px;font-weight:700;">${tSpan("dialog_import_paddle_title")}</div>
+              <div style="font-size:12px;font-weight:700;margin-top:4px;">${tSpan("paddle_dialog_choose_type_label")}</div>
+              <div class="m3-btn-row">
+                <div class="m3-pill">${tSpan("paddle_dialog_type_det_short")}</div>
+                <div class="m3-pill filled">${tSpan("paddle_dialog_type_rec_short")}</div>
+              </div>
+              <div style="font-size:11.5px;color:#cbd5e1;">${tSpan("paddle_dialog_rec_pair_note")}</div>
+              <div class="m3-pill">${tSpan("paddle_dialog_pick_rec_btn")}</div>
+              <div style="font-size:11px;color:#94a3b8;">${tSpan("paddle_dialog_file_selected_fmt")}</div>
+              <div class="m3-pill">${tSpan("paddle_dialog_pick_dict_btn")}</div>
+              <div style="display:flex;justify-content:flex-end;gap:14px;font-size:13px;font-weight:700;color:var(--m3-accent-bright);margin-top:6px;">
+                <span>${tSpan("btn_cancel")}</span>
+                <span>${tSpan("btn_import_confirm")}</span>
+              </div>
+            </div>
+            <div class="android-dialog">
+              <div style="font-size:16px;font-weight:700;">${tSpan("dialog_delete_engine_title")}</div>
+              <div style="font-size:12px;color:#d4d8e3;line-height:1.45;">${tSpan("dialog_delete_engine_msg")}</div>
+              <div style="display:flex;justify-content:flex-end;gap:14px;font-size:13px;font-weight:700;color:var(--m3-accent-bright);">
+                <span>${tSpan("btn_cancel")}</span>
+                <span>${tSpan("btn_delete")}</span>
               </div>
             </div>
             <div class="android-dialog">
@@ -2140,7 +2200,7 @@
 
       // Resolve Excel template download link for both local file:// and GitHub Pages
       if (window.location.protocol === "file:") {
-        document.getElementById("btnDownloadTemplate").href = "../templates/Bubble-v1.2.0-Translation-Template.xlsx";
+        document.getElementById("btnDownloadTemplate").href = "../templates/Bubble-v1.2.1-Translation-Template.xlsx";
       }
 
       document.getElementById("btnExportCsv").addEventListener("click", () => {
@@ -2149,7 +2209,7 @@
         for (const e of DATA.entries) {
           rows.push([q(e.key), q(e.section), q(e.en), q(e.id), q(state.translations[e.key] || "")].join(","));
         }
-        downloadBlob("\uFEFF" + rows.join("\r\n"), `Bubble-v1.2.0-${state.langCode || "custom"}.csv`, "text/csv;charset=utf-8");
+        downloadBlob("\uFEFF" + rows.join("\r\n"), `Bubble-v1.2.1-${state.langCode || "custom"}.csv`, "text/csv;charset=utf-8");
       });
 
       // Dropzone & file picker
