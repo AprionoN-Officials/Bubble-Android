@@ -551,6 +551,7 @@
       <span id="autosaveBadge" class="badge" style="display:none;background:rgba(33,150,243,0.14);color:#7dd3fc;border-color:rgba(33,150,243,0.35);">Auto-saved ✓</span>
     </div>
     <div class="top-actions">
+      <button class="btn" id="btnChangelog" title="View Bubble 1.2 & Studio Changelog">📋 Changelog</button>
       <a class="btn" id="btnDownloadTemplate" href="Bubble-v1.2.1-Translation-Template.xlsx" download>⬇ Excel Template (.xlsx)</a>
       <button class="btn" id="btnExportCsv">Download .csv</button>
       <button class="btn" id="btnExportXml">Export strings.xml</button>
@@ -679,6 +680,44 @@
     </aside>
   </main>
 
+  <div class="modal-backdrop" id="changelogModal">
+    <div class="modal-card" style="max-width:580px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="badge">v1.2.1</span>
+          <h2 style="margin:0;">What's New in Bubble 1.2 &amp; Live Studio</h2>
+        </div>
+        <button class="btn" id="changelogCloseX" style="padding:4px 9px;" aria-label="Close">✕</button>
+      </div>
+      <p style="margin:0;font-size:13px;color:var(--muted);">
+        Welcome to <strong>Bubble Translation Studio v1.2.1</strong> — synced 1:1 with the combined <strong>Bubble v1.2.0 + v1.2.1</strong> release (<strong>570 translatable strings</strong>).
+      </p>
+      <div style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;padding-right:4px;font-size:12.5px;line-height:1.5;color:#dbe1f0;">
+        <div style="padding:10px 12px;border-radius:10px;background:#10121c;border:1px solid var(--border);">
+          <div style="font-weight:700;color:#b7a4ff;margin-bottom:4px;">Bubble App v1.2.1 (Includes All v1.2.0 Features)</div>
+          <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+            <li><strong>Imported Model Manager &amp; Persistent PaddleOCR Import Dialog:</strong> Pair <code>.onnx</code> + <code>.txt</code> vocab dictionaries as 1 validated model, switch, delete, and check for model updates.</li>
+            <li><strong>Standalone Smart Detection &amp; Pause Auto-Translate:</strong> Dedicated Smart Detection button in Action Panel, optional auto-translate pause on detection, deduplicated QR/URL/Email/Phone/Unit &amp; 166 offline currencies in <code>All (N) ▾</code>.</li>
+            <li><strong>Search Engine Delete &amp; Reorder:</strong> Remove any built-in or custom search engine (with min-1 safeguard) alongside drag-free reorder dialogs.</li>
+            <li><strong>Seamless Adaptive Overlay &amp; Offline Neural AI:</strong> WCAG 4.5:1+ in-place translation, parallel AUTO CJK (<code>日本語 · 한국어 · 中文</code>), Opus-MT INT8 ONNX pivot (<code>JA → EN → ID</code>), Local JSON Backup, Safe Mode Picker &amp; full Arabic RTL.</li>
+          </ul>
+        </div>
+        <div style="padding:10px 12px;border-radius:10px;background:#10121c;border:1px solid var(--border);">
+          <div style="font-weight:700;color:#34d399;margin-bottom:4px;">Live 1:1 Studio Updates</div>
+          <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;">
+            <li>Synced all <strong>13 live screens &amp; dialogs</strong> to v1.2.1 parity (Search Delete buttons, 166 offline currencies, Standalone Smart Detect action bar, Imported Model Manager, PaddleOCR delete &amp; currency pickers).</li>
+            <li>Removed decorative <code>NEW</code> tab/card badges to match clean post-update app UI — the translatable <code>badge_new_feature</code> text remains editable inside <strong>13 · Dialogs</strong>.</li>
+            <li>Updated Excel template to <code>Bubble-v1.2.1-Translation-Template.xlsx</code>.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="chip-row" style="justify-content:flex-end;margin-top:4px;">
+        <a class="btn" href="https://github.com/AprionoN-Officials/Bubble-Android/releases/latest" target="_blank" rel="noopener">Release Notes ↗</a>
+        <button class="btn primary" id="changelogGotIt">Got it, Start Previewing</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="submitModal">
     <div class="modal-card">
       <h2>🎉 Ready to Submit Your Translation!</h2>
@@ -724,7 +763,7 @@
         { id: "tab_general", label: "01 · General Tab" },
         { id: "tab_translation", label: "02 · Translation Tab" },
         { id: "tab_search", label: "03 · Search Tab (Engines, Delay, AdBlock)" },
-        { id: "tab_detection", label: "04 · Detection Tab [NEW] (QR, Links, FX)" },
+        { id: "tab_detection", label: "04 · Detection Tab (QR, Links, FX)" },
         { id: "tab_selection", label: "05 · Selection Tab (Kyoto Live Preview)" },
         { id: "tab_panel", label: "06 · Action Panel Tab" },
         { id: "tab_appearance", label: "07 · Appearance & Theme Tab" },
@@ -733,7 +772,7 @@
         { id: "ov_main", label: "10 · Overlay: Smart Detection & All (4) ▾" },
         { id: "ov_select_text", label: "11 · Overlay: Scoped Select Text" },
         { id: "lang_mgr", label: "12 · Offline Languages, OCR & Neural NMT" },
-        { id: "dialogs", label: "13 · Dialogs (What's New, Safe Mode, Guide)" },
+        { id: "dialogs", label: "13 · Dialogs (What's New, Import, Pickers)" },
       ];
 
       // Realistic preview sample values for Android printf placeholders
@@ -778,7 +817,7 @@
         ocr_installed_header_fmt: [2],
         ocr_active_label_fmt: ["jpn"],
         currency_rates_bundled_fmt: ["2026-11", 25],
-        currency_rates_cached_fmt: ["2026-12-01", 25],
+        currency_rates_cached_fmt: ["2026-12-01", 166],
         overlay_view_all_pill_fmt: [4],
         overlay_all_detected_title_fmt: [4],
         btn_view_logs_fmt: [12],
@@ -866,14 +905,14 @@
 
       function renderAppHeader(activeTabId) {
         const tabs = [
-          ["tab_general", "tab_general", false],
-          ["tab_translation", "tab_translation", true],
-          ["tab_search", "tab_search", false],
-          ["tab_detection", "tab_detection", true],
-          ["tab_selection", "tab_selection", false],
-          ["tab_panel", "tab_panel", false],
-          ["tab_appearance", "tab_appearance", false],
-          ["tab_more", "tab_more", true],
+          ["tab_general", "tab_general"],
+          ["tab_translation", "tab_translation"],
+          ["tab_search", "tab_search"],
+          ["tab_detection", "tab_detection"],
+          ["tab_selection", "tab_selection"],
+          ["tab_panel", "tab_panel"],
+          ["tab_appearance", "tab_appearance"],
+          ["tab_more", "tab_more"],
         ];
         const phone = document.getElementById("phoneScreen");
         const themeLbl = phone?.dataset.theme === "light" ? "Material You" : (phone?.dataset.theme === "amoled" ? "Lavender • AMOLED" : "Lavender");
@@ -896,8 +935,8 @@
           <div class="b-tabs" id="bTabsScroll">
             ${tabs
               .map(
-                ([scr, key, isNew]) =>
-                  `<div class="b-tab ${activeTabId === scr ? "active" : ""}" data-nav-tab="${scr}">${tSpan(key)}${isNew ? ` <span style="font-size:9px;padding:1px 5px;border-radius:999px;background:rgba(251,191,36,0.22);color:#fbbf24;margin-inline-start:3px;">${tSpan("badge_new_feature")}</span>` : ""}</div>`
+                ([scr, key]) =>
+                  `<div class="b-tab ${activeTabId === scr ? "active" : ""}" data-nav-tab="${scr}">${tSpan(key)}</div>`
               )
               .join("")}
           </div>`;
@@ -1078,9 +1117,10 @@
                     <div style="flex:1;display:flex;flex-direction:column;gap:5px;">
                       <div style="font-size:13.5px;font-weight:600;">${name}</div>
                       <div class="m3-sub">${url}</div>
-                      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                         <span class="m3-pill ${isDef ? "tonal" : ""}" style="min-height:34px;padding:4px 16px;font-size:12px;">${isDef ? tSpan("label_default_badge") : tSpan("btn_set_default")}</span>
-                        ${isCustom ? `<span class="m3-pill text-btn" style="font-size:12px;">${tSpan("btn_edit")}</span><span class="m3-pill text-btn" style="font-size:12px;">${tSpan("btn_delete")}</span>` : ""}
+                        ${isCustom ? `<span class="m3-pill text-btn" style="font-size:12px;">${tSpan("btn_edit")}</span>` : ""}
+                        <span class="m3-pill text-btn" style="font-size:12px;">${tSpan("btn_delete")}</span>
                       </div>
                     </div>
                     <div class="m3-switch ${isOn ? "" : "off"}"></div>
@@ -1099,7 +1139,10 @@
                     <div style="flex:1;display:flex;flex-direction:column;gap:5px;">
                       <div style="font-size:13.5px;font-weight:600;">${name}</div>
                       <div class="m3-sub">${url}</div>
-                      <div><span class="m3-pill ${isDef ? "tonal" : ""}" style="min-height:34px;padding:4px 16px;font-size:12px;">${isDef ? tSpan("label_default_badge") : tSpan("btn_set_default")}</span></div>
+                      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                        <span class="m3-pill ${isDef ? "tonal" : ""}" style="min-height:34px;padding:4px 16px;font-size:12px;">${isDef ? tSpan("label_default_badge") : tSpan("btn_set_default")}</span>
+                        <span class="m3-pill text-btn" style="font-size:12px;">${tSpan("btn_delete")}</span>
+                      </div>
                     </div>
                     <div class="m3-switch"></div>
                   </div>`)
@@ -1176,12 +1219,14 @@
                 <span class="m3-chip">USD</span>
                 <span class="m3-chip">EUR</span>
                 <span class="m3-chip">JPY</span>
-                <span class="m3-chip">${tSpan("btn_more_currencies")}</span>
+                <span class="m3-chip">MYR</span>
+                <span class="m3-chip">SGD</span>
               </div>
               <div class="m3-sub">${tSpan("currency_rates_cached_fmt")}</div>
               <div class="m3-row"><span>${tSpan("switch_auto_currency_sync")}</span><div class="m3-switch"></div></div>
               <div class="m3-btn-row">
                 <div class="m3-pill filled">${tSpan("btn_update_currency_rates")}</div>
+                <div class="m3-pill">${tSpan("btn_more_currencies")}</div>
               </div>
             </div>
           </div>`;
@@ -1530,15 +1575,21 @@
                   <div class="m3-pill" style="color:#fff;border-color:#3a4154;min-height:36px;">${tSpan("overlay_copy_link")}</div>
                 </div>
               </div>
+              <div style="text-align:center;font-size:11px;color:#fbbf24;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.28);padding:5px 10px;border-radius:999px;">
+                ${tSpan("overlay_smart_detect_paused_translate_hint")}
+              </div>
+              <div style="display:flex;justify-content:center;">
+                <span class="ov-pill" style="background:rgba(30,33,44,0.92);font-size:11.5px;">${tSpan("overlay_engine_pill_fmt")} ▾</span>
+              </div>
               <div class="ov-lang-bar">
                 <span>AUTO</span>
                 <span class="ov-swap-dot">${ICON_SWAP}</span>
                 <span>ID</span>
               </div>
-              <div class="ov-action-bar">
+              <div class="ov-action-bar" style="flex-wrap:wrap;justify-content:center;">
                 <span class="ov-action-btn primary">${ICON_TRANSLATE} ${tSpan("action_translate")}</span>
                 <span class="ov-action-btn">${ICON_SEARCH} ${tSpan("action_visual_search")}</span>
-                <span class="ov-action-btn">${tSpan("panel_action_full_screen")}</span>
+                <span class="ov-action-btn">${tSpan("panel_action_smart_detect")}</span>
               </div>
             </div>
           </div>`;
@@ -1593,20 +1644,21 @@
           </div>
           <div class="b-content">
             <div class="m3-card">
-              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                <div class="m3-card-title">${tSpan("paddle_manager_title")}</div>
-                <span style="font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;background:#1a73e8;color:#fff;">${tSpan("badge_new_feature")}</span>
-              </div>
+              <div class="m3-card-title">${tSpan("paddle_manager_title")}</div>
               <div class="m3-sub">${tSpan("paddle_manager_subtitle")}</div>
               <div style="padding:8px 10px;border-radius:10px;background:rgba(26,115,232,0.12);font-size:11.5px;font-weight:600;">${tSpan("paddle_active_summary_fmt")}</div>
               <div class="m3-btn-row">
                 <div class="m3-pill filled" style="background:#2196f3;color:#fff;">${tSpan("btn_import_custom_onnx")}</div>
                 <div class="m3-pill">${tSpan("btn_check_model_updates")}</div>
               </div>
+              <div class="m3-sub" style="color:#34d399;">${tSpan("paddle_update_up_to_date_fmt")}</div>
               <div class="m3-label-bold">${tSpan("paddle_imported_list_header_fmt")}</div>
               <div class="m3-row">
                 <div><strong>Bubble Latin v5 ★</strong><div class="m3-sub">${tSpan("paddle_imported_rec_meta_fmt")}</div></div>
-                <span class="m3-pill" style="min-height:30px;padding:3px 10px;">${tSpan("btn_delete")}</span>
+                <div style="display:flex;gap:6px;">
+                  <span class="m3-pill tonal" style="min-height:30px;padding:3px 10px;">${tSpan("btn_use")}</span>
+                  <span class="m3-pill" style="min-height:30px;padding:3px 10px;">${tSpan("btn_delete")}</span>
+                </div>
               </div>
             </div>
             <div class="m3-sub">${tSpan("lang_manager_info")}</div>
@@ -1706,8 +1758,31 @@
               </div>
             </div>
             <div class="android-dialog">
+              <div style="font-size:16px;font-weight:700;">${tSpan("paddle_dialog_delete_title")}</div>
+              <div style="font-size:12px;color:#d4d8e3;line-height:1.45;">${tSpan("paddle_dialog_delete_msg_fmt")}</div>
+              <div style="display:flex;justify-content:flex-end;gap:14px;font-size:13px;font-weight:700;color:var(--m3-accent-bright);">
+                <span>${tSpan("btn_cancel")}</span>
+                <span>${tSpan("btn_delete")}</span>
+              </div>
+            </div>
+            <div class="android-dialog">
+              <div style="font-size:16px;font-weight:700;">${tSpan("dialog_pick_target_currency")}</div>
+              <div style="font-size:12px;color:#cbd5e1;display:flex;flex-direction:column;gap:5px;padding:4px 0;">
+                <div>IDR — Indonesian Rupiah</div>
+                <div>USD — US Dollar</div>
+                <div>EUR — Euro · JPY — Yen</div>
+              </div>
+              <div style="display:flex;justify-content:flex-end;font-size:13px;font-weight:700;color:var(--m3-accent-bright);">
+                <span>${tSpan("btn_close")}</span>
+              </div>
+            </div>
+            <div class="android-dialog">
               <div style="font-size:16px;font-weight:700;">${tSpan("guide_title")}</div>
               <div style="font-size:12px;color:#d4d8e3;line-height:1.45;">${tSpan("guide_body")}</div>
+            </div>
+            <div class="android-dialog" style="gap:6px;">
+              <div style="font-size:12px;color:#9aa0b4;font-weight:600;">Translatable Badge Text (shown only for translation editing):</div>
+              <div><span style="font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:rgba(183,164,255,0.2);color:#d0bcff;">${tSpan("badge_new_feature")}</span></div>
             </div>
           </div>`;
       }
@@ -2379,6 +2454,33 @@
       }
       renderScreenNav();
       renderAll(true);
+
+      // First-open Changelog Modal (v1.2.1) + topbar button
+      const CHANGELOG_SEEN_KEY = "bubble_studio_changelog_seen_v121";
+      const changelogModal = document.getElementById("changelogModal");
+      function openChangelogModal() {
+        changelogModal.classList.add("open");
+      }
+      function closeChangelogModal(markSeen = true) {
+        changelogModal.classList.remove("open");
+        if (markSeen) {
+          try { localStorage.setItem(CHANGELOG_SEEN_KEY, "1"); } catch {}
+        }
+      }
+      document.getElementById("btnChangelog").addEventListener("click", openChangelogModal);
+      document.getElementById("changelogGotIt").addEventListener("click", () => closeChangelogModal(true));
+      document.getElementById("changelogCloseX").addEventListener("click", () => closeChangelogModal(true));
+      changelogModal.addEventListener("click", (e) => {
+        if (e.target === changelogModal) closeChangelogModal(true);
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && changelogModal.classList.contains("open")) closeChangelogModal(true);
+      });
+      try {
+        if (!localStorage.getItem(CHANGELOG_SEEN_KEY) && params.get("changelog") !== "0") {
+          openChangelogModal();
+        }
+      } catch {}
     })();
   </script>
 </body>
