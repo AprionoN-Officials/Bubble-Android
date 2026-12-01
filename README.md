@@ -16,7 +16,7 @@ A lightweight, privacy-first Android screen assistant for seamless in-place adap
 [![Gradle](https://img.shields.io/badge/Gradle-8.9-02303A?style=flat-square&logo=gradle&logoColor=white)](gradle/wrapper/gradle-wrapper.properties)
 [![Releases](https://img.shields.io/badge/Download-GitHub%20Releases-181717?style=flat-square&logo=github)](https://github.com/AprionoN-Officials/Bubble-Android/releases)
 [![Telegram](https://img.shields.io/badge/Telegram-Community%20Group-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/BubbleAndroid)
-[![Translate](https://img.shields.io/badge/Translate-Studio%201%3A1%20(v1.2.1)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://apriononurhakim.store/Bubble-Android/)
+[![Translate](https://img.shields.io/badge/Translate-Studio%201%3A1%20(v1.2.1)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://bubble.is-a.si/)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
 
 </div>
@@ -397,8 +397,8 @@ cd Bubble-Android
 ### Help Translate Bubble (No Coding Required!)
 Bubble v1.2.1 ships built-in with **English (`en`)**, **Indonesian (`id`)**, and **Arabic (`ar` · full RTL)**! Help bring Bubble to Japanese, Korean, Chinese, Spanish, Portuguese, French, Russian, Vietnamese, Thai, and more—no Git, Android Studio, or coding needed:
 
-1. **🌐 Translate Online (Live 1:1 v1.2.1 Android Preview):** Open **[Bubble Translation Studio (v1.2.1)](https://apriononurhakim.store/Bubble-Android/)** to translate directly in your browser on a 1:1 8-tab Bubble v1.2.1 phone mockup (with live `EN / ID / AR` & RTL preview) and export `strings.xml` in one click.
-2. **📊 Or Translate Offline in Excel / Sheets:** Download the **[Excel Translation Template (`Bubble-v1.2.1-Translation-Template.xlsx`)](https://apriononurhakim.store/Bubble-Android/Bubble-v1.2.1-Translation-Template.xlsx)**.
+1. **🌐 Translate Online (Live 1:1 v1.2.1 Android Preview):** Open **[Bubble Translation Studio (v1.2.1)](https://bubble.is-a.si/)** to translate directly in your browser on a 1:1 8-tab Bubble v1.2.1 phone mockup (with live `EN / ID / AR` & RTL preview) and export `strings.xml` in one click.
+2. **📊 Or Translate Offline in Excel / Sheets:** Download the **[Excel Translation Template (`Bubble-v1.2.1-Translation-Template.xlsx`)](https://bubble.is-a.si/Bubble-v1.2.1-Translation-Template.xlsx)**.
 3. **📤 Submit Without a Pull Request:** Attach your file via the **[🌍 Submit Translation Form](https://github.com/AprionoN-Officials/Bubble-Android/issues/new?template=03_translation_submission.yml)** — progress for every language is tracked in **[Localization Master Tracker #4](https://github.com/AprionoN-Officials/Bubble-Android/issues/4)**.
 
 ### 💬 Official Telegram Community
