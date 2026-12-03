@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bubble: Asisten Layar Android untuk Terjemahan, Teks, QRIS, dan Cari Visual</title>
-  <meta name="description" content="Bubble adalah asisten layar Android ringan tanpa root untuk terjemahan offline, pilih teks dari gambar, auto-scan QRIS, dan pencarian visual." />
+  <title>Bubble: Android Screen Assistant for Offline Translation, Text Selection, QRIS, and Visual Search</title>
+  <meta name="description" content="Bubble is a lightweight, privacy-first Android screen assistant for live offline translation, full-screen text selection, automatic QR/QRIS scanning, and visual search without root." />
   <link rel="icon" type="image/png" href="favicon.png" />
-  <meta property="og:title" content="Bubble: Asisten Layar Android" />
-  <meta property="og:description" content="Terjemahkan, salin teks, scan QRIS, dan cari visual langsung di layar Android tanpa root." />
+  <meta property="og:title" content="Bubble: Android Screen Assistant" />
+  <meta property="og:description" content="Translate, select text, scan QR/QRIS, and search visually directly on your Android screen without root." />
   <meta property="og:image" content="https://bubble.is-a.si/og-preview-bubble-1.2.png" />
   <meta property="og:url" content="https://bubble.is-a.si/" />
   <style>
@@ -82,7 +82,6 @@
       line-height: 1.18;
     }
 
-    /* Base interactive affordances (R-32, R-39) */
     a[href], button, summary, select, label[for], [role="tab"] {
       cursor: pointer;
     }
@@ -133,7 +132,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 20px;
+      gap: 16px;
     }
 
     .brand {
@@ -142,7 +141,6 @@
       gap: 10px;
       text-decoration: none;
       color: var(--ink);
-      font-family: inherit;
       font-weight: 800;
       font-size: 1.2rem;
     }
@@ -150,7 +148,7 @@
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 28px;
+      gap: 24px;
     }
 
     .nav-links a {
@@ -171,7 +169,7 @@
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
     .btn {
@@ -179,10 +177,10 @@
       align-items: center;
       justify-content: center;
       min-height: 44px;
-      padding: 10px 20px;
+      padding: 10px 18px;
       border-radius: var(--radius-btn);
       font-family: inherit;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 700;
       text-decoration: none;
       border: 1px solid transparent;
@@ -221,7 +219,7 @@
       background: var(--surface);
       color: var(--ink);
       font-family: inherit;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       font-weight: 700;
       display: inline-flex;
       align-items: center;
@@ -265,7 +263,7 @@
       margin-top: 8px;
     }
 
-    /* Identity Motif: Viewfinder Frame (from bubble-logo.svg) */
+    /* Identity Motif: Viewfinder Frame */
     .viewfinder {
       position: relative;
       padding: 16px;
@@ -337,13 +335,13 @@
     }
 
     .hero h1 {
-      font-size: clamp(2.4rem, 4.8vw, 3.85rem);
+      font-size: clamp(2.35rem, 4.6vw, 3.65rem);
       font-weight: 800;
       margin-bottom: 20px;
     }
 
     .hero-lead {
-      font-size: 1.12rem;
+      font-size: 1.1rem;
       color: var(--ink-secondary);
       max-width: 540px;
       margin-bottom: 30px;
@@ -380,7 +378,7 @@
       text-align: center;
     }
 
-    /* Section 2: Interactive Capability Switcher (Real Recordings) */
+    /* Section 2: Interactive Capability Switcher */
     .showcase-section {
       padding: 84px 0;
       border-top: 1px solid var(--border);
@@ -392,7 +390,7 @@
     }
 
     .section-header h2 {
-      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      font-size: clamp(1.85rem, 3.2vw, 2.5rem);
       margin-bottom: 12px;
     }
 
@@ -440,8 +438,7 @@
     }
 
     .cap-tab-title {
-      font-family: inherit;
-      font-size: 1.22rem;
+      font-size: 1.16rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -497,7 +494,7 @@
       text-align: center;
     }
 
-    /* Section 3: Privacy & Safe Mode (Inverted High-Contrast Band) */
+    /* Section 3: Privacy & Safe Mode */
     .privacy-band {
       background-color: var(--invert-bg);
       color: var(--invert-ink);
@@ -512,7 +509,7 @@
     }
 
     .privacy-band h2 {
-      font-size: clamp(1.85rem, 3.2vw, 2.55rem);
+      font-size: clamp(1.85rem, 3.2vw, 2.5rem);
       margin-bottom: 16px;
     }
 
@@ -605,7 +602,7 @@
       color: var(--ink);
     }
 
-    /* Section 5: Product-Specific FAQ */
+    /* Section 5: FAQ */
     .faq-section {
       padding: 40px 0 88px;
     }
@@ -633,7 +630,7 @@
       border: none;
       color: var(--ink);
       font-family: inherit;
-      font-size: 1.12rem;
+      font-size: 1.08rem;
       font-weight: 700;
       display: flex;
       align-items: center;
@@ -685,7 +682,6 @@
       text-decoration: underline;
     }
 
-    /* Reduced Motion (R-39) */
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after {
@@ -694,7 +690,6 @@
       }
     }
 
-    /* Responsive Breakpoints (R-03) */
     @media (max-width: 900px) {
       .hero-grid,
       .showcase-grid,
@@ -714,7 +709,7 @@
       }
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 780px) {
       .nav-links,
       .nav-download-desktop {
         display: none;
@@ -741,72 +736,75 @@
   </style>
 </head>
 <body>
-  <a href="#konten-utama" class="skip-link">Lewati ke konten utama</a>
+  <a href="#main-content" class="skip-link" data-i18n="skip">Skip to main content</a>
 
   <header>
     <div class="container nav-bar">
-      <a href="#konten-utama" class="brand">
-        <img src="https://raw.githubusercontent.com/AprionoN-Officials/Bubble-Android/main/docs/assets/logo/bubble-logo.svg" alt="Logo Bubble" width="34" height="34" />
+      <a href="#main-content" class="brand">
+        <img src="https://raw.githubusercontent.com/AprionoN-Officials/Bubble-Android/main/docs/assets/logo/bubble-logo.svg" alt="Bubble logo" width="34" height="34" />
         <span>Bubble</span>
       </a>
 
-      <nav class="nav-links" aria-label="Navigasi utama">
-        <a href="#kemampuan">Kemampuan</a>
-        <a href="#privasi">Privasi</a>
-        <a href="#rilis">Rilis</a>
-        <a href="#faq">FAQ</a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#capabilities" data-i18n="nav_capabilities">Capabilities</a>
+        <a href="#privacy" data-i18n="nav_privacy">Privacy</a>
+        <a href="#release" data-i18n="nav_release">Releases</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
       </nav>
 
       <div class="nav-actions">
-        <button type="button" class="btn-icon" id="themeToggle" aria-pressed="false" aria-label="Aktifkan mode gelap">
-          <span id="themeLabel">Gelap</span>
+        <button type="button" class="btn-icon" id="langToggle" aria-label="Switch language to Bahasa Indonesia">
+          ID
+        </button>
+        <button type="button" class="btn-icon" id="themeToggle" aria-pressed="false" aria-label="Enable dark mode">
+          <span id="themeLabel">Dark</span>
         </button>
         <a href="live.html" class="btn btn-secondary nav-download-desktop">
           Live 1:1
         </a>
-        <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener" class="btn btn-primary nav-download-desktop">
-          Unduh APK
+        <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener" class="btn btn-primary nav-download-desktop" data-i18n="nav_download">
+          Download APK
         </a>
-        <button type="button" class="btn-icon mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Buka menu navigasi">
+        <button type="button" class="btn-icon mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="mobileDrawer" aria-label="Open navigation menu">
           Menu
         </button>
       </div>
     </div>
 
-    <nav id="mobileDrawer" class="mobile-drawer" aria-label="Navigasi mobile">
-      <a href="#kemampuan">Kemampuan</a>
-      <a href="#privasi">Privasi</a>
-      <a href="#rilis">Rilis</a>
-      <a href="#faq">FAQ</a>
-      <a href="live.html">Buka Live 1:1 (Translation Studio)</a>
-      <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener" class="btn btn-primary">
-        Unduh APK v1.2.1
+    <nav id="mobileDrawer" class="mobile-drawer" aria-label="Mobile navigation">
+      <a href="#capabilities" data-i18n="nav_capabilities">Capabilities</a>
+      <a href="#privacy" data-i18n="nav_privacy">Privacy</a>
+      <a href="#release" data-i18n="nav_release">Releases</a>
+      <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      <a href="live.html" data-i18n="mobile_live">Open Live 1:1 (Translation Studio)</a>
+      <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="hero_cta_primary">
+        Download APK v1.2.1 (GitHub)
       </a>
     </nav>
   </header>
 
-  <main id="konten-utama">
+  <main id="main-content">
     <!-- Hero -->
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <h1>Terjemahkan, salin teks, dan scan QRIS langsung di layar Android.</h1>
-          <p class="hero-lead">
-            Bubble muncul sebagai overlay ringan di atas aplikasi apa saja. Tidak perlu screenshot manual, tidak perlu pindah aplikasi, dan bekerja offline di Android 7.0 hingga 15 tanpa root.
+          <h1 data-i18n="hero_h1">Translate, copy text, and scan QR codes directly on your Android screen.</h1>
+          <p class="hero-lead" data-i18n="hero_lead">
+            Bubble opens as a lightweight overlay above any app. No manual screenshots, no app switching, and works offline on Android 7.0 to 15 without root.
           </p>
           <div class="hero-cta-row">
-            <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener" class="btn btn-primary">
-              Unduh APK v1.2.1 (GitHub)
+            <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="hero_cta_primary">
+              Download APK v1.2.1 (GitHub)
             </a>
-            <a href="#kemampuan" class="btn btn-secondary">
-              Lihat Rekaman Asli
+            <a href="#capabilities" class="btn btn-secondary" data-i18n="hero_cta_secondary">
+              Watch Real Recordings
             </a>
           </div>
           <div class="spec-strip">
-            <span>Android 7.0 hingga 15</span>
-            <span>Tanpa Root</span>
-            <span>31 Bahasa Offline (ML Kit + Tesseract 5)</span>
-            <span>Snapshot hanya di RAM</span>
+            <span data-i18n="spec_android">Android 7.0 to 15</span>
+            <span data-i18n="spec_root">No Root</span>
+            <span data-i18n="spec_lang">31 Offline Languages (ML Kit + Tesseract 5)</span>
+            <span data-i18n="spec_ram">RAM-Only Snapshots</span>
           </div>
         </div>
 
@@ -816,7 +814,7 @@
               <div class="device-frame">
                 <img
                   src="https://raw.githubusercontent.com/AprionoN-Officials/Bubble-Android/main/docs/assets/screenshots/overlay-translation.png"
-                  alt="Tangkapan layar asli Bubble menerjemahkan teks langsung di atas aplikasi Android"
+                  alt="Real screenshot of Bubble translating text directly over an Android app"
                   width="720"
                   height="1280"
                   fetchpriority="high"
@@ -824,97 +822,69 @@
               </div>
             </div>
           </div>
-          <p class="caption">Tangkapan layar asli: terjemahan langsung menempel di posisi teks asal.</p>
+          <p class="caption" data-i18n="hero_caption">Real screenshot: translated text aligns directly over the original text.</p>
         </div>
       </div>
     </section>
 
     <!-- Interactive Real-Recording Showcase -->
-    <section id="kemampuan" class="showcase-section">
+    <section id="capabilities" class="showcase-section">
       <div class="container">
         <div class="section-header">
-          <h2>Lihat cara Bubble bekerja di layar nyata</h2>
-          <p>
-            Pilih kemampuan di bawah untuk melihat rekaman langsung dari aplikasi Bubble. Animasi bisa dijeda kapan saja ke tampilan gambar statis.
+          <h2 data-i18n="cap_h2">See Bubble working on a real screen</h2>
+          <p data-i18n="cap_sub">
+            Select a capability below to inspect real screen recordings from Bubble. You can pause the animation to a static screenshot at any time.
           </p>
         </div>
 
         <div class="showcase-grid">
-          <div class="capability-list" role="tablist" aria-label="Daftar kemampuan Bubble">
-            <button
-              type="button"
-              class="cap-tab"
-              role="tab"
-              aria-selected="true"
-              aria-controls="showcasePanel"
-              data-key="translate"
-            >
+          <div class="capability-list" role="tablist" aria-label="Bubble capabilities">
+            <button type="button" class="cap-tab" role="tab" aria-selected="true" aria-controls="showcasePanel" data-key="translate">
               <span class="cap-tab-title">
-                <span>Terjemahan Langsung di Tempat</span>
-                <span class="cap-tab-meta">Offline</span>
+                <span data-i18n="cap_t1">In-Place Live Translation</span>
+                <span class="cap-tab-meta" data-i18n="cap_m1">Offline</span>
               </span>
-              <span class="cap-tab-desc">
-                Hasil terjemahan tampil tepat di atas teks asli dengan tombol cepat Asli dan Terjemahan serta salin satu ketukan.
+              <span class="cap-tab-desc" data-i18n="cap_d1">
+                Translated text renders right over the original bounding boxes with a one-tap Original and Translated toggle plus Copy.
               </span>
             </button>
 
-            <button
-              type="button"
-              class="cap-tab"
-              role="tab"
-              aria-selected="false"
-              aria-controls="showcasePanel"
-              data-key="select"
-            >
+            <button type="button" class="cap-tab" role="tab" aria-selected="false" aria-controls="showcasePanel" data-key="select">
               <span class="cap-tab-title">
-                <span>Pilih Teks &amp; Scan QRIS Otomatis</span>
-                <span class="cap-tab-meta">OCR Hybrid</span>
+                <span data-i18n="cap_t2">Select Text &amp; Auto QR/QRIS Scan</span>
+                <span class="cap-tab-meta" data-i18n="cap_m2">Hybrid OCR</span>
               </span>
-              <span class="cap-tab-desc">
-                Salin teks dari gambar, game, atau aplikasi yang memblokir copy-paste. Kode QR termasuk QRIS Indonesia, Wi-Fi, dan URL terdeteksi otomatis.
+              <span class="cap-tab-desc" data-i18n="cap_d2">
+                Copy text from images, games, or non-selectable apps. Automatically detects QR codes including Indonesian QRIS, Wi-Fi, and URLs.
               </span>
             </button>
 
-            <button
-              type="button"
-              class="cap-tab"
-              role="tab"
-              aria-selected="false"
-              aria-controls="showcasePanel"
-              data-key="selection"
-            >
+            <button type="button" class="cap-tab" role="tab" aria-selected="false" aria-controls="showcasePanel" data-key="selection">
               <span class="cap-tab-title">
-                <span>Seleksi Area Kotak, Elips, dan Freeform</span>
-                <span class="cap-tab-meta">Auto-hide</span>
+                <span data-i18n="cap_t3">Rectangle, Ellipse, and Freeform Selection</span>
+                <span class="cap-tab-meta" data-i18n="cap_m3">Auto-hide</span>
               </span>
-              <span class="cap-tab-desc">
-                Tarik sudut bingkai di atas aplikasi aktif. Tombol kontrol otomatis menghilang saat Anda menyeret atau membaca hasil agar layar tetap lega.
+              <span class="cap-tab-desc" data-i18n="cap_d3">
+                Drag selection handles directly over the active app. Bottom controls automatically hide while dragging or reading results.
               </span>
             </button>
 
-            <button
-              type="button"
-              class="cap-tab"
-              role="tab"
-              aria-selected="false"
-              aria-controls="showcasePanel"
-              data-key="visual"
-            >
+            <button type="button" class="cap-tab" role="tab" aria-selected="false" aria-controls="showcasePanel" data-key="visual">
               <span class="cap-tab-title">
-                <span>Visual Search Multi-Mesin</span>
+                <span data-i18n="cap_t4">Multi-Engine Visual Search</span>
                 <span class="cap-tab-meta">Google Lens, Yandex, TinEye</span>
               </span>
-              <span class="cap-tab-desc">
-                Potong objek di layar lalu kirim ke Google Lens, Yandex Images, TinEye, atau menu Open With Android dengan jeda 1,8 detik yang bisa dibatalkan.
+              <span class="cap-tab-desc" data-i18n="cap_d4">
+                Crop any region and send it to Google Lens, Yandex Images, TinEye, or Android Open With, backed by a cancelable 1.8s countdown.
               </span>
             </button>
           </div>
 
           <div id="showcasePanel" class="showcase-stage" role="tabpanel">
             <div class="media-toolbar">
-              <span class="media-status" id="mediaStatus">Rekaman bergerak: Terjemahan Langsung</span>
+              <span class="media-status" id="mediaStatus">Animated preview: Live Translation</span>
               <button type="button" class="btn-icon" id="motionToggleBtn" aria-pressed="false">
-                Jeda animasi
+                Pause animation
               </button>
             </div>
 
@@ -922,18 +892,18 @@
               <img
                 id="showcaseImg"
                 src="https://raw.githubusercontent.com/AprionoN-Officials/Bubble-Android/main/docs/assets/previews/live-translation.gif"
-                alt="Rekaman asli fitur terjemahan langsung Bubble"
+                alt="Real recording of Bubble live translation"
                 width="360"
                 height="640"
                 loading="lazy"
               />
             </div>
 
-            <div id="mediaError" class="media-error" role="status">
-              Pratinjau gambar tidak dapat dimuat. Pastikan folder aset berada sejajar dengan file HTML ini.
+            <div id="mediaError" class="media-error" role="status" data-i18n="media_error">
+              Preview image failed to load. Please check your connection and try again.
             </div>
             <p class="caption" id="showcaseCaption">
-              Rekaman asli: terjemahan offline EN ke ID dan perpindahan teks Asli dan Terjemahan.
+              Real recording: EN to ID offline translation and Original/Translated toggle.
             </p>
           </div>
         </div>
@@ -941,7 +911,7 @@
     </section>
 
     <!-- Privacy & Bubble Safe Mode -->
-    <section id="privasi" class="privacy-band">
+    <section id="privacy" class="privacy-band">
       <div class="container privacy-grid">
         <div class="hero-visual">
           <div class="viewfinder">
@@ -949,7 +919,7 @@
               <div class="device-frame">
                 <img
                   src="https://raw.githubusercontent.com/AprionoN-Officials/Bubble-Android/main/docs/assets/screenshots/safe-mode-blocked.png"
-                  alt="Tangkapan layar Bubble Safe Mode menghentikan pemindaian di aplikasi sensitif"
+                  alt="Screenshot of Bubble Safe Mode blocking capture on a protected app"
                   width="720"
                   height="1280"
                   loading="lazy"
@@ -957,32 +927,32 @@
               </div>
             </div>
           </div>
-          <p class="caption" style="color: var(--invert-muted);">
-            Bubble Safe Mode aktif otomatis pada aplikasi yang dilindungi.
+          <p class="caption" style="color: var(--invert-muted);" data-i18n="priv_caption">
+            Bubble Safe Mode automatically pauses on protected apps.
           </p>
         </div>
 
         <div>
-          <h2>Privasi bawaan lewat Bubble Safe Mode</h2>
-          <p>
-            Pemindaian layar tidak pernah diunggah ke server untuk OCR maupun terjemahan. Semua proses berjalan lokal di perangkat Anda dengan pengaman berlapis untuk aplikasi keuangan.
+          <h2 data-i18n="priv_h2">Built-in privacy with Bubble Safe Mode</h2>
+          <p data-i18n="priv_lead">
+            Screen scans are never uploaded to a server for OCR or translation. Everything runs locally on your device with layered safeguards for financial apps.
           </p>
           <ul class="privacy-facts">
             <li>
-              <strong>Snapshot hanya di RAM</strong>
-              <span>Tangkapan layar sementara tidak disimpan ke galeri atau penyimpanan internal.</span>
+              <strong data-i18n="priv_f1_t">RAM-only snapshots</strong>
+              <span data-i18n="priv_f1_d">Temporary screen captures are never saved to your gallery or internal storage.</span>
             </li>
             <li>
-              <strong>Hormati FLAG_SECURE</strong>
-              <span>Melewati kolom kata sandi dan otomatis berhenti di aplikasi bank, e-wallet, dan authenticator.</span>
+              <strong data-i18n="priv_f2_t">Respects FLAG_SECURE</strong>
+              <span data-i18n="priv_f2_d">Skips password fields and automatically halts on excluded banking, e-wallet, and authenticator apps.</span>
             </li>
             <li>
-              <strong>Tanpa popup rekam layar</strong>
-              <span>Memakai Digital Assistant (Android 7 hingga 15) atau silent screenshot Android 11+ tanpa dialog MediaProjection.</span>
+              <strong data-i18n="priv_f3_t">No "Start Recording" popup</strong>
+              <span data-i18n="priv_f3_d">Uses Android Digital Assistant (Android 7 to 15) or silent screenshot on Android 11+ without MediaProjection prompts.</span>
             </li>
             <li>
-              <strong>Kontrol penuh Visual Search</strong>
-              <span>Gambar hanya dikirim keluar saat Anda sendiri memilih Google Lens, Yandex, atau TinEye.</span>
+              <strong data-i18n="priv_f4_t">Full Visual Search control</strong>
+              <span data-i18n="priv_f4_d">Cropped images only leave your device when you explicitly choose Google Lens, Yandex, or TinEye.</span>
             </li>
           </ul>
         </div>
@@ -990,38 +960,38 @@
     </section>
 
     <!-- Release & App Theme Preview -->
-    <section id="rilis" class="release-section">
+    <section id="release" class="release-section">
       <div class="container release-layout">
         <div>
-          <h2>Unduh Bubble v1.2.1 dari GitHub Releases</h2>
-          <p style="color: var(--ink-secondary); margin-top: 10px;">
-            Seluruh file APK resmi didistribusikan melalui GitHub Releases agar riwayat versi jelas dan ukuran file mudah diverifikasi sebelum dipasang.
+          <h2 data-i18n="rel_h2">Download Bubble v1.2.1 from GitHub Releases</h2>
+          <p style="color: var(--ink-secondary); margin-top: 10px;" data-i18n="rel_lead">
+            All official APK builds are published transparently on GitHub Releases so version history and SHA256 checksums are easy to verify before installing.
           </p>
           <ul class="release-list">
-            <li>Mendukung Android 7.0 hingga Android 15 (API 24 sampai 35) tanpa root.</li>
-            <li>Pemanggilan cepat via tahan Home, geser sudut (Digital Assistant), Accessibility Shortcut, atau Quick Settings Tile.</li>
-            <li>Unduh paket bahasa offline sesuai kebutuhan dan dukungan model custom Tesseract 5.</li>
+            <li data-i18n="rel_b1">Supports Android 7.0 through Android 15 (API 24 to 35) without root.</li>
+            <li data-i18n="rel_b2">Summon quickly via hold Home, corner swipe (Digital Assistant), Accessibility Shortcut, or Quick Settings Tile.</li>
+            <li data-i18n="rel_b3">Download compact offline language packs on demand plus optional custom Tesseract 5 and PaddleOCR models.</li>
           </ul>
           <div class="hero-cta-row" style="margin-bottom: 0;">
-            <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener" class="btn btn-primary">
-              Buka Halaman Rilis APK
+            <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="rel_cta_primary">
+              Open APK Releases Page
             </a>
-            <a href="https://github.com/AprionoN-Officials/Bubble-Android" target="_blank" rel="noopener" class="btn btn-secondary">
-              Lihat Kode Sumber
+            <a href="https://github.com/AprionoN-Officials/Bubble-Android" target="_blank" rel="noopener" class="btn btn-secondary" data-i18n="rel_cta_secondary">
+              View Source Code
             </a>
           </div>
         </div>
 
         <div class="app-preview-box">
-          <div class="segmented" role="group" aria-label="Pilih pratinjau tema aplikasi">
-            <button type="button" id="appLightBtn" aria-pressed="true">Tampilan Terang</button>
-            <button type="button" id="appDarkBtn" aria-pressed="false">Tampilan Gelap</button>
+          <div class="segmented" role="group" aria-label="Choose app theme preview">
+            <button type="button" id="appLightBtn" aria-pressed="true" data-i18n="app_light">Light Theme</button>
+            <button type="button" id="appDarkBtn" aria-pressed="false" data-i18n="app_dark">Dark Theme</button>
           </div>
           <div class="device-frame" style="max-width: 248px;">
             <img
               id="appThemeImg"
               src="https://raw.githubusercontent.com/AprionoN-Officials/Bubble-Android/main/docs/assets/screenshots/dashboard-light.png"
-              alt="Tampilan dashboard aplikasi Bubble dalam mode terang"
+              alt="Bubble app dashboard in light mode"
               width="720"
               height="1280"
               loading="lazy"
@@ -1031,44 +1001,44 @@
       </div>
     </section>
 
-    <!-- Product-Specific FAQ -->
+    <!-- FAQ -->
     <section id="faq" class="faq-section">
       <div class="container faq-grid">
         <div>
-          <h2>Pertanyaan yang sering muncul</h2>
-          <p style="color: var(--ink-secondary); margin-top: 10px;">
-            Jawaban singkat seputar izin Android, privasi layar, dan mode offline di Bubble.
+          <h2 data-i18n="faq_h2">Frequently asked questions</h2>
+          <p style="color: var(--ink-secondary); margin-top: 10px;" data-i18n="faq_sub">
+            Short answers covering Android permissions, screen privacy, and offline translation in Bubble.
           </p>
         </div>
 
         <div class="faq-list">
           <div class="faq-item">
             <button type="button" class="faq-trigger" aria-expanded="true" aria-controls="faq1">
-              <span>Apakah Bubble memerlukan akses Root?</span>
+              <span data-i18n="faq_q1">Does Bubble require Root access?</span>
               <span aria-hidden="true">-</span>
             </button>
-            <div id="faq1" class="faq-panel">
-              Tidak. Bubble berjalan di perangkat Android standar (Android 7.0 sampai 15) menggunakan layanan Digital Assistant bawaan Android atau Accessibility Service.
+            <div id="faq1" class="faq-panel" data-i18n="faq_a1">
+              No. Bubble works on standard non-rooted Android devices (Android 7.0 to 15) using Android's built-in Digital Assistant or Accessibility Service.
             </div>
           </div>
 
           <div class="faq-item">
             <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq2">
-              <span>Kenapa tidak muncul popup "Mulai Merekam" saat dipakai?</span>
+              <span data-i18n="faq_q2">Why is there no "Start Recording" popup when scanning?</span>
               <span aria-hidden="true">+</span>
             </button>
-            <div id="faq2" class="faq-panel" hidden>
-              Di mode Default Digital Assistant (VoiceInteractionService) dan silent screenshot Android 11+, Bubble mengambil tampilan layar lewat jalur resmi sistem tanpa memicu dialog MediaProjection.
+            <div id="faq2" class="faq-panel" hidden data-i18n="faq_a2">
+              In Default Digital Assistant mode (VoiceInteractionService) and Android 11+ silent screenshot mode, Bubble captures the current screen through official system APIs without triggering MediaProjection dialogs.
             </div>
           </div>
 
           <div class="faq-item">
             <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq3">
-              <span>Apakah terjemahan bisa dipakai tanpa koneksi internet?</span>
+              <span data-i18n="faq_q3">Can translation work without an internet connection?</span>
               <span aria-hidden="true">+</span>
             </button>
-            <div id="faq3" class="faq-panel" hidden>
-              Bisa. Setelah Anda mengunduh paket bahasa yang dibutuhkan di Language Manager (tersedia 31 bahasa ML Kit), proses OCR dan terjemahan berjalan sepenuhnya offline di perangkat.
+            <div id="faq3" class="faq-panel" hidden data-i18n="faq_a3">
+              Yes. Once you download the language packs you need inside Language Manager (31 ML Kit languages available), both OCR and translation run completely offline on your device.
             </div>
           </div>
         </div>
@@ -1083,43 +1053,331 @@
         <a href="live.html">Live 1:1 Studio</a>
         <a href="https://github.com/AprionoN-Officials/Bubble-Android" target="_blank" rel="noopener">GitHub</a>
         <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener">Releases</a>
-        <a href="#privasi">Privasi</a>
+        <a href="#privacy" data-i18n="nav_privacy">Privacy</a>
       </div>
     </div>
   </footer>
 
   <script>
-    // 1. Light / Dark Website Theme Toggle (R-21, R-34)
+    const ASSET_BASE = "https://raw.githubusercontent.com/AprionoN-Officials/Bubble-Android/main/docs/assets";
+
+    const translations = {
+      en: {
+        page_title: "Bubble: Android Screen Assistant for Offline Translation, Text Selection, QRIS, and Visual Search",
+        skip: "Skip to main content",
+        nav_capabilities: "Capabilities",
+        nav_privacy: "Privacy",
+        nav_release: "Releases",
+        nav_faq: "FAQ",
+        nav_download: "Download APK",
+        mobile_live: "Open Live 1:1 (Translation Studio)",
+        menu_open: "Menu",
+        menu_close: "Close",
+        theme_dark: "Dark",
+        theme_light: "Light",
+        hero_h1: "Translate, copy text, and scan QR codes directly on your Android screen.",
+        hero_lead: "Bubble opens as a lightweight overlay above any app. No manual screenshots, no app switching, and works offline on Android 7.0 to 15 without root.",
+        hero_cta_primary: "Download APK v1.2.1 (GitHub)",
+        hero_cta_secondary: "Watch Real Recordings",
+        spec_android: "Android 7.0 to 15",
+        spec_root: "No Root",
+        spec_lang: "31 Offline Languages (ML Kit + Tesseract 5)",
+        spec_ram: "RAM-Only Snapshots",
+        hero_caption: "Real screenshot: translated text aligns directly over the original text.",
+        cap_h2: "See Bubble working on a real screen",
+        cap_sub: "Select a capability below to inspect real screen recordings from Bubble. You can pause the animation to a static screenshot at any time.",
+        cap_t1: "In-Place Live Translation",
+        cap_m1: "Offline",
+        cap_d1: "Translated text renders right over the original bounding boxes with a one-tap Original and Translated toggle plus Copy.",
+        cap_t2: "Select Text & Auto QR/QRIS Scan",
+        cap_m2: "Hybrid OCR",
+        cap_d2: "Copy text from images, games, or non-selectable apps. Automatically detects QR codes including Indonesian QRIS, Wi-Fi, and URLs.",
+        cap_t3: "Rectangle, Ellipse, and Freeform Selection",
+        cap_m3: "Auto-hide",
+        cap_d3: "Drag selection handles directly over the active app. Bottom controls automatically hide while dragging or reading results.",
+        cap_t4: "Multi-Engine Visual Search",
+        cap_d4: "Crop any region and send it to Google Lens, Yandex Images, TinEye, or Android Open With, backed by a cancelable 1.8s countdown.",
+        media_loading: "Loading ",
+        media_gif_prefix: "Animated preview: ",
+        media_still_prefix: "Static screenshot: ",
+        media_error: "Preview image failed to load. Please check your connection and try again.",
+        media_failed: "Failed to load preview",
+        btn_pause: "Pause animation",
+        btn_play: "Play animation",
+        priv_caption: "Bubble Safe Mode automatically pauses on protected apps.",
+        priv_h2: "Built-in privacy with Bubble Safe Mode",
+        priv_lead: "Screen scans are never uploaded to a server for OCR or translation. Everything runs locally on your device with layered safeguards for financial apps.",
+        priv_f1_t: "RAM-only snapshots",
+        priv_f1_d: "Temporary screen captures are never saved to your gallery or internal storage.",
+        priv_f2_t: "Respects FLAG_SECURE",
+        priv_f2_d: "Skips password fields and automatically halts on excluded banking, e-wallet, and authenticator apps.",
+        priv_f3_t: 'No "Start Recording" popup',
+        priv_f3_d: "Uses Android Digital Assistant (Android 7 to 15) or silent screenshot on Android 11+ without MediaProjection prompts.",
+        priv_f4_t: "Full Visual Search control",
+        priv_f4_d: "Cropped images only leave your device when you explicitly choose Google Lens, Yandex, or TinEye.",
+        rel_h2: "Download Bubble v1.2.1 from GitHub Releases",
+        rel_lead: "All official APK builds are published transparently on GitHub Releases so version history and SHA256 checksums are easy to verify before installing.",
+        rel_b1: "Supports Android 7.0 through Android 15 (API 24 to 35) without root.",
+        rel_b2: "Summon quickly via hold Home, corner swipe (Digital Assistant), Accessibility Shortcut, or Quick Settings Tile.",
+        rel_b3: "Download compact offline language packs on demand plus optional custom Tesseract 5 and PaddleOCR models.",
+        rel_cta_primary: "Open APK Releases Page",
+        rel_cta_secondary: "View Source Code",
+        app_light: "Light Theme",
+        app_dark: "Dark Theme",
+        faq_h2: "Frequently asked questions",
+        faq_sub: "Short answers covering Android permissions, screen privacy, and offline translation in Bubble.",
+        faq_q1: "Does Bubble require Root access?",
+        faq_a1: "No. Bubble works on standard non-rooted Android devices (Android 7.0 to 15) using Android's built-in Digital Assistant or Accessibility Service.",
+        faq_q2: 'Why is there no "Start Recording" popup when scanning?',
+        faq_a2: "In Default Digital Assistant mode (VoiceInteractionService) and Android 11+ silent screenshot mode, Bubble captures the current screen through official system APIs without triggering MediaProjection dialogs.",
+        faq_q3: "Can translation work without an internet connection?",
+        faq_a3: "Yes. Once you download the language packs you need inside Language Manager (31 ML Kit languages available), both OCR and translation run completely offline on your device.",
+        caps: {
+          translate: {
+            label: "Live Translation",
+            caption: "Real recording: EN to ID offline translation and Original/Translated toggle."
+          },
+          select: {
+            label: "Select Text & QRIS",
+            caption: "Real recording: detecting text blocks and QR codes directly over any app."
+          },
+          selection: {
+            label: "Screen Selection",
+            caption: "Real recording: dragging selection handles with auto-hiding controls."
+          },
+          visual: {
+            label: "Visual Search",
+            caption: "Real recording: cropping an on-screen region and sending it to Google Lens or another engine."
+          }
+        }
+      },
+      id: {
+        page_title: "Bubble: Asisten Layar Android untuk Terjemahan, Teks, QRIS, dan Cari Visual",
+        skip: "Lewati ke konten utama",
+        nav_capabilities: "Kemampuan",
+        nav_privacy: "Privasi",
+        nav_release: "Rilis",
+        nav_faq: "FAQ",
+        nav_download: "Unduh APK",
+        mobile_live: "Buka Live 1:1 (Translation Studio)",
+        menu_open: "Menu",
+        menu_close: "Tutup",
+        theme_dark: "Gelap",
+        theme_light: "Terang",
+        hero_h1: "Terjemahkan, salin teks, dan scan QRIS langsung di layar Android.",
+        hero_lead: "Bubble muncul sebagai overlay ringan di atas aplikasi apa saja. Tidak perlu screenshot manual, tidak perlu pindah aplikasi, dan bekerja offline di Android 7.0 hingga 15 tanpa root.",
+        hero_cta_primary: "Unduh APK v1.2.1 (GitHub)",
+        hero_cta_secondary: "Lihat Rekaman Asli",
+        spec_android: "Android 7.0 hingga 15",
+        spec_root: "Tanpa Root",
+        spec_lang: "31 Bahasa Offline (ML Kit + Tesseract 5)",
+        spec_ram: "Snapshot hanya di RAM",
+        hero_caption: "Tangkapan layar asli: terjemahan langsung menempel di posisi teks asal.",
+        cap_h2: "Lihat cara Bubble bekerja di layar nyata",
+        cap_sub: "Pilih kemampuan di bawah untuk melihat rekaman langsung dari aplikasi Bubble. Animasi bisa dijeda kapan saja ke tampilan gambar statis.",
+        cap_t1: "Terjemahan Langsung di Tempat",
+        cap_m1: "Offline",
+        cap_d1: "Hasil terjemahan tampil tepat di atas teks asli dengan tombol cepat Asli dan Terjemahan serta salin satu ketukan.",
+        cap_t2: "Pilih Teks & Scan QRIS Otomatis",
+        cap_m2: "OCR Hybrid",
+        cap_d2: "Salin teks dari gambar, game, atau aplikasi yang memblokir copy-paste. Kode QR termasuk QRIS Indonesia, Wi-Fi, dan URL terdeteksi otomatis.",
+        cap_t3: "Seleksi Area Kotak, Elips, dan Freeform",
+        cap_m3: "Auto-hide",
+        cap_d3: "Tarik sudut bingkai di atas aplikasi aktif. Tombol kontrol otomatis menghilang saat Anda menyeret atau membaca hasil agar layar tetap lega.",
+        cap_t4: "Visual Search Multi-Mesin",
+        cap_d4: "Potong objek di layar lalu kirim ke Google Lens, Yandex Images, TinEye, atau menu Open With Android dengan jeda 1,8 detik yang bisa dibatalkan.",
+        media_loading: "Memuat ",
+        media_gif_prefix: "Rekaman bergerak: ",
+        media_still_prefix: "Gambar statis: ",
+        media_error: "Pratinjau gambar tidak dapat dimuat. Pastikan koneksi internet aktif lalu coba lagi.",
+        media_failed: "Gagal memuat pratinjau",
+        btn_pause: "Jeda animasi",
+        btn_play: "Putar animasi",
+        priv_caption: "Bubble Safe Mode aktif otomatis pada aplikasi yang dilindungi.",
+        priv_h2: "Privasi bawaan lewat Bubble Safe Mode",
+        priv_lead: "Pemindaian layar tidak pernah diunggah ke server untuk OCR maupun terjemahan. Semua proses berjalan lokal di perangkat Anda dengan pengaman berlapis untuk aplikasi keuangan.",
+        priv_f1_t: "Snapshot hanya di RAM",
+        priv_f1_d: "Tangkapan layar sementara tidak disimpan ke galeri atau penyimpanan internal.",
+        priv_f2_t: "Hormati FLAG_SECURE",
+        priv_f2_d: "Melewati kolom kata sandi dan otomatis berhenti di aplikasi bank, e-wallet, dan authenticator.",
+        priv_f3_t: "Tanpa popup rekam layar",
+        priv_f3_d: "Memakai Digital Assistant (Android 7 hingga 15) atau silent screenshot Android 11+ tanpa dialog MediaProjection.",
+        priv_f4_t: "Kontrol penuh Visual Search",
+        priv_f4_d: "Gambar hanya dikirim keluar saat Anda sendiri memilih Google Lens, Yandex, atau TinEye.",
+        rel_h2: "Unduh Bubble v1.2.1 dari GitHub Releases",
+        rel_lead: "Seluruh file APK resmi didistribusikan melalui GitHub Releases agar riwayat versi dan checksum SHA256 mudah diverifikasi sebelum dipasang.",
+        rel_b1: "Mendukung Android 7.0 hingga Android 15 (API 24 sampai 35) tanpa root.",
+        rel_b2: "Pemanggilan cepat via tahan Home, geser sudut (Digital Assistant), Accessibility Shortcut, atau Quick Settings Tile.",
+        rel_b3: "Unduh paket bahasa offline sesuai kebutuhan plus dukungan model custom Tesseract 5 dan PaddleOCR.",
+        rel_cta_primary: "Buka Halaman Rilis APK",
+        rel_cta_secondary: "Lihat Kode Sumber",
+        app_light: "Tampilan Terang",
+        app_dark: "Tampilan Gelap",
+        faq_h2: "Pertanyaan yang sering muncul",
+        faq_sub: "Jawaban singkat seputar izin Android, privasi layar, dan mode offline di Bubble.",
+        faq_q1: "Apakah Bubble memerlukan akses Root?",
+        faq_a1: "Tidak. Bubble berjalan di perangkat Android standar (Android 7.0 sampai 15) menggunakan layanan Digital Assistant bawaan Android atau Accessibility Service.",
+        faq_q2: 'Kenapa tidak muncul popup "Mulai Merekam" saat dipakai?',
+        faq_a2: "Di mode Default Digital Assistant (VoiceInteractionService) dan silent screenshot Android 11+, Bubble mengambil tampilan layar lewat jalur resmi sistem tanpa memicu dialog MediaProjection.",
+        faq_q3: "Apakah terjemahan bisa dipakai tanpa koneksi internet?",
+        faq_a3: "Bisa. Setelah Anda mengunduh paket bahasa yang dibutuhkan di Language Manager (tersedia 31 bahasa ML Kit), proses OCR dan terjemahan berjalan sepenuhnya offline di perangkat.",
+        caps: {
+          translate: {
+            label: "Terjemahan Langsung",
+            caption: "Rekaman asli: terjemahan offline EN ke ID dan perpindahan teks Asli dan Terjemahan."
+          },
+          select: {
+            label: "Pilih Teks & Scan QRIS",
+            caption: "Rekaman asli: deteksi blok teks dan kode QR langsung di atas layar aplikasi."
+          },
+          selection: {
+            label: "Seleksi Area Layar",
+            caption: "Rekaman asli: menggeser sudut seleksi dengan tombol kontrol yang otomatis tersembunyi."
+          },
+          visual: {
+            label: "Visual Search Multi-Mesin",
+            caption: "Rekaman asli: memotong area gambar dan mengirimkannya ke Google Lens atau mesin lain."
+          }
+        }
+      }
+    };
+
+    const capabilityAssets = {
+      translate: {
+        gif: ASSET_BASE + "/previews/live-translation.gif",
+        still: ASSET_BASE + "/screenshots/overlay-translation.png",
+        gifSize: [360, 640],
+        stillSize: [720, 1280]
+      },
+      select: {
+        gif: ASSET_BASE + "/previews/smart-text-detection.gif",
+        still: ASSET_BASE + "/screenshots/overlay-select-text.png",
+        gifSize: [360, 640],
+        stillSize: [720, 1280]
+      },
+      selection: {
+        gif: ASSET_BASE + "/previews/screen-selection.gif",
+        still: ASSET_BASE + "/screenshots/overlay-translation.png",
+        gifSize: [360, 640],
+        stillSize: [720, 1280]
+      },
+      visual: {
+        gif: ASSET_BASE + "/previews/visual-search.gif",
+        still: ASSET_BASE + "/screenshots/overlay-visual-search.png",
+        gifSize: [360, 640],
+        stillSize: [720, 1280]
+      }
+    };
+
     const root = document.documentElement;
+    const langToggle = document.getElementById("langToggle");
     const themeToggle = document.getElementById("themeToggle");
     const themeLabel = document.getElementById("themeLabel");
+    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    const capTabs = document.querySelectorAll(".cap-tab");
+    const showcaseImg = document.getElementById("showcaseImg");
+    const showcaseCaption = document.getElementById("showcaseCaption");
+    const mediaStatus = document.getElementById("mediaStatus");
+    const mediaError = document.getElementById("mediaError");
+    const motionToggleBtn = document.getElementById("motionToggleBtn");
+    const appLightBtn = document.getElementById("appLightBtn");
+    const appDarkBtn = document.getElementById("appDarkBtn");
+    const appThemeImg = document.getElementById("appThemeImg");
+
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let isPaused = prefersReducedMotion;
+    let activeKey = "translate";
+    let currentLang = "en";
+
+    try {
+      const savedLang = localStorage.getItem("bubble_site_lang");
+      if (savedLang === "en" || savedLang === "id") {
+        currentLang = savedLang;
+      }
+    } catch (_) {}
+
+    function t() {
+      return translations[currentLang];
+    }
 
     function applyTheme(theme) {
       root.setAttribute("data-theme", theme);
       const isDark = theme === "dark";
       themeToggle.setAttribute("aria-pressed", String(isDark));
-      themeToggle.setAttribute("aria-label", isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap");
-      themeLabel.textContent = isDark ? "Terang" : "Gelap";
+      themeLabel.textContent = isDark ? t().theme_light : t().theme_dark;
+      themeToggle.setAttribute(
+        "aria-label",
+        currentLang === "en"
+          ? (isDark ? "Enable light mode" : "Enable dark mode")
+          : (isDark ? "Aktifkan mode terang" : "Aktifkan mode gelap")
+      );
     }
+
+    function setDrawer(open) {
+      mobileDrawer.classList.toggle("open", open);
+      mobileMenuBtn.setAttribute("aria-expanded", String(open));
+      mobileMenuBtn.textContent = open ? t().menu_close : t().menu_open;
+    }
+
+    function updateShowcase() {
+      const asset = capabilityAssets[activeKey];
+      const copy = t().caps[activeKey];
+      const src = isPaused ? asset.still : asset.gif;
+      const [w, h] = isPaused ? asset.stillSize : asset.gifSize;
+
+      mediaError.style.display = "none";
+      showcaseImg.style.display = "block";
+      mediaStatus.textContent = t().media_loading + copy.label + "...";
+
+      showcaseImg.width = w;
+      showcaseImg.height = h;
+      showcaseImg.alt = copy.caption;
+      showcaseImg.src = src;
+      showcaseCaption.textContent = copy.caption;
+
+      motionToggleBtn.setAttribute("aria-pressed", String(isPaused));
+      motionToggleBtn.textContent = isPaused ? t().btn_play : t().btn_pause;
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      root.setAttribute("lang", lang);
+      document.title = t().page_title;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (t()[key] !== undefined) {
+          el.textContent = t()[key];
+        }
+      });
+
+      langToggle.textContent = lang === "en" ? "ID" : "EN";
+      langToggle.setAttribute(
+        "aria-label",
+        lang === "en" ? "Switch language to Bahasa Indonesia" : "Ganti bahasa ke English"
+      );
+
+      applyTheme(root.getAttribute("data-theme") || "light");
+      setDrawer(mobileDrawer.classList.contains("open"));
+      updateShowcase();
+
+      try {
+        localStorage.setItem("bubble_site_lang", lang);
+      } catch (_) {}
+    }
+
+    langToggle.addEventListener("click", () => {
+      applyLanguage(currentLang === "en" ? "id" : "en");
+    });
 
     themeToggle.addEventListener("click", () => {
       const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
       applyTheme(next);
     });
 
-    // 2. Mobile Navigation Drawer (R-03, R-26, R-32)
-    const mobileMenuBtn = document.getElementById("mobileMenuBtn");
-    const mobileDrawer = document.getElementById("mobileDrawer");
-
-    function setDrawer(open) {
-      mobileDrawer.classList.toggle("open", open);
-      mobileMenuBtn.setAttribute("aria-expanded", String(open));
-      mobileMenuBtn.textContent = open ? "Tutup" : "Menu";
-    }
-
     mobileMenuBtn.addEventListener("click", () => {
-      const isOpen = mobileDrawer.classList.contains("open");
-      setDrawer(!isOpen);
+      setDrawer(!mobileDrawer.classList.contains("open"));
     });
 
     mobileDrawer.querySelectorAll("a").forEach((link) => {
@@ -1133,92 +1391,20 @@
       }
     });
 
-    // 3. Interactive Real-Recording Showcase with Pause Control (R-27, R-39)
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let isPaused = prefersReducedMotion;
-    let activeKey = "translate";
-
-    const ASSET_BASE = "https://raw.githubusercontent.com/AprionoN-Officials/Bubble-Android/main/docs/assets";
-
-    const capabilities = {
-      translate: {
-        label: "Terjemahan Langsung",
-        gif: ASSET_BASE + "/previews/live-translation.gif",
-        still: ASSET_BASE + "/screenshots/overlay-translation.png",
-        gifSize: [360, 640],
-        stillSize: [720, 1280],
-        alt: "Rekaman asli fitur terjemahan langsung Bubble",
-        caption: "Rekaman asli: terjemahan offline EN ke ID dan perpindahan teks Asli dan Terjemahan."
-      },
-      select: {
-        label: "Pilih Teks & Scan QRIS",
-        gif: ASSET_BASE + "/previews/smart-text-detection.gif",
-        still: ASSET_BASE + "/screenshots/overlay-select-text.png",
-        gifSize: [360, 640],
-        stillSize: [720, 1280],
-        alt: "Rekaman asli fitur pilih teks dari layar di Bubble",
-        caption: "Rekaman asli: deteksi blok teks dan kode QR langsung di atas layar aplikasi."
-      },
-      selection: {
-        label: "Seleksi Area Layar",
-        gif: ASSET_BASE + "/previews/screen-selection.gif",
-        still: ASSET_BASE + "/screenshots/overlay-translation.png",
-        gifSize: [360, 640],
-        stillSize: [720, 1280],
-        alt: "Rekaman asli penyesuaian bingkai seleksi area di Bubble",
-        caption: "Rekaman asli: menggeser sudut seleksi dengan tombol kontrol yang otomatis tersembunyi."
-      },
-      visual: {
-        label: "Visual Search Multi-Mesin",
-        gif: ASSET_BASE + "/previews/visual-search.gif",
-        still: ASSET_BASE + "/screenshots/overlay-visual-search.png",
-        gifSize: [360, 640],
-        stillSize: [720, 1280],
-        alt: "Rekaman asli pencarian visual di Bubble",
-        caption: "Rekaman asli: memotong area gambar dan mengirimkannya ke Google Lens atau mesin lain."
-      }
-    };
-
-    const capTabs = document.querySelectorAll(".cap-tab");
-    const showcaseImg = document.getElementById("showcaseImg");
-    const showcaseCaption = document.getElementById("showcaseCaption");
-    const mediaStatus = document.getElementById("mediaStatus");
-    const mediaError = document.getElementById("mediaError");
-    const motionToggleBtn = document.getElementById("motionToggleBtn");
-
-    function updateShowcase() {
-      const item = capabilities[activeKey];
-      const src = isPaused ? item.still : item.gif;
-      const [w, h] = isPaused ? item.stillSize : item.gifSize;
-
-      mediaError.style.display = "none";
-      showcaseImg.style.display = "block";
-      mediaStatus.textContent = "Memuat " + item.label + "...";
-
-      showcaseImg.width = w;
-      showcaseImg.height = h;
-      showcaseImg.alt = item.alt;
-      showcaseImg.src = src;
-      showcaseCaption.textContent = item.caption;
-
-      motionToggleBtn.setAttribute("aria-pressed", String(isPaused));
-      motionToggleBtn.textContent = isPaused ? "Putar animasi" : "Jeda animasi";
-    }
-
     showcaseImg.addEventListener("load", () => {
-      const item = capabilities[activeKey];
-      mediaStatus.textContent = (isPaused ? "Gambar statis: " : "Rekaman bergerak: ") + item.label;
+      const copy = t().caps[activeKey];
+      mediaStatus.textContent = (isPaused ? t().media_still_prefix : t().media_gif_prefix) + copy.label;
     });
 
     showcaseImg.addEventListener("error", () => {
       showcaseImg.style.display = "none";
       mediaError.style.display = "block";
-      mediaStatus.textContent = "Gagal memuat pratinjau";
+      mediaStatus.textContent = t().media_failed;
     });
 
     capTabs.forEach((tab) => {
       tab.addEventListener("click", () => {
-        capTabs.forEach((t) => t.setAttribute("aria-selected", "false"));
+        capTabs.forEach((item) => item.setAttribute("aria-selected", "false"));
         tab.setAttribute("aria-selected", "true");
         activeKey = tab.dataset.key;
         updateShowcase();
@@ -1230,26 +1416,24 @@
       updateShowcase();
     });
 
-    // 4. App Dashboard Light/Dark Preview Switcher
-    const appLightBtn = document.getElementById("appLightBtn");
-    const appDarkBtn = document.getElementById("appDarkBtn");
-    const appThemeImg = document.getElementById("appThemeImg");
-
     appLightBtn.addEventListener("click", () => {
       appLightBtn.setAttribute("aria-pressed", "true");
       appDarkBtn.setAttribute("aria-pressed", "false");
       appThemeImg.src = ASSET_BASE + "/screenshots/dashboard-light.png";
-      appThemeImg.alt = "Tampilan dashboard aplikasi Bubble dalam mode terang";
+      appThemeImg.alt = currentLang === "en"
+        ? "Bubble app dashboard in light mode"
+        : "Tampilan dashboard aplikasi Bubble dalam mode terang";
     });
 
     appDarkBtn.addEventListener("click", () => {
       appDarkBtn.setAttribute("aria-pressed", "true");
       appLightBtn.setAttribute("aria-pressed", "false");
       appThemeImg.src = ASSET_BASE + "/screenshots/dashboard-dark.png";
-      appThemeImg.alt = "Tampilan dashboard aplikasi Bubble dalam mode gelap";
+      appThemeImg.alt = currentLang === "en"
+        ? "Bubble app dashboard in dark mode"
+        : "Tampilan dashboard aplikasi Bubble dalam mode gelap";
     });
 
-    // 5. FAQ Accordion (R-26, R-28, R-32)
     document.querySelectorAll(".faq-trigger").forEach((btn) => {
       btn.addEventListener("click", () => {
         const expanded = btn.getAttribute("aria-expanded") === "true";
@@ -1260,7 +1444,7 @@
       });
     });
 
-    updateShowcase();
+    applyLanguage(currentLang);
   </script>
 </body>
 </html>
