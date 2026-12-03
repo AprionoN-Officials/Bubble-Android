@@ -11,7 +11,7 @@ body:
         No coding, Git, or Pull Request is required — each language submission gets its own clean review ticket linked under our Master Localization Tracker (**#4**).
 
         **Quick Tools (100% Free & Beginner-Friendly):**
-        - 🌐 **[Bubble Translation Studio (Live 1:1 v1.2.1 Previewer)](https://bubble.is-a.si/)** — Translate directly in your browser with a live 1:1 Android mockup (8 tabs + RTL preview) and export `strings.xml` in one click.
+        - 🌐 **[Bubble Translation Studio (Live 1:1 v1.2.1 Previewer)](https://bubble.is-a.si/live.html)** — Translate directly in your browser with a live 1:1 Android mockup (8 tabs + RTL preview) and export `strings.xml` in one click.
         - 📊 **[Excel Translation Template (.xlsx)](https://bubble.is-a.si/Bubble-v1.2.1-Translation-Template.xlsx)** — Translate offline in Excel / Google Sheets and attach the `.xlsx` file here.
 
   - type: input
