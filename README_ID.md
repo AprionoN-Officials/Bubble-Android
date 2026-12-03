@@ -16,7 +16,7 @@ Asisten layar Android yang ringan dan mengutamakan privasi untuk penerjemahan la
 [![Gradle](https://img.shields.io/badge/Gradle-8.9-02303A?style=flat-square&logo=gradle&logoColor=white)](gradle/wrapper/gradle-wrapper.properties)
 [![Rilis](https://img.shields.io/badge/Unduh-GitHub%20Releases-181717?style=flat-square&logo=github)](https://github.com/AprionoN-Officials/Bubble-Android/releases)
 [![Telegram](https://img.shields.io/badge/Telegram-Grup%20Komunitas-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/BubbleAndroid)
-[![Terjemahkan](https://img.shields.io/badge/Terjemahkan-Studio%201%3A1%20(v1.2.1)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://bubble.is-a.si/)
+[![Terjemahkan](https://img.shields.io/badge/Terjemahkan-Studio%201%3A1%20(v1.2.1)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://bubble.is-a.si/live.html)
 [![Lisensi: GPL v3](https://img.shields.io/badge/Lisensi-GPLv3-blue?style=flat-square)](LICENSE)
 
 </div>
@@ -397,7 +397,7 @@ cd Bubble-Android
 ### Bantu Saya Menerjemahkan Bubble (Tanpa Coding!)
 Bubble v1.2.1 kini hadir bawaan dalam **Bahasa Inggris (`en`)**, **Bahasa Indonesia (`id`)**, dan **Bahasa Arab (`ar` · RTL penuh)**! Anda bisa ikut membantu menerjemahkan Bubble ke bahasa Jepang, Korea, Mandarin, Spanyol, Portugis, Prancis, Rusia, Vietnam, Thailand, dan lainnya — tanpa perlu Git, Android Studio, atau keahlian coding:
 
-1. **🌐 Terjemahkan Langsung di Browser (Pratinjau 1:1 v1.2.1):** Buka **[Bubble Translation Studio (v1.2.1)](https://bubble.is-a.si/)** untuk menerjemahkan sambil melihat simulasi aplikasi Bubble v1.2.1 (8 tab + dukungan `EN / ID / AR` RTL) secara 1:1 dan ekspor `strings.xml` dalam sekali klik.
+1. **🌐 Terjemahkan Langsung di Browser (Pratinjau 1:1 v1.2.1):** Buka **[Bubble Translation Studio (v1.2.1)](https://bubble.is-a.si/live.html)** untuk menerjemahkan sambil melihat simulasi aplikasi Bubble v1.2.1 (8 tab + dukungan `EN / ID / AR` RTL) secara 1:1 dan ekspor `strings.xml` dalam sekali klik.
 2. **📊 Atau Terjemahkan Offline via Excel / Sheets:** Unduh **[Template Excel (`Bubble-v1.2.1-Translation-Template.xlsx`)](https://bubble.is-a.si/Bubble-v1.2.1-Translation-Template.xlsx)**.
 3. **📤 Kirim Tanpa Pull Request:** Unggah hasil terjemahan Anda melalui **[🌍 Formulir Submit Translation](https://github.com/AprionoN-Officials/Bubble-Android/issues/new?template=03_translation_submission.yml)** — status seluruh bahasa dipantau di **[Master Tracker Lokalisasi #4](https://github.com/AprionoN-Officials/Bubble-Android/issues/4)**.
 
