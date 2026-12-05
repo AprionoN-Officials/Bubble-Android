@@ -1,0 +1,186 @@
+<Window x:Class="BubbleDesktop.Views.SelectionOverlay"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Bubble Screen Selection"
+        WindowStyle="None"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        Topmost="True"
+        Cursor="Cross"
+        Background="#000000"
+        KeyDown="Window_KeyDown">
+    <Window.Resources>
+        <Style x:Key="OverlayToolbarBtn" TargetType="Button">
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="Margin" Value="4,0,0,0" />
+            <Setter Property="Background" Value="#26FFFFFF" />
+            <Setter Property="Foreground" Value="#F9FAFB" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#42FFFFFF" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="OverlayPrimaryBtn" TargetType="Button" BasedOn="{StaticResource OverlayToolbarBtn}">
+            <Setter Property="Background" Value="{DynamicResource ColorPrimary}" />
+            <Setter Property="Foreground" Value="{DynamicResource ColorOnPrimary}" />
+        </Style>
+
+        <Style x:Key="OverlayCancelBtn" TargetType="Button" BasedOn="{StaticResource OverlayToolbarBtn}">
+            <Setter Property="Background" Value="#4DF2B8B5" />
+            <Setter Property="Foreground" Value="#FFE4E2" />
+        </Style>
+    </Window.Resources>
+
+    <Grid x:Name="RootGrid"
+          MouseLeftButtonDown="RootGrid_MouseLeftButtonDown"
+          MouseMove="RootGrid_MouseMove"
+          MouseLeftButtonUp="RootGrid_MouseLeftButtonUp"
+          MouseRightButtonUp="RootGrid_MouseRightButtonUp">
+        <!-- Frozen desktop screenshot -->
+        <Image x:Name="ScreenshotImage" Stretch="Fill" SnapsToDevicePixels="True" />
+
+        <!-- Scrim + Selection Geometry Canvas -->
+        <Canvas x:Name="OverlayCanvas" IsHitTestVisible="False">
+            <Path x:Name="ScrimPath" />
+
+            <!-- Outline for FullBorder / Ellipse -->
+            <Path x:Name="SelectionOutlinePath"
+                  Visibility="Collapsed"
+                  StrokeThickness="2" />
+
+            <!-- Viewfinder Corner Brackets (for ViewfinderCorners frame style) -->
+            <Path x:Name="CornerTL" Visibility="Collapsed" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+            <Path x:Name="CornerTR" Visibility="Collapsed" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+            <Path x:Name="CornerBL" Visibility="Collapsed" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+            <Path x:Name="CornerBR" Visibility="Collapsed" StrokeThickness="3.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+
+            <!-- Freeform Lasso Trail -->
+            <Polyline x:Name="LassoLine"
+                      Visibility="Collapsed"
+                      StrokeThickness="2.5"
+                      StrokeDashArray="4,3" />
+
+            <!-- Adjust-mode Corner Handles -->
+            <Ellipse x:Name="HandleTL" Width="12" Height="12" Visibility="Collapsed" Fill="#FFFFFF" StrokeThickness="2.5" />
+            <Ellipse x:Name="HandleTR" Width="12" Height="12" Visibility="Collapsed" Fill="#FFFFFF" StrokeThickness="2.5" />
+            <Ellipse x:Name="HandleBL" Width="12" Height="12" Visibility="Collapsed" Fill="#FFFFFF" StrokeThickness="2.5" />
+            <Ellipse x:Name="HandleBR" Width="12" Height="12" Visibility="Collapsed" Fill="#FFFFFF" StrokeThickness="2.5" />
+
+            <!-- Live size badge -->
+            <Border x:Name="SizeBadge"
+                    Visibility="Collapsed"
+                    Background="#E6111827"
+                    CornerRadius="8"
+                    Padding="8,4">
+                <TextBlock x:Name="SizeText"
+                           Foreground="#FFFFFF"
+                           FontSize="12"
+                           FontWeight="SemiBold" />
+            </Border>
+        </Canvas>
+
+        <!-- Adjust & Confirm Floating Action Bar -->
+        <Canvas x:Name="ConfirmBarCanvas">
+            <Border x:Name="ConfirmBar"
+                    Visibility="Collapsed"
+                    Background="#F2181A1E"
+                    BorderBrush="#38FFFFFF"
+                    BorderThickness="1"
+                    CornerRadius="12"
+                    Padding="6"
+                    Cursor="Arrow">
+                <StackPanel Orientation="Horizontal">
+                    <Button x:Name="ConfirmSearchBtn"
+                            Content="Search (Enter)"
+                            Style="{StaticResource OverlayPrimaryBtn}"
+                            Margin="0"
+                            Click="ConfirmSearchBtn_Click" />
+                    <Button x:Name="ConfirmCopyBtn"
+                            Content="Copy Image"
+                            Style="{StaticResource OverlayToolbarBtn}"
+                            Click="ConfirmCopyBtn_Click" />
+                    <Button x:Name="ConfirmCancelBtn"
+                            Content="Reset"
+                            Style="{StaticResource OverlayCancelBtn}"
+                            Click="ConfirmResetBtn_Click" />
+                </StackPanel>
+            </Border>
+        </Canvas>
+
+        <!-- Interactive Floating M3 Expressive Capture Toolbar -->
+        <Border x:Name="TopToolbar"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Top"
+                Margin="0,20,0,0"
+                Background="#F0181A1E"
+                BorderBrush="#38FFFFFF"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="12,7"
+                Cursor="Arrow">
+            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                <Image Source="/Assets/bubble-logo.png"
+                       Width="20"
+                       Height="20"
+                       RenderOptions.BitmapScalingMode="HighQuality"
+                       Margin="0,0,8,0" />
+
+                <ComboBox x:Name="ShapePicker"
+                          Width="112"
+                          Height="32"
+                          FontSize="12"
+                          Margin="0,0,6,0"
+                          SelectionChanged="ShapePicker_SelectionChanged"
+                          AutomationProperties.Name="Selection shape">
+                    <ComboBoxItem Content="Rectangle" Tag="Rectangle" />
+                    <ComboBoxItem Content="Ellipse" Tag="Ellipse" />
+                    <ComboBoxItem Content="Freeform" Tag="Freeform" />
+                </ComboBox>
+
+                <ComboBox x:Name="EnginePicker"
+                          Width="148"
+                          Height="32"
+                          FontSize="12"
+                          DisplayMemberPath="DisplayName"
+                          SelectedValuePath="Id"
+                          SelectionChanged="EnginePicker_SelectionChanged"
+                          AutomationProperties.Name="Select visual search engine" />
+
+                <Button x:Name="SettingsBtn"
+                        Content="Settings"
+                        Style="{StaticResource OverlayToolbarBtn}"
+                        Margin="8,0,0,0"
+                        ToolTip="Open Bubble Desktop Settings"
+                        AutomationProperties.Name="Open Bubble Desktop Settings"
+                        Click="SettingsBtn_Click" />
+
+                <Button x:Name="CancelBtn"
+                        Content="Cancel (Esc)"
+                        Style="{StaticResource OverlayCancelBtn}"
+                        Margin="6,0,0,0"
+                        ToolTip="Cancel screen capture"
+                        AutomationProperties.Name="Cancel screen capture"
+                        Click="CancelBtn_Click" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

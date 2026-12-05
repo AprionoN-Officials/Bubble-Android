@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Material 3 Expressive Semantic Tokens (Light) -->
+    <Color x:Key="RawPrimary">#1976D2</Color>
+    <Color x:Key="RawOnPrimary">#FFFFFF</Color>
+    <Color x:Key="RawPrimaryContainer">#D3E3FD</Color>
+    <Color x:Key="RawOnPrimaryContainer">#041E49</Color>
+    <Color x:Key="RawSurface">#FAF9F6</Color>
+    <Color x:Key="RawSurfaceContainer">#F0F2F5</Color>
+    <Color x:Key="RawSurfaceHover">#E4E8EE</Color>
+    <Color x:Key="RawOnSurface">#1F1F1F</Color>
+    <Color x:Key="RawOnSurfaceVariant">#444746</Color>
+    <Color x:Key="RawOutlineVariant">#C4C7C5</Color>
+    <Color x:Key="RawError">#B3261E</Color>
+    <Color x:Key="RawErrorContainer">#F9DEDC</Color>
+    <Color x:Key="RawOnErrorContainer">#410E0B</Color>
+
+    <SolidColorBrush x:Key="ColorPrimary" Color="{StaticResource RawPrimary}" />
+    <SolidColorBrush x:Key="ColorOnPrimary" Color="{StaticResource RawOnPrimary}" />
+    <SolidColorBrush x:Key="ColorPrimaryContainer" Color="{StaticResource RawPrimaryContainer}" />
+    <SolidColorBrush x:Key="ColorOnPrimaryContainer" Color="{StaticResource RawOnPrimaryContainer}" />
+    <SolidColorBrush x:Key="ColorSurface" Color="{StaticResource RawSurface}" />
+    <SolidColorBrush x:Key="ColorSurfaceContainer" Color="{StaticResource RawSurfaceContainer}" />
+    <SolidColorBrush x:Key="ColorSurfaceHover" Color="{StaticResource RawSurfaceHover}" />
+    <SolidColorBrush x:Key="ColorOnSurface" Color="{StaticResource RawOnSurface}" />
+    <SolidColorBrush x:Key="ColorOnSurfaceVariant" Color="{StaticResource RawOnSurfaceVariant}" />
+    <SolidColorBrush x:Key="ColorOutlineVariant" Color="{StaticResource RawOutlineVariant}" />
+    <SolidColorBrush x:Key="ColorError" Color="{StaticResource RawError}" />
+    <SolidColorBrush x:Key="ColorErrorContainer" Color="{StaticResource RawErrorContainer}" />
+    <SolidColorBrush x:Key="ColorOnErrorContainer" Color="{StaticResource RawOnErrorContainer}" />
+</ResourceDictionary>

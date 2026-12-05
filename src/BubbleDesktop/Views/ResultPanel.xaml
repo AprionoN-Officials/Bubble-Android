@@ -1,0 +1,374 @@
+<Window x:Class="BubbleDesktop.Views.ResultPanel"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
+        Title="Bubble Visual Search"
+        Width="520"
+        Height="740"
+        MinWidth="380"
+        MinHeight="500"
+        WindowStyle="None"
+        ResizeMode="CanResize"
+        ShowInTaskbar="True"
+        Background="{DynamicResource ColorSurface}"
+        Foreground="{DynamicResource ColorOnSurface}"
+        SizeChanged="Window_SizeChanged"
+        KeyDown="Window_KeyDown"
+        Closing="Window_Closing">
+    <shell:WindowChrome.WindowChrome>
+        <shell:WindowChrome CaptionHeight="0"
+                            CornerRadius="20"
+                            GlassFrameThickness="0"
+                            ResizeBorderThickness="6" />
+    </shell:WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <Style x:Key="HeaderActionButtonStyle" TargetType="ButtonBase">
+            <Setter Property="MinWidth" Value="36" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="10,0" />
+            <Setter Property="Margin" Value="2,0" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource ColorOnSurfaceVariant}" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ButtonBase">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}"
+                                BorderThickness="1.5"
+                                BorderBrush="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ColorSurfaceHover}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ColorOnSurface}" />
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ColorPrimary}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="HeaderToggleStyle" TargetType="ToggleButton" BasedOn="{StaticResource HeaderActionButtonStyle}">
+            <Style.Triggers>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource ColorPrimaryContainer}" />
+                    <Setter Property="Foreground" Value="{DynamicResource ColorOnPrimaryContainer}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="M3PrimaryButtonStyle" TargetType="Button">
+            <Setter Property="MinHeight" Value="38" />
+            <Setter Property="Padding" Value="18,8" />
+            <Setter Property="Background" Value="{DynamicResource ColorPrimary}" />
+            <Setter Property="Foreground" Value="{DynamicResource ColorOnPrimary}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.9" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="M3SecondaryButtonStyle" TargetType="Button">
+            <Setter Property="MinHeight" Value="36" />
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="Background" Value="{DynamicResource ColorSurfaceContainer}" />
+            <Setter Property="Foreground" Value="{DynamicResource ColorOnSurface}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{DynamicResource ColorOutlineVariant}"
+                                BorderThickness="1"
+                                CornerRadius="10"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ColorSurfaceHover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border BorderBrush="{DynamicResource ColorOutlineVariant}"
+            BorderThickness="1"
+            Background="{DynamicResource ColorSurface}">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" MinHeight="52" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="3" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <!-- Draggable Top Bar -->
+            <Grid Grid.Row="0"
+                  Background="{DynamicResource ColorSurfaceContainer}"
+                  MouseLeftButtonDown="Header_MouseLeftButtonDown"
+                  MinHeight="52">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="14,8,8,8">
+                    <Image Source="/Assets/bubble-logo.png"
+                           Width="22"
+                           Height="22"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           Margin="0,0,8,0" />
+                    <TextBlock Text="Bubble"
+                               FontSize="15"
+                               FontWeight="SemiBold"
+                               VerticalAlignment="Center"
+                               Foreground="{DynamicResource ColorOnSurface}" />
+                    <Border x:Name="HotkeyChipBorder"
+                            Background="{DynamicResource ColorPrimaryContainer}"
+                            CornerRadius="8"
+                            Padding="9,4"
+                            Margin="10,0,0,0"
+                            VerticalAlignment="Center">
+                        <TextBlock x:Name="HotkeyChipText"
+                                   Text="Alt + Shift + B"
+                                   FontSize="11.5"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource ColorOnPrimaryContainer}" />
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,6,10,6">
+                    <ToggleButton x:Name="PinToggle"
+                                  Style="{StaticResource HeaderToggleStyle}"
+                                  ToolTip="Pin panel on top"
+                                  AutomationProperties.Name="Pin panel on top"
+                                  Checked="PinToggle_Changed"
+                                  Unchecked="PinToggle_Changed">
+                        <TextBlock Text="Pin" FontSize="12" FontWeight="SemiBold" />
+                    </ToggleButton>
+
+                    <Button x:Name="SnipAgainButton"
+                            Style="{StaticResource HeaderActionButtonStyle}"
+                            ToolTip="Capture another region"
+                            AutomationProperties.Name="Capture another region"
+                            Click="SnipAgainButton_Click">
+                        <TextBlock Text="Snip" FontSize="12" FontWeight="SemiBold" />
+                    </Button>
+
+                    <Button x:Name="SettingsHeaderButton"
+                            Style="{StaticResource HeaderActionButtonStyle}"
+                            Padding="8,0"
+                            ToolTip="Open Bubble Settings"
+                            AutomationProperties.Name="Open Bubble Settings"
+                            Click="SettingsHeaderButton_Click">
+                        <TextBlock Text="⚙" FontSize="14" />
+                    </Button>
+
+                    <Button x:Name="OpenBrowserButton"
+                            Style="{StaticResource HeaderActionButtonStyle}"
+                            Padding="8,0"
+                            ToolTip="Open current page in browser"
+                            AutomationProperties.Name="Open current page in browser"
+                            Click="OpenBrowserButton_Click">
+                        <TextBlock Text="↗" FontSize="14" FontWeight="Bold" />
+                    </Button>
+
+                    <Button x:Name="MinimizeButton"
+                            Style="{StaticResource HeaderActionButtonStyle}"
+                            Padding="8,0"
+                            ToolTip="Minimize"
+                            AutomationProperties.Name="Minimize"
+                            Click="MinimizeButton_Click">
+                        <TextBlock Text="—" FontSize="12" FontWeight="Bold" />
+                    </Button>
+
+                    <Button x:Name="CloseButton"
+                            Style="{StaticResource HeaderActionButtonStyle}"
+                            Padding="8,0"
+                            ToolTip="Close (Esc)"
+                            AutomationProperties.Name="Close"
+                            Click="CloseButton_Click">
+                        <TextBlock Text="✕" FontSize="13" FontWeight="SemiBold" />
+                    </Button>
+                </StackPanel>
+            </Grid>
+
+            <!-- Crop Thumbnail & Status Strip -->
+            <Border Grid.Row="1"
+                    Background="{DynamicResource ColorSurface}"
+                    BorderBrush="{DynamicResource ColorOutlineVariant}"
+                    BorderThickness="0,1,0,1"
+                    Padding="14,10">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Border Grid.Column="0"
+                            Width="38"
+                            Height="38"
+                            CornerRadius="8"
+                            BorderBrush="{DynamicResource ColorOutlineVariant}"
+                            BorderThickness="1"
+                            ClipToBounds="True"
+                            Background="{DynamicResource ColorSurfaceContainer}"
+                            Margin="0,0,12,0">
+                        <Image x:Name="CropThumbnailImage"
+                               Stretch="UniformToFill"
+                               RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                        <TextBlock x:Name="StatusTitleText"
+                                   Text="Google Lens Visual Search"
+                                   FontSize="13"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource ColorOnSurface}" />
+                        <TextBlock x:Name="StatusDetailText"
+                                   Text="Preparing search..."
+                                   FontSize="12"
+                                   TextWrapping="Wrap"
+                                   Foreground="{DynamicResource ColorOnSurfaceVariant}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                        <ComboBox x:Name="PanelEngineCombo"
+                                  Width="140"
+                                  Height="32"
+                                  FontSize="12"
+                                  Margin="0,0,8,0"
+                                  DisplayMemberPath="DisplayName"
+                                  SelectedValuePath="Id"
+                                  SelectionChanged="PanelEngineCombo_SelectionChanged"
+                                  AutomationProperties.Name="Switch visual search engine" />
+
+                        <Button x:Name="CopyImageButton"
+                                Style="{StaticResource M3SecondaryButtonStyle}"
+                                MinHeight="32"
+                                Padding="10,4"
+                                Margin="0,0,6,0"
+                                FontSize="12"
+                                VerticalAlignment="Center"
+                                Content="Copy"
+                                ToolTip="Copy cropped image to clipboard"
+                                AutomationProperties.Name="Copy cropped image to clipboard"
+                                Click="CopyImageButton_Click" />
+
+                        <Button x:Name="RetryHeaderButton"
+                                Style="{StaticResource M3SecondaryButtonStyle}"
+                                MinHeight="32"
+                                Padding="10,4"
+                                FontSize="12"
+                                VerticalAlignment="Center"
+                                Content="Retry"
+                                Click="RetryButton_Click" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- M3 Linear Progress Indicator -->
+            <ProgressBar Grid.Row="2"
+                         x:Name="LoadProgressBar"
+                         IsIndeterminate="True"
+                         Height="3"
+                         BorderThickness="0"
+                         Background="{DynamicResource ColorSurfaceContainer}"
+                         Foreground="{DynamicResource ColorPrimary}"
+                         Visibility="Collapsed" />
+
+            <!-- WebView2 Content + Native Error Recovery Card -->
+            <Grid Grid.Row="3">
+                <wv2:WebView2 x:Name="LensWebView" />
+
+                <Border x:Name="ErrorOverlay"
+                        Visibility="Collapsed"
+                        Background="{DynamicResource ColorSurface}"
+                        Padding="24">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <Border Background="{DynamicResource ColorSurfaceContainer}"
+                                BorderBrush="{DynamicResource ColorOutlineVariant}"
+                                BorderThickness="1"
+                                CornerRadius="16"
+                                Padding="24"
+                                VerticalAlignment="Center">
+                            <StackPanel>
+                                <Border Background="{DynamicResource ColorErrorContainer}"
+                                        CornerRadius="8"
+                                        Padding="10,4"
+                                        HorizontalAlignment="Left"
+                                        Margin="0,0,0,12">
+                                    <TextBlock Text="Search Interrupted"
+                                               FontSize="12"
+                                               FontWeight="SemiBold"
+                                               Foreground="{DynamicResource ColorOnErrorContainer}" />
+                                </Border>
+
+                                <TextBlock Text="Could not load Google Lens results"
+                                           FontSize="17"
+                                           FontWeight="SemiBold"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource ColorOnSurface}"
+                                           Margin="0,0,0,8" />
+
+                                <TextBlock x:Name="ErrorMessageText"
+                                           Text="Check your internet connection or retry uploading the selected area."
+                                           TextWrapping="Wrap"
+                                           FontSize="13"
+                                           Foreground="{DynamicResource ColorOnSurfaceVariant}"
+                                           Margin="0,0,0,20" />
+
+                                <WrapPanel>
+                                    <Button Content="Retry Search"
+                                            Style="{StaticResource M3PrimaryButtonStyle}"
+                                            Click="RetryButton_Click"
+                                            Margin="0,0,10,8" />
+                                    <Button Content="Open Google Lens"
+                                            Style="{StaticResource M3SecondaryButtonStyle}"
+                                            Click="OpenBrowserButton_Click"
+                                            Margin="0,0,0,8" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>
