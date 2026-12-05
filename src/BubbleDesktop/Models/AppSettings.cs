@@ -99,11 +99,11 @@ public sealed class AppSettings
 
     // General
     public ModifierKeys HotkeyModifiers { get; set; } = ModifierKeys.Alt | ModifierKeys.Shift;
-    public Key HotkeyKey { get; set; } = Key.B;
+    public Key HotkeyKey { get; set; } = Key.S;
     public ThemePreference Theme { get; set; } = ThemePreference.System;
     public ThemeAccentPreset ThemeAccent { get; set; } = ThemeAccentPreset.BubbleBlue;
     public bool PanelAlwaysOnTop { get; set; } = true;
-    public PanelDockSide PanelDock { get; set; } = PanelDockSide.Right;
+    public PanelDockSide PanelDock { get; set; } = PanelDockSide.NearSelection;
     public bool StartWithWindows { get; set; } = false;
 
     // Visual Search
@@ -113,10 +113,10 @@ public sealed class AppSettings
 
     // Selection & Snap Customization
     public SelectionShape SelectionShape { get; set; } = SelectionShape.Rectangle;
-    public SnapConfirmMode SnapConfirmMode { get; set; } = SnapConfirmMode.Instant;
-    public SelectionFrameStyle FrameStyle { get; set; } = SelectionFrameStyle.ViewfinderCorners;
+    public SnapConfirmMode SnapConfirmMode { get; set; } = SnapConfirmMode.AdjustAndConfirm;
+    public SelectionFrameStyle FrameStyle { get; set; } = SelectionFrameStyle.FullBorder;
     public string SelectionAccentHex { get; set; } = "#2196F3";
-    public double OverlayDimOpacity { get; set; } = 0.48;
+    public double OverlayDimOpacity { get; set; } = 0.8;
     public OverlayToolbarPosition ToolbarPosition { get; set; } = OverlayToolbarPosition.Top;
     public bool ShowSelectionDimensions { get; set; } = true;
     public bool HidePanelWhileSnipping { get; set; } = true;
