@@ -460,9 +460,9 @@
     <string name="overlay_model_download_confirm_btn">تنزيل (~%1$d م.ب)</string>
     <string name="overlay_model_download_confirm_btn_default">تنزيل</string>
     <string name="overlay_downloading_model_single_fmt">جارٍ تنزيل نموذج %1$s…</string>
-    <string name="btn_whats_new">ما الجديد في الإصدار 1.2.1</string>
+    <string name="btn_whats_new">ما الجديد في الإصدار %1$s</string>
     <string name="whats_new_title">ما الجديد في Bubble v%1$s</string>
-    <string name="whats_new_body">• مدير النماذج المستوردة الجديد لـ PaddleOCR ONNX (اقتران .onnx + .txt والتبديل والحذف وفحص التحديثات)\n• نافذة استيراد PaddleOCR ثابتة (اختر الاكتشاف أو التعرّف أولًا قبل الاستيراد)\n• زر اكتشاف ذكي مستقل في لوحة الإجراءات وخيار إيقاف الترجمة التلقائية عند الاكتشاف الذكي\n• إيقاف مؤقت البحث التلقائي عند التفاعل مع الاكتشاف الذكي ومنع تكرار نوافذ QR والروابط\n• تحسين وضع الترجمة التلقائية AUTO للشاشات اليابانية والكورية والصينية\n• زر حذف محركات البحث مع حماية بقاء محرك واحد على الأقل</string>
+    <string name="whats_new_body">• إصلاح هلوسة اكتشاف اللغة في وضع AUTO للنصوص اللاتينية القصيرة والغامضة\n• إصلاح نطاق التحديد بحيث يترجم رسم أو تعديل الإطار المنطقة المحددة فقط بدقة\n• استعادة الخلفية التكيفية وتنسيق الخط بدقة مثل v1.2.1 عبر Accessibility وMediaProjection (مع النقر للتوسيع)\n• تحديث تلقائي لرقم الإصدار في زر ما الجديد وإظهار نافذة التغييرات تلقائياً بعد كل تحديث\n• يشمل مزايا v1.2.2: الترجمة السحابية BYOR AI مع الرجوع للعمل دون إنترنت، إعداد مبسط، إخفاء تلقائي للوحة الإجراءات مع عد تنازلي 5 ثوانٍ، وقائمة بحث بصري مدمجة</string>
     <string name="btn_got_it">حسنًا</string>
     <string name="section_storage_backup_diagnostics">التخزين والنسخ الاحتياطي والتشخيص</string>
     <string name="label_diagnostic_logs">سجلات التشخيص (آمنة للخصوصية)</string>

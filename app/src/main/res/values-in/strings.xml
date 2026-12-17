@@ -493,9 +493,9 @@
     <string name="overlay_model_download_confirm_btn">Unduh (~%1$d MB)</string>
     <string name="overlay_model_download_confirm_btn_default">Unduh</string>
     <string name="overlay_downloading_model_single_fmt">Mengunduh model %1$s…</string>
-    <string name="btn_whats_new">Apa yang Baru di v1.2.1</string>
+    <string name="btn_whats_new">Apa yang Baru di v%1$s</string>
     <string name="whats_new_title">Apa yang Baru di Bubble v%1$s</string>
-    <string name="whats_new_body">• Imported Model Manager baru untuk PaddleOCR ONNX (pasangan .onnx + .txt, ganti, hapus &amp; cek update)\n• Dialog impor PaddleOCR persisten (pilih Deteksi atau Rekognisi dulu sebelum mengimpor)\n• Tombol mandiri Deteksi Pintar di Panel Aksi &amp; opsi Jeda Terjemah Otomatis saat Deteksi Pintar aktif\n• Timer pencarian otomatis berhenti saat berinteraksi dengan Deteksi Pintar + bebas popup duplikat QR/tautan\n• Deteksi bahasa mode AUTO ditingkatkan untuk layar Jepang, Korea, dan Mandarin\n• Tombol Hapus Mesin Pencari dengan pengaman minimal 1 mesin</string>
+    <string name="whats_new_body">• Perbaikan halusinasi deteksi bahasa mode AUTO pada teks Latin pendek/ambigu (tidak lagi salah mendeteksi bahasa asing acak)\n• Perbaikan cakupan seleksi: menggambar atau mengubah kotak seleksi kini selalu menerjemahkan area yang dipilih secara akurat\n• Pemulihan Background Adaptif &amp; ukuran font seperti v1.2.1 di jalur Accessibility maupun MediaProjection (termasuk Ketuk-untuk-Perluas)\n• Tombol Apa yang Baru otomatis mengikuti versi aplikasi &amp; popup changelog muncul otomatis setiap pembaruan\n• Mencakup pembaruan v1.2.2: Terjemahan Online BYOR AI (dengan fallback offline), Pengaturan Offline ringkas, Auto-Hide Panel Aksi dengan hitung mundur 5 detik, dan Dropdown Pencarian Visual</string>
     <string name="btn_got_it">Mengerti</string>
     <string name="section_storage_backup_diagnostics">Penyimpanan, Cadangan &amp; Diagnostik</string>
     <string name="label_diagnostic_logs">Log Diagnostik (Aman Privasi)</string>

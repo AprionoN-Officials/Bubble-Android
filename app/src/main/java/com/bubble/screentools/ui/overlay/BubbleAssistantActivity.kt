@@ -101,6 +101,7 @@ class BubbleAssistantActivity : AppCompatActivity() {
     private var fullScreenTextJob: Job? = null
     private var showOriginalText = false
     private var selectionGeneration = 0L
+    private var userModifiedSelectionInSession = false
     private var pendingConfirmedSearchRegion: SelectionRegion? = null
     private var pendingModelDownloadLangs: Set<String> = emptySet()
     private var pendingModelDownloadRetry: (() -> Unit)? = null
@@ -374,6 +375,7 @@ class BubbleAssistantActivity : AppCompatActivity() {
             }
 
             override fun onSelectionChanged(region: SelectionRegion, wasMoveOnly: Boolean) {
+                userModifiedSelectionInSession = true
                 translationRenderer.clear()
                 btnToggleOriginal.visibility = View.GONE
                 btnCopyResultText.visibility = View.GONE
@@ -424,6 +426,14 @@ class BubbleAssistantActivity : AppCompatActivity() {
 
         root.post {
             if (isFinishing) return@post
+            if (preferences.translateEntireScreen && !userModifiedSelectionInSession) {
+                selectionView.selectFullScreen(
+                    insetLeft = lastInsetLeft,
+                    insetTop = lastInsetTop,
+                    insetRight = lastInsetRight,
+                    insetBottom = lastInsetBottom
+                )
+            }
             val initialRegion = selectionView.getCurrentRegion()
             languageBarHelper.updateSelectionScopePreview(initialRegion.bounds)
             if (initialRegion.isValid() && preferences.autoQrScanEnabled && frozenScreenshot != null) {
@@ -556,6 +566,7 @@ class BubbleAssistantActivity : AppCompatActivity() {
     }
 
     private fun expandSelectionToFullScreen() {
+        userModifiedSelectionInSession = false
         debounceJob?.cancel()
         uploadConfirmCard.visibility = View.GONE
         pendingConfirmedSearchRegion = null
@@ -1126,8 +1137,12 @@ class BubbleAssistantActivity : AppCompatActivity() {
                 com.bubble.screentools.translation.byor.ByorTranslationClient.supportsVisionContext(activeByorProfile.preset) &&
                 isNetworkOnline
             var panelVisionBase64: String? = null
+            val useEntireScreen = com.bubble.screentools.ocr.TextBlockRegionFilter.shouldTranslateEntireScreen(
+                prefTranslateEntireScreen = preferences.translateEntireScreen,
+                userModifiedSelectionInSession = userModifiedSelectionInSession
+            )
             val ocrBlocks = if (snapshot != null && !snapshot.isRecycled) {
-                val effectiveRegion = if (preferences.translateEntireScreen) {
+                val effectiveRegion = if (useEntireScreen) {
                     val targetW = if (vw > 0) vw.toFloat() else snapshot.width.toFloat()
                     val targetH = if (vh > 0) vh.toFloat() else snapshot.height.toFloat()
                     SelectionRegion(
@@ -1173,7 +1188,7 @@ class BubbleAssistantActivity : AppCompatActivity() {
                 emptyList()
             }
 
-            val scopedOcrBlocks = if (preferences.translateEntireScreen) {
+            val scopedOcrBlocks = if (useEntireScreen) {
                 ocrBlocks
             } else {
                 com.bubble.screentools.ocr.TextBlockRegionFilter.filterBlocksInRegion(
@@ -1186,7 +1201,7 @@ class BubbleAssistantActivity : AppCompatActivity() {
             val usedAssistFallback = scopedOcrBlocks.isEmpty()
             val blocks = if (scopedOcrBlocks.isNotEmpty()) {
                 scopedOcrBlocks
-            } else if (preferences.translateEntireScreen) {
+            } else if (useEntireScreen) {
                 assistTextBlocks
             } else {
                 com.bubble.screentools.ocr.TextBlockRegionFilter.filterFallbackBlocksInRegion(
@@ -1450,6 +1465,7 @@ class BubbleAssistantActivity : AppCompatActivity() {
             ivFrozenScreen.visibility = View.GONE
         }
         selectionView.clearSelection()
+        userModifiedSelectionInSession = false
         translationRenderer.clear()
         uploadConfirmCard.visibility = View.GONE
         pendingConfirmedSearchRegion = null
@@ -1467,6 +1483,14 @@ class BubbleAssistantActivity : AppCompatActivity() {
     private fun rootViewPostRescan() {
         findViewById<View>(R.id.overlayRoot)?.post {
             if (isFinishing) return@post
+            if (preferences.translateEntireScreen && !userModifiedSelectionInSession) {
+                selectionView.selectFullScreen(
+                    insetLeft = lastInsetLeft,
+                    insetTop = lastInsetTop,
+                    insetRight = lastInsetRight,
+                    insetBottom = lastInsetBottom
+                )
+            }
             val currentRegion = selectionView.getCurrentRegion()
             languageBarHelper.updateSelectionScopePreview(currentRegion.bounds)
             if (currentRegion.isValid() && preferences.autoQrScanEnabled && frozenScreenshot != null) {

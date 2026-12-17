@@ -50,7 +50,7 @@ class TranslationOverlayRenderer @JvmOverloads constructor(
     private val renderedHits = ArrayList<RenderedBlockHit>()
 
     private val density = resources.displayMetrics.density
-    private val minReadableSizePx = 10.5f * density
+    private val minReadableSizePx = 8.5f * density
     private val tapSlopPx = 6f * density
     private val classicBoxRadiusPx = 6f * density
     private val adaptiveBoxRadiusPx = 4f * density
@@ -296,7 +296,7 @@ class TranslationOverlayRenderer @JvmOverloads constructor(
         alignment: Layout.Alignment
     ): FitLayoutResult {
         val minSize = minReadableSizePx
-        val maxSize = (maxHeightPx * 0.85f).coerceIn(minSize, 26f * density)
+        val maxSize = (maxHeightPx * 0.92f).coerceIn(minSize, 28f * density)
 
         var lo = minSize
         var hi = maxSize

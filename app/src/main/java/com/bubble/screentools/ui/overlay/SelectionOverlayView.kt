@@ -186,6 +186,7 @@ class SelectionOverlayView @JvmOverloads constructor(
     private var lastX = 0f
     private var lastY = 0f
     private var hasMovedSignificantly = false
+    private var notifiedInteractionStarted = false
 
     private var dashPhase = 0f
     private var borderAnimator: ValueAnimator? = null
@@ -460,12 +461,12 @@ class SelectionOverlayView @JvmOverloads constructor(
 
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
-                listener?.onSelectionInteractionStarted()
                 downX = x
                 downY = y
                 lastX = x
                 lastY = y
                 hasMovedSignificantly = false
+                notifiedInteractionStarted = false
 
                 if (shape == SelectionShape.FREEFORM) {
                     if (selectionRect.contains(x, y) && !freeformPath.isEmpty) {
@@ -486,6 +487,13 @@ class SelectionOverlayView @JvmOverloads constructor(
                     )
                     isDrawingNew = (activeHandle == SelectionGestureHandler.HandleType.NONE)
                 }
+
+                // Defer clearing rendered translations on an inside-box touch until the user actually drags (>5dp)
+                // so a clean tap inside a translated block can trigger Tap-to-Expand cleanly.
+                if (isDrawingNew || activeHandle != SelectionGestureHandler.HandleType.INSIDE_MOVE) {
+                    notifiedInteractionStarted = true
+                    listener?.onSelectionInteractionStarted()
+                }
                 return true
             }
 
@@ -493,7 +501,13 @@ class SelectionOverlayView @JvmOverloads constructor(
                 val dx = x - lastX
                 val dy = y - lastY
                 if (abs(x - downX) > dpToPx(5f) || abs(y - downY) > dpToPx(5f)) {
-                    hasMovedSignificantly = true
+                    if (!hasMovedSignificantly) {
+                        hasMovedSignificantly = true
+                        if (!notifiedInteractionStarted) {
+                            notifiedInteractionStarted = true
+                            listener?.onSelectionInteractionStarted()
+                        }
+                    }
                 }
 
                 if (isDrawingNew) {
@@ -578,7 +592,10 @@ class SelectionOverlayView @JvmOverloads constructor(
                 isDrawingNew = false
                 activeHandle = SelectionGestureHandler.HandleType.NONE
                 invalidate()
-                listener?.onSelectionInteractionEnded()
+                if (notifiedInteractionStarted) {
+                    notifiedInteractionStarted = false
+                    listener?.onSelectionInteractionEnded()
+                }
                 return true
             }
         }

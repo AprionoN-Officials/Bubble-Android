@@ -493,9 +493,9 @@
     <string name="overlay_model_download_confirm_btn">Download (~%1$d MB)</string>
     <string name="overlay_model_download_confirm_btn_default">Download</string>
     <string name="overlay_downloading_model_single_fmt">Downloading %1$s model…</string>
-    <string name="btn_whats_new">What\'s New in v1.2.1</string>
+    <string name="btn_whats_new">What\'s New in v%1$s</string>
     <string name="whats_new_title">What\'s New in Bubble v%1$s</string>
-    <string name="whats_new_body">• New Imported Model Manager for PaddleOCR ONNX (paired .onnx + .txt, switch, delete &amp; update check)\n• Improved persistent PaddleOCR import dialog (choose Detection or Recognition before importing)\n• Standalone Smart Detection button in Action Panel &amp; optional Pause Auto-Translate on Smart Detect\n• Auto-search timer now cancels on Smart Detection interaction + zero duplicate QR/link popups\n• Improved AUTO translation mode for Japanese, Korean, and Chinese screens\n• Delete button for Search Engines with minimum-1-engine safeguard</string>
+    <string name="whats_new_body">• Fixed AUTO translation language hallucinations on short/ambiguous Latin text (no more false Esperanto/Romanian detection)\n• Fixed custom selection scope so drawing or resizing a box strictly translates only the selected region\n• Restored pixel-accurate Adaptive Background &amp; Font styling across Accessibility and MediaProjection capture paths (plus Tap-to-Expand on truncated text)\n• Dynamic What\'s New button version &amp; automatic post-update changelog popup on every release\n• Includes all v1.2.2 upgrades: BYOR Online AI Translation (with offline fallback), Simplified Offline Setup, Auto-Hide Action Panel with 5s countdown, and Compact Visual Search dropdown</string>
     <string name="btn_got_it">Got it</string>
     <string name="section_storage_backup_diagnostics">Storage, Backup &amp; Diagnostics</string>
     <string name="label_diagnostic_logs">Diagnostic Logs (Privacy-Safe)</string>

@@ -11,8 +11,8 @@ android {
         applicationId = "com.bubble.screentools"
         minSdk = 24
         targetSdk = 35
-        versionCode = 20
-        versionName = "1.2.2"
+        versionCode = 21
+        versionName = "1.2.3"
 
         val donationUrl = System.getenv("BUBBLE_DONATION_URL") ?: "https://trakteer.id/apriononurhakim"
         buildConfigField("String", "DONATION_URL", "\"$donationUrl\"")

@@ -17,6 +17,16 @@ object TextBlockRegionFilter {
     const val MAX_FALLBACK_AXIS_RATIO = 1.5f
 
     /**
+     * Pure scope resolver: respects the user's "Translate entire screen" preference ONLY while
+     * they haven't drawn, resized, or dragged a custom selection box in the current session.
+     * Drawing or adjusting a custom selection box always scopes translation strictly to that box.
+     */
+    fun shouldTranslateEntireScreen(
+        prefTranslateEntireScreen: Boolean,
+        userModifiedSelectionInSession: Boolean
+    ): Boolean = prefTranslateEntireScreen && !userModifiedSelectionInSession
+
+    /**
      * Pure geometric check (JVM unit-testable without Android framework).
      * Returns true if the block's center lies within the expanded selection region, OR
      * at least [minOverlapRatio] (default 50%) of the block's area overlaps the region.

@@ -163,7 +163,7 @@ object MoreTabBuilder {
         updBox.addView(
             UiKit.createPillButton(
                 context,
-                context.getString(R.string.btn_whats_new),
+                context.getString(R.string.btn_whats_new, com.bubble.screentools.BuildConfig.VERSION_NAME),
                 UiKit.ButtonVariant.TONAL,
                 palette,
                 callbacks::onShowWhatsNew

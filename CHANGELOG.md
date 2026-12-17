@@ -2,6 +2,23 @@
 
 All notable changes to **Bubble Android** (`com.bubble.screentools`) are documented in this file.
 
+## [1.2.3] — Critical AUTO Mode, Selection Scope, Adaptive Overlay & Changelog Hotfix (`versionCode = 21`, Released 2026-12-17)
+
+### Fixed
+- **AUTO Mode Language Detection Hallucination (`#28`)**:
+  - Removed the `hint == null` confidence bypass in `ScriptLanguageResolver` (which had let ML Kit Language-ID hallucinate bogus languages like `eo`/`ro`/`sw` on short Latin UI words when ML Kit OCR is active).
+  - Enforced strict confidence + word-count guards for unexpected Latin languages (`>= 0.85` & `>= 3` words, or `>= 0.94` & `>= 12` chars) and non-Latin script hallucinations, plus batch dominant-language smoothing in `TranslationManager`.
+- **Strict Selection Scope vs. Full-Screen Translation (`#28`)**:
+  - Drawing, resizing, or moving a custom selection box now strictly translates ONLY the selected area (`TextBlockRegionFilter.shouldTranslateEntireScreen`) even if "Translate entire screen" was previously toggled in settings.
+  - When "Translate entire screen" is enabled at session start, the initial selection frame visually expands to match full-screen scope until the user draws a custom box.
+- **Adaptive Background & Font Styling Parity with v1.2.1 (`#28`)**:
+  - Preserved `fullSnapshot` on the `MediaProjection` capture path (`ScreenCaptureManager.captureCroppedRegion`), extended initial Accessibility screenshot timeout (`700ms -> 1400ms`), and added a 1× rate-limit retry in `BubbleOverlayController.obtainCroppedBitmap` so `AdaptiveOverlayColorSampler` never falls back to classic dark grey boxes due to a `null` snapshot.
+  - Restored the `8.5dp` readable font floor (`minReadableSizePx`) and `0.92×` max-fit ratio in `TranslationOverlayRenderer` to match `v1.2.1` font scaling while keeping Tap-to-Expand intact.
+  - Fixed `SelectionOverlayView` so clean taps inside a translated block no longer clear `renderedHits` on `ACTION_DOWN` before `ACTION_UP` triggers Tap-to-Expand.
+- **Dynamic "What's New" Version & Post-Update Popup (`#28`)**:
+  - `btn_whats_new` now binds dynamically to `BuildConfig.VERSION_NAME` (`%1$s`) across EN, ID, and AR locales so future updates stay automatically synced.
+  - Updated `ChangelogBadgeManager` with `v1.2.2` / `v1.2.3` version thresholds and ensured every version upgrade (`currentVersionCode > lastSeen`) displays the 1× post-update What's New dialog without spamming `NEW` tab pills on hotfixes.
+
 ## [1.2.2] — Adaptive Overlay Expand, Offline-Ready Manager, BYOR AI & Material You 3 UX Polish (`versionCode = 20`, Released 2026-12-17)
 
 ### Added

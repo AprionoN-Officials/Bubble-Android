@@ -89,9 +89,15 @@ class Update08bPolishAndLinkStitchTest {
         assertFalse(stepManager.isBadgeVisible(ChangelogBadgeManager.BADGE_V11_ACTION_PANEL))
         assertTrue(stepManager.isBadgeVisible(ChangelogBadgeManager.BADGE_DETECTION_TAB))
 
-        // Scenario C: Patch bugfix 16 -> 17 (no new feature specs) does NOT re-trigger What's New
+        // Scenario C: Patch bugfix 16 -> 17 (no new feature specs) STILL shows 1x What's New dialog,
+        // without re-triggering NEW tab pills!
         val patchEval = stepManager.evaluateOnAppStart(currentVersionCode = 17)
-        assertFalse(patchEval.shouldShowWhatsNewDialog)
+        assertTrue(patchEval.shouldShowWhatsNewDialog)
+        assertTrue(patchEval.newlyActivatedBadgeKeys.isEmpty())
+
+        // Re-launching on the same version (17 -> 17) must NOT show What's New again
+        val sameVersionEval = stepManager.evaluateOnAppStart(currentVersionCode = 17)
+        assertFalse(sameVersionEval.shouldShowWhatsNewDialog)
     }
 
     @Test

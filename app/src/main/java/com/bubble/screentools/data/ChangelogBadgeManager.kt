@@ -51,7 +51,7 @@ class ChangelogBadgeManager(
                 activateBadgesForSpecs(newSpecs)
                 storage.lastSeenChangelogVersionCode = currentVersionCode
                 StartupEvaluation(
-                    shouldShowWhatsNewDialog = newSpecs.isNotEmpty(),
+                    shouldShowWhatsNewDialog = true,
                     isUpgrade = true,
                     previousVersionCode = assumedOldCode,
                     newlyActivatedBadgeKeys = newSpecs.map { it.key }.toSet(),
@@ -81,9 +81,10 @@ class ChangelogBadgeManager(
                     includedReleaseLabels = newSpecs.map { it.releaseLabel }.distinct()
                 )
             } else {
-                // Patch / minor bugfix update with zero new FeatureBadgeSpec entries: do NOT re-trigger NEW badges
+                // Patch / hotfix upgrade with zero new FeatureBadgeSpec entries:
+                // still show the 1x What's New dialog so users see what was fixed, without spamming NEW tab pills!
                 StartupEvaluation(
-                    shouldShowWhatsNewDialog = false,
+                    shouldShowWhatsNewDialog = true,
                     isUpgrade = true,
                     previousVersionCode = lastSeen
                 )
@@ -146,6 +147,8 @@ class ChangelogBadgeManager(
         const val VERSION_CODE_V12_DETECTION = 15
         const val VERSION_CODE_V12_POLISH = 16
         const val VERSION_CODE_V121 = 19
+        const val VERSION_CODE_V122 = 20
+        const val VERSION_CODE_V123 = 21
 
         // v1.1 Highlights (shown ONLY if a user jumps straight from v1.0 -> v1.2, skipping v1.1)
         const val BADGE_V11_ACTION_PANEL = "v11_action_panel"
@@ -163,6 +166,10 @@ class ChangelogBadgeManager(
         // v1.2.1 Highlights
         const val BADGE_IMPORTED_MODEL_MANAGER = "v121_imported_model_manager"
 
+        // v1.2.2 Highlights
+        const val BADGE_BYOR_ONLINE = "v122_byor_online"
+        const val BADGE_AUTO_HIDE_PANEL = "v122_auto_hide_panel"
+
         val ALL_FEATURE_SPECS: List<FeatureBadgeSpec> = listOf(
             FeatureBadgeSpec(BADGE_V11_ACTION_PANEL, VERSION_CODE_V11, "v1.1"),
             FeatureBadgeSpec(BADGE_V11_APPEARANCE_THEME, VERSION_CODE_V11, "v1.1"),
@@ -173,7 +180,9 @@ class ChangelogBadgeManager(
             FeatureBadgeSpec(BADGE_SMART_DETECTION_CARD, VERSION_CODE_V12_DETECTION, "v1.2"),
             FeatureBadgeSpec(BADGE_DETECTION_TAB, VERSION_CODE_V12_POLISH, "v1.2"),
             FeatureBadgeSpec(BADGE_SAFE_MODE_APP_PICKER, VERSION_CODE_V12_POLISH, "v1.2"),
-            FeatureBadgeSpec(BADGE_IMPORTED_MODEL_MANAGER, VERSION_CODE_V121, "v1.2.1")
+            FeatureBadgeSpec(BADGE_IMPORTED_MODEL_MANAGER, VERSION_CODE_V121, "v1.2.1"),
+            FeatureBadgeSpec(BADGE_BYOR_ONLINE, VERSION_CODE_V122, "v1.2.2"),
+            FeatureBadgeSpec(BADGE_AUTO_HIDE_PANEL, VERSION_CODE_V122, "v1.2.2")
         )
 
         val TAB_GENERAL_BADGES = emptyList<String>()
@@ -181,13 +190,17 @@ class ChangelogBadgeManager(
             BADGE_ADAPTIVE_OVERLAY,
             BADGE_NEURAL_AND_PADDLE,
             BADGE_MODEL_DOWNLOAD_GUARD,
-            BADGE_IMPORTED_MODEL_MANAGER
+            BADGE_IMPORTED_MODEL_MANAGER,
+            BADGE_BYOR_ONLINE
         )
         val TAB_DETECTION_BADGES = listOf(
             BADGE_SMART_DETECTION_CARD,
             BADGE_DETECTION_TAB
         )
-        val TAB_PANEL_BADGES = listOf(BADGE_V11_ACTION_PANEL)
+        val TAB_PANEL_BADGES = listOf(
+            BADGE_V11_ACTION_PANEL,
+            BADGE_AUTO_HIDE_PANEL
+        )
         val TAB_APPEARANCE_BADGES = listOf(BADGE_V11_APPEARANCE_THEME)
         val TAB_MORE_BADGES = listOf(
             BADGE_BACKUP_AND_LOGS,

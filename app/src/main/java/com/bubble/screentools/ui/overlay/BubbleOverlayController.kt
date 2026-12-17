@@ -115,6 +115,7 @@ class BubbleOverlayController(
     private var pendingModelDownloadRetry: (() -> Unit)? = null
     private var showOriginalText = false
     private var selectionGeneration = 0L
+    private var userModifiedSelectionInSession = false
     private var lastInsetLeft = 0
     private var lastInsetTop = 0
     private var lastInsetRight = 0
@@ -153,6 +154,7 @@ class BubbleOverlayController(
         }
 
         activeServiceRef = service
+        userModifiedSelectionInSession = false
         replaceSessionSnapshot(initialSnapshot)
 
         val localizedContext = LocaleHelper.wrapContext(context, preferences.appLanguageCode)
@@ -402,6 +404,7 @@ class BubbleOverlayController(
             }
 
             override fun onSelectionChanged(region: SelectionRegion, wasMoveOnly: Boolean) {
+                userModifiedSelectionInSession = true
                 translationRenderer?.clear()
                 btnToggleOriginal?.visibility = View.GONE
                 btnCopyResultText?.visibility = View.GONE
@@ -482,6 +485,14 @@ class BubbleOverlayController(
 
         view.post {
             if (!isShowing) return@post
+            if (preferences.translateEntireScreen && !userModifiedSelectionInSession) {
+                selectionView?.selectFullScreen(
+                    insetLeft = lastInsetLeft,
+                    insetTop = lastInsetTop,
+                    insetRight = lastInsetRight,
+                    insetBottom = lastInsetBottom
+                )
+            }
             val initialRegion = selectionView?.getCurrentRegion()
             languageBarHelper?.updateSelectionScopePreview(initialRegion?.bounds)
             if (initialRegion != null && initialRegion.isValid() && preferences.autoQrScanEnabled && sessionSnapshot != null) {
@@ -587,6 +598,7 @@ class BubbleOverlayController(
     }
 
     private fun expandSelectionToFullScreen() {
+        userModifiedSelectionInSession = false
         debounceJob?.cancel()
         uploadConfirmCard?.visibility = View.GONE
         pendingConfirmedSearchRegion = null
@@ -1170,11 +1182,15 @@ class BubbleOverlayController(
             currentState = BubbleOverlayState.Scanning(ActionMode.TRANSLATE, region)
             updateStatusHint(locCtx().getString(R.string.overlay_reading_text))
 
+            val useEntireScreen = com.bubble.screentools.ocr.TextBlockRegionFilter.shouldTranslateEntireScreen(
+                prefTranslateEntireScreen = preferences.translateEntireScreen,
+                userModifiedSelectionInSession = userModifiedSelectionInSession
+            )
             val ocrStartMs = System.currentTimeMillis()
             val cropped = obtainCroppedBitmap(
                 service = service,
                 region = region,
-                entireScreen = preferences.translateEntireScreen,
+                entireScreen = useEntireScreen,
                 forOcr = true
             )
             val activeByorProfile = preferences.getActiveByorProfile()
@@ -1210,7 +1226,7 @@ class BubbleOverlayController(
                 emptyList()
             }
 
-            val scopedOcrBlocks = if (preferences.translateEntireScreen) {
+            val scopedOcrBlocks = if (useEntireScreen) {
                 ocrBlocks
             } else {
                 com.bubble.screentools.ocr.TextBlockRegionFilter.filterBlocksInRegion(
@@ -1228,7 +1244,7 @@ class BubbleOverlayController(
                     textExtractor.extractFromAccessibilityTree(
                         service = service,
                         region = region,
-                        entireScreen = preferences.translateEntireScreen
+                        entireScreen = useEntireScreen
                     )
                 }
             }
@@ -1494,7 +1510,12 @@ class BubbleOverlayController(
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && service != null) {
             rootView?.visibility = View.INVISIBLE
             delay(50L)
-            val result = screenCaptureManager.captureFullScreenViaAccessibility(service)
+            var result = screenCaptureManager.captureFullScreenViaAccessibility(service)
+            if (result is ScreenCaptureManager.FullScreenCaptureResult.RateLimited) {
+                // Retry once after Android's short screenshot cooldown so sessionSnapshot is populated for Adaptive Cover
+                delay(450L)
+                result = screenCaptureManager.captureFullScreenViaAccessibility(service)
+            }
             rootView?.visibility = View.VISIBLE
 
             return when (result) {
@@ -1546,13 +1567,35 @@ class BubbleOverlayController(
             return null
         }
 
+        val dm = context.resources.displayMetrics
+        val effectiveRegionForProjection = if (entireScreen) {
+            val targetW = (if (vw > 0) vw else dm.widthPixels).toFloat()
+            val targetH = (if (vh > 0) vh else dm.heightPixels).toFloat()
+            SelectionRegion(
+                bounds = RectF(0f, 0f, targetW, targetH),
+                shape = SelectionShape.RECTANGLE
+            )
+        } else {
+            region
+        }
         rootView?.visibility = View.INVISIBLE
         delay(50L)
-        val captureResult = screenCaptureManager.captureCroppedRegion(region, maxDim)
+        val captureResult = screenCaptureManager.captureCroppedRegion(
+            region = effectiveRegionForProjection,
+            maxDimensionPx = maxDim,
+            viewWidth = vw,
+            viewHeight = vh,
+            forOcr = forOcr,
+            qualityMode = qualityMode,
+            isMangaProfile = preferences.translationContextProfile == com.bubble.screentools.model.TranslationContextProfile.MANGA_GAME
+        )
         rootView?.visibility = View.VISIBLE
 
         return when (captureResult) {
-            is ScreenCaptureManager.CaptureResult.Success -> captureResult.cropped
+            is ScreenCaptureManager.CaptureResult.Success -> {
+                captureResult.fullSnapshot?.let { replaceSessionSnapshot(it) }
+                captureResult.cropped
+            }
             ScreenCaptureManager.CaptureResult.ProtectedContent -> {
                 haltAllAndDismiss(locCtx().getString(R.string.overlay_flag_secure_blocked))
                 null

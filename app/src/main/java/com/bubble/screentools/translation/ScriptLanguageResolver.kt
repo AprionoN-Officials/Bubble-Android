@@ -14,7 +14,17 @@ object ScriptLanguageResolver {
 
     const val TARGET_MATCH_MIN_CONFIDENCE = 0.78f
     const val TARGET_MATCH_MIN_WORDS = 3
-    const val FOREIGN_MATCH_MIN_CONFIDENCE = 0.50f
+    const val FOREIGN_MATCH_MIN_CONFIDENCE = 0.55f
+    const val UNEXPECTED_FOREIGN_MIN_CONFIDENCE = 0.85f
+    const val UNEXPECTED_FOREIGN_MIN_WORDS = 3
+    const val UNEXPECTED_FOREIGN_LONG_WORD_MIN_CONFIDENCE = 0.94f
+    const val UNEXPECTED_FOREIGN_LONG_WORD_MIN_CHARS = 12
+    const val ROMANIZED_NON_LATIN_MIN_CONFIDENCE = 0.94f
+    const val ROMANIZED_NON_LATIN_MIN_WORDS = 4
+
+    private val NON_LATIN_SCRIPT_LANGS = setOf(
+        "ja", "ko", "zh", "ar", "fa", "ur", "ru", "uk", "th", "hi", "he", "el", "bn", "ta"
+    )
 
     /**
      * Deterministically identifies non-Latin scripts from Unicode character ranges before calling
@@ -158,13 +168,44 @@ object ScriptLanguageResolver {
             ?.takeIf { it.isNotBlank() && it != "und" && isSupportedCode(it) }
 
         val wordCount = countAlphabeticWords(text)
+        val trimmedLen = text.trim().length
+        val normalizedPreferredSet = preferredSources
+            .map { it.trim().lowercase() }
+            .filter { isSupportedCode(it) }
+            .toSet()
+        val normalizedFallback = fallbackSourceLang.trim().lowercase().takeIf { isSupportedCode(it) }
 
         if (detected != null) {
             if (detected != target) {
-                if (mlKitConfidence >= FOREIGN_MATCH_MIN_CONFIDENCE || hint == null || hint == target) {
-                    return detected
+                val isExpectedSource = (detected == hint) ||
+                    (detected in normalizedPreferredSet) ||
+                    (detected == normalizedFallback) ||
+                    (detected == "en")
+
+                if (detected in NON_LATIN_SCRIPT_LANGS) {
+                    // Step 2 (detectByUnicodeScript) already verified there is NO dominant non-Latin script here.
+                    // Guard against ML Kit hallucinating ja/zh/ko/ar/ru on short Latin UI words (e.g. "Menu", "Kawai").
+                    if (mlKitConfidence >= ROMANIZED_NON_LATIN_MIN_CONFIDENCE && wordCount >= ROMANIZED_NON_LATIN_MIN_WORDS) {
+                        return detected
+                    }
+                } else if (isExpectedSource) {
+                    if (mlKitConfidence >= FOREIGN_MATCH_MIN_CONFIDENCE) {
+                        if (hint != null && hint != target && hint != detected && wordCount <= 1 && mlKitConfidence < 0.70f) {
+                            return hint
+                        }
+                        return detected
+                    }
+                } else {
+                    // Unexpected Latin language (e.g. eo, ro, sw, cy, ca, af) not in user's preferred/fallback list:
+                    // require high confidence AND enough context so short UI labels never hallucinate random languages.
+                    val strongMultiWord = mlKitConfidence >= UNEXPECTED_FOREIGN_MIN_CONFIDENCE &&
+                        wordCount >= UNEXPECTED_FOREIGN_MIN_WORDS
+                    val strongLongToken = mlKitConfidence >= UNEXPECTED_FOREIGN_LONG_WORD_MIN_CONFIDENCE &&
+                        trimmedLen >= UNEXPECTED_FOREIGN_LONG_WORD_MIN_CHARS
+                    if (strongMultiWord || strongLongToken) {
+                        return detected
+                    }
                 }
-                return hint
             } else {
                 // Only treat text as "already in target language" when ML Kit is genuinely confident
                 // on multi-word prose; short UI words like "Settings", "Play", "HP" frequently

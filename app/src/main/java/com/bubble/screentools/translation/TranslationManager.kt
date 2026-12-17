@@ -285,6 +285,24 @@ class TranslationManager(
             }
         }
 
+        // In AUTO mode with multiple blocks in the same selection, infer a clean dominant language
+        // from high-confidence / script-certain blocks so short 1-2 word sibling labels inherit it
+        // instead of flipping to an unrelated fallback language.
+        val effectivePreferredSources = if (autoDetect && processedSpatial.size >= 2) {
+            val dominantLang = inferBatchDominantLanguage(
+                blocks = processedSpatial,
+                targetMlKit = targetMlKit,
+                preferredSources = preferredSources
+            )
+            if (dominantLang != null && dominantLang != targetMlKit) {
+                (listOf(dominantLang) + preferredSources).distinct()
+            } else {
+                preferredSources
+            }
+        } else {
+            preferredSources
+        }
+
         for (block in processedSpatial) {
             val box = RectF(block.left, block.top, block.right, block.bottom)
 
@@ -307,7 +325,7 @@ class TranslationManager(
                 targetLangPref = targetMlKit,
                 autoDetect = autoDetect,
                 ocrLangHint = ocrLangHint,
-                preferredSources = preferredSources,
+                preferredSources = effectivePreferredSources,
                 fallbackSourceLang = fallbackSourceLang
             )
 
@@ -507,6 +525,36 @@ class TranslationManager(
             translatedCount = translatedCount,
             byorFallbackUsed = byorFallbackUsed
         )
+    }
+
+    private suspend fun inferBatchDominantLanguage(
+        blocks: List<TranslationContextProcessor.SpatialTextBlock>,
+        targetMlKit: String,
+        preferredSources: List<String>
+    ): String? {
+        val votes = HashMap<String, Int>()
+        val isSupported: (String) -> Boolean = { code -> mapToMlKitLanguage(code) != null }
+        for (block in blocks) {
+            val text = block.text.trim()
+            if (text.isEmpty() || !TranslationTextValidator.isTranslatable(text)) continue
+            val scriptLang = ScriptLanguageResolver.detectByUnicodeScript(text, preferredSources)
+            if (scriptLang != null && scriptLang != targetMlKit && isSupported(scriptLang)) {
+                votes[scriptLang] = (votes[scriptLang] ?: 0) + 3
+                continue
+            }
+            val words = ScriptLanguageResolver.countAlphabeticWords(text)
+            if (words >= ScriptLanguageResolver.UNEXPECTED_FOREIGN_MIN_WORDS) {
+                val res = languageDetectionManager.detectWithConfidence(text)
+                val code = res.code?.trim()?.lowercase()
+                if (code != null && code != "und" && code != targetMlKit &&
+                    isSupported(code) && res.confidence >= ScriptLanguageResolver.UNEXPECTED_FOREIGN_MIN_CONFIDENCE
+                ) {
+                    votes[code] = (votes[code] ?: 0) + 2
+                }
+            }
+        }
+        val best = votes.maxByOrNull { it.value } ?: return null
+        return if (best.value >= 2) best.key else null
     }
 
     private suspend fun resolveSourceLanguage(

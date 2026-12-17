@@ -11,7 +11,7 @@ A lightweight, privacy-first Android screen assistant for seamless in-place adap
 **English** | [Bahasa Indonesia](README_ID.md)
 
 [![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024%E2%80%9335)-3DDC84?style=flat-square&logo=android&logoColor=white)](app/build.gradle.kts)
-[![Version](https://img.shields.io/badge/Version-1.2.2-2196F3?style=flat-square)](app/build.gradle.kts)
+[![Version](https://img.shields.io/badge/Version-1.2.3-2196F3?style=flat-square)](app/build.gradle.kts)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](build.gradle.kts)
 [![Gradle](https://img.shields.io/badge/Gradle-8.9-02303A?style=flat-square&logo=gradle&logoColor=white)](gradle/wrapper/gradle-wrapper.properties)
 [![Releases](https://img.shields.io/badge/Download-GitHub%20Releases-181717?style=flat-square&logo=github)](https://github.com/AprionoN-Officials/Bubble-Android/releases)
@@ -22,6 +22,13 @@ A lightweight, privacy-first Android screen assistant for seamless in-place adap
 </div>
 
 ---
+
+## What's New in v1.2.3 — Critical AUTO Mode, Selection Scope, Adaptive Overlay & Changelog Hotfix
+
+- **Zero AUTO Mode Language Hallucinations (`#28`):** Removed the `ocrLangHint == null` confidence bypass in `ScriptLanguageResolver` and added batch dominant-language smoothing so short Latin UI text no longer hallucinates random languages.
+- **Strict Selection-Scoped Translation (`#28`):** Drawing, resizing, or moving a custom selection box always scopes translation strictly to your selected region.
+- **Adaptive Background & Font Parity (`#28`):** Preserved in-memory snapshots across both Accessibility and MediaProjection capture paths, restored the `8.5dp` font floor from `v1.2.1`, and fixed Tap-to-Expand on translated blocks.
+- **Dynamic What's New & Post-Update Popup (`#28`):** The "What's New" button now auto-tracks the installed app version and shows the post-update changelog dialog automatically on every release.
 
 ## What's New in v1.2.2 — Adaptive Overlay Expand, Offline-Ready Manager, BYOR AI & Material You 3 UX Polish
 

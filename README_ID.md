@@ -11,7 +11,7 @@ Asisten layar Android yang ringan dan mengutamakan privasi untuk penerjemahan la
 [English](README.md) | **Bahasa Indonesia**
 
 [![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024%E2%80%9335)-3DDC84?style=flat-square&logo=android&logoColor=white)](app/build.gradle.kts)
-[![Versi](https://img.shields.io/badge/Versi-1.2.2-2196F3?style=flat-square)](app/build.gradle.kts)
+[![Versi](https://img.shields.io/badge/Versi-1.2.3-2196F3?style=flat-square)](app/build.gradle.kts)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](build.gradle.kts)
 [![Gradle](https://img.shields.io/badge/Gradle-8.9-02303A?style=flat-square&logo=gradle&logoColor=white)](gradle/wrapper/gradle-wrapper.properties)
 [![Rilis](https://img.shields.io/badge/Unduh-GitHub%20Releases-181717?style=flat-square&logo=github)](https://github.com/AprionoN-Officials/Bubble-Android/releases)
@@ -22,6 +22,13 @@ Asisten layar Android yang ringan dan mengutamakan privasi untuk penerjemahan la
 </div>
 
 ---
+
+## Pembaruan v1.2.3 — Perbaikan Kritis Mode AUTO, Cakupan Seleksi, Background Adaptif & Changelog
+
+- **Bebas Halusinasi Bahasa Mode AUTO (`#28`):** Menghapus bypass ambang kepercayaan saat `ocrLangHint == null` di `ScriptLanguageResolver` dan menambahkan konsensus bahasa dominan per blok agar teks Latin pendek tidak lagi salah mendeteksi bahasa asing acak.
+- **Terjemahan Ketat Sesuai Area Seleksi (`#28`):** Menggambar, mengubah ukuran, atau menggeser kotak seleksi selalu menerjemahkan secara ketat hanya area di dalam kotak pilihan Anda.
+- **Pemulihan Background Adaptif & Font v1.2.1 (`#28`):** Mempertahankan snapshot layar di jalur Accessibility maupun MediaProjection, mengembalikan batas minimum font `8.5dp` seperti `v1.2.1`, serta memperbaiki Ketuk-untuk-Perluas pada blok terjemahan.
+- **Tombol Apa yang Baru Dinamis & Popup Update (`#28`):** Tombol "Apa yang Baru" kini otomatis mengikuti versi aplikasi dan popup changelog selalu tampil 1× setiap pembaruan versi.
 
 ## Pembaruan v1.2.2 — Adaptive Overlay Expand, Manajer Siap Offline, BYOR AI & Penyempurnaan UX Material You 3
 

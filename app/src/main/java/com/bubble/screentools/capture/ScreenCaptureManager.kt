@@ -147,7 +147,12 @@ class ScreenCaptureManager(private val context: Context) {
      */
     suspend fun captureCroppedRegion(
         region: SelectionRegion,
-        maxDimensionPx: Int
+        maxDimensionPx: Int,
+        viewWidth: Int = 0,
+        viewHeight: Int = 0,
+        forOcr: Boolean = false,
+        qualityMode: com.bubble.screentools.model.TranslationQualityMode = com.bubble.screentools.model.TranslationQualityMode.NATURAL,
+        isMangaProfile: Boolean = false
     ): CaptureResult = withContext(Dispatchers.Default) {
         val projection = mediaProjection
             ?: return@withContext CaptureResult.PermissionRequired
@@ -163,18 +168,30 @@ class ScreenCaptureManager(private val context: Context) {
             val fullBitmap = acquireLatestFrameBitmap(width, height)
                 ?: return@withContext CaptureResult.Failed("Frame layar belum tersedia")
 
+            var handOffFullBitmap = false
             try {
                 val frameHash = computeQuickHash(fullBitmap)
                 val unchanged = (frameHash == lastFrameHash)
                 lastFrameHash = frameHash
 
-                val cropped = BitmapCropHelper.cropAndMask(fullBitmap, region, maxDimensionPx)
+                val cropped = BitmapCropHelper.cropAndMask(
+                    source = fullBitmap,
+                    region = region,
+                    maxDimensionPx = maxDimensionPx,
+                    viewWidth = viewWidth,
+                    viewHeight = viewHeight,
+                    forOcr = forOcr,
+                    qualityMode = qualityMode,
+                    isMangaProfile = isMangaProfile
+                )
+                handOffFullBitmap = true
                 CaptureResult.Success(
                     cropped = cropped,
-                    frameUnchanged = unchanged
+                    frameUnchanged = unchanged,
+                    fullSnapshot = fullBitmap
                 )
             } finally {
-                if (!fullBitmap.isRecycled) {
+                if (!handOffFullBitmap && !fullBitmap.isRecycled) {
                     fullBitmap.recycle()
                 }
             }
@@ -322,7 +339,11 @@ class ScreenCaptureManager(private val context: Context) {
     }
 
     sealed class CaptureResult {
-        data class Success(val cropped: CroppedBitmapResult, val frameUnchanged: Boolean) : CaptureResult()
+        data class Success(
+            val cropped: CroppedBitmapResult,
+            val frameUnchanged: Boolean,
+            val fullSnapshot: Bitmap? = null
+        ) : CaptureResult()
         data object PermissionRequired : CaptureResult()
         data object ProtectedContent : CaptureResult()
         data object Busy : CaptureResult()

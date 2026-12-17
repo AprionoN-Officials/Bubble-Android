@@ -131,7 +131,7 @@ class BubbleAccessibilityService : AccessibilityService() {
         // using AccessibilityService.takeScreenshot() — ZERO "Start recording" dialog!
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             serviceScope.launch {
-                val capture = withTimeoutOrNull(700L) {
+                val capture = withTimeoutOrNull(1400L) {
                     screenCaptureManager.captureFullScreenViaAccessibility(this@BubbleAccessibilityService)
                 }
                 when (capture) {
