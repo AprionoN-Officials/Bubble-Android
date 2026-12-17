@@ -733,6 +733,39 @@
         padding: 64px 0;
       }
     }
+
+    .release-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      margin-bottom: 18px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: border-color 150ms ease, transform 150ms ease;
+    }
+
+    .release-pill:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .release-pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #10b981;
+      flex-shrink: 0;
+    }
+
+    .release-pill[hidden] {
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -777,8 +810,8 @@
       <a href="#release" data-i18n="nav_release">Releases</a>
       <a href="#faq" data-i18n="nav_faq">FAQ</a>
       <a href="live.html" data-i18n="mobile_live">Open Live 1:1 (Translation Studio)</a>
-      <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="hero_cta_primary">
-        Download APK v1.2.1 (GitHub)
+      <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases/latest" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="hero_cta_primary" data-release-link="true">
+        Download APK v1.2.2 (GitHub)
       </a>
     </nav>
   </header>
@@ -788,13 +821,17 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
+          <a id="releaseUpdatePill" class="release-pill" href="https://github.com/AprionoN-Officials/Bubble-Android/releases/latest" target="_blank" rel="noopener" hidden>
+            <span class="release-pill-dot" aria-hidden="true"></span>
+            <span id="releaseUpdateText"></span>
+          </a>
           <h1 data-i18n="hero_h1">Translate, copy text, and scan QR codes directly on your Android screen.</h1>
           <p class="hero-lead" data-i18n="hero_lead">
             Bubble opens as a lightweight overlay above any app. No manual screenshots, no app switching, and works offline on Android 7.0 to 15 without root.
           </p>
           <div class="hero-cta-row">
-            <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="hero_cta_primary">
-              Download APK v1.2.1 (GitHub)
+            <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases/latest" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="hero_cta_primary" data-release-link="true">
+              Download APK v1.2.2 (GitHub)
             </a>
             <a href="#capabilities" class="btn btn-secondary" data-i18n="hero_cta_secondary">
               Watch Real Recordings
@@ -963,7 +1000,7 @@
     <section id="release" class="release-section">
       <div class="container release-layout">
         <div>
-          <h2 data-i18n="rel_h2">Download Bubble v1.2.1 from GitHub Releases</h2>
+          <h2 data-i18n="rel_h2">Download Bubble v1.2.2 from GitHub Releases</h2>
           <p style="color: var(--ink-secondary); margin-top: 10px;" data-i18n="rel_lead">
             All official APK builds are published transparently on GitHub Releases so version history and SHA256 checksums are easy to verify before installing.
           </p>
@@ -973,7 +1010,7 @@
             <li data-i18n="rel_b3">Download compact offline language packs on demand plus optional custom Tesseract 5 and PaddleOCR models.</li>
           </ul>
           <div class="hero-cta-row" style="margin-bottom: 0;">
-            <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="rel_cta_primary">
+            <a href="https://github.com/AprionoN-Officials/Bubble-Android/releases/latest" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="rel_cta_primary" data-release-link="true">
               Open APK Releases Page
             </a>
             <a href="https://github.com/AprionoN-Officials/Bubble-Android" target="_blank" rel="noopener" class="btn btn-secondary" data-i18n="rel_cta_secondary">
@@ -1077,7 +1114,7 @@
         theme_light: "Light",
         hero_h1: "Translate, copy text, and scan QR codes directly on your Android screen.",
         hero_lead: "Bubble opens as a lightweight overlay above any app. No manual screenshots, no app switching, and works offline on Android 7.0 to 15 without root.",
-        hero_cta_primary: "Download APK v1.2.1 (GitHub)",
+        hero_cta_primary: "Download APK {{version}} (GitHub)",
         hero_cta_secondary: "Watch Real Recordings",
         spec_android: "Android 7.0 to 15",
         spec_root: "No Root",
@@ -1115,7 +1152,7 @@
         priv_f3_d: "Uses Android Digital Assistant (Android 7 to 15) or silent screenshot on Android 11+ without MediaProjection prompts.",
         priv_f4_t: "Full Visual Search control",
         priv_f4_d: "Cropped images only leave your device when you explicitly choose Google Lens, Yandex, or TinEye.",
-        rel_h2: "Download Bubble v1.2.1 from GitHub Releases",
+        rel_h2: "Download Bubble {{version}} from GitHub Releases",
         rel_lead: "All official APK builds are published transparently on GitHub Releases so version history and SHA256 checksums are easy to verify before installing.",
         rel_b1: "Supports Android 7.0 through Android 15 (API 24 to 35) without root.",
         rel_b2: "Summon quickly via hold Home, corner swipe (Digital Assistant), Accessibility Shortcut, or Quick Settings Tile.",
@@ -1166,7 +1203,7 @@
         theme_light: "Terang",
         hero_h1: "Terjemahkan, salin teks, dan scan QRIS langsung di layar Android.",
         hero_lead: "Bubble muncul sebagai overlay ringan di atas aplikasi apa saja. Tidak perlu screenshot manual, tidak perlu pindah aplikasi, dan bekerja offline di Android 7.0 hingga 15 tanpa root.",
-        hero_cta_primary: "Unduh APK v1.2.1 (GitHub)",
+        hero_cta_primary: "Unduh APK {{version}} (GitHub)",
         hero_cta_secondary: "Lihat Rekaman Asli",
         spec_android: "Android 7.0 hingga 15",
         spec_root: "Tanpa Root",
@@ -1204,7 +1241,7 @@
         priv_f3_d: "Memakai Digital Assistant (Android 7 hingga 15) atau silent screenshot Android 11+ tanpa dialog MediaProjection.",
         priv_f4_t: "Kontrol penuh Visual Search",
         priv_f4_d: "Gambar hanya dikirim keluar saat Anda sendiri memilih Google Lens, Yandex, atau TinEye.",
-        rel_h2: "Unduh Bubble v1.2.1 dari GitHub Releases",
+        rel_h2: "Unduh Bubble {{version}} dari GitHub Releases",
         rel_lead: "Seluruh file APK resmi didistribusikan melalui GitHub Releases agar riwayat versi dan checksum SHA256 mudah diverifikasi sebelum dipasang.",
         rel_b1: "Mendukung Android 7.0 hingga Android 15 (API 24 sampai 35) tanpa root.",
         rel_b2: "Pemanggilan cepat via tahan Home, geser sudut (Digital Assistant), Accessibility Shortcut, atau Quick Settings Tile.",
@@ -1348,9 +1385,11 @@
       document.querySelectorAll("[data-i18n]").forEach((el) => {
         const key = el.getAttribute("data-i18n");
         if (t()[key] !== undefined) {
-          el.textContent = t()[key];
+          el.textContent = String(t()[key]).replace(/\{\{version\}\}/g, latestRelease.version);
         }
       });
+
+      updateReleaseBannerAndLinks();
 
       langToggle.textContent = lang === "en" ? "ID" : "EN";
       langToggle.setAttribute(
@@ -1444,7 +1483,94 @@
       });
     });
 
+    const FALLBACK_VERSION = "v1.2.2";
+    const RELEASE_API_URL = "https://api.github.com/repos/AprionoN-Officials/Bubble-Android/releases/latest";
+    const RELEASE_CACHE_KEY = "bubble_latest_release_cache_v1";
+    const SEEN_VERSION_KEY = "bubble_seen_release_tag";
+    const releaseUpdatePill = document.getElementById("releaseUpdatePill");
+    const releaseUpdateText = document.getElementById("releaseUpdateText");
+
+    let latestRelease = {
+      version: FALLBACK_VERSION,
+      url: "https://github.com/AprionoN-Officials/Bubble-Android/releases/latest",
+      publishedAt: null,
+      apkSizeMb: null,
+      isLiveFetched: false,
+    };
+
+    function updateReleaseBannerAndLinks() {
+      document.querySelectorAll("[data-release-link]").forEach((a) => {
+        a.href = latestRelease.url;
+      });
+      if (!releaseUpdatePill || !releaseUpdateText) return;
+
+      let showBadge = false;
+      if (latestRelease.isLiveFetched) {
+        const seen = (() => {
+          try { return localStorage.getItem(SEEN_VERSION_KEY); } catch (_) { return null; }
+        })();
+        const isUnseen = !seen || seen !== latestRelease.version;
+        const isRecent = latestRelease.publishedAt
+          ? (Date.now() - Date.parse(latestRelease.publishedAt)) <= 14 * 24 * 60 * 60 * 1000
+          : false;
+        showBadge = isUnseen || isRecent;
+      }
+
+      if (showBadge) {
+        const sizeSuffix = latestRelease.apkSizeMb ? ` · ${latestRelease.apkSizeMb} MB` : "";
+        releaseUpdateText.textContent = currentLang === "id"
+          ? `Update baru: ${latestRelease.version} tersedia${sizeSuffix} →`
+          : `New update: ${latestRelease.version} available${sizeSuffix} →`;
+        releaseUpdatePill.href = latestRelease.url;
+        releaseUpdatePill.hidden = false;
+      } else {
+        releaseUpdatePill.hidden = true;
+      }
+    }
+
+    if (releaseUpdatePill) {
+      releaseUpdatePill.addEventListener("click", () => {
+        try { localStorage.setItem(SEEN_VERSION_KEY, latestRelease.version); } catch (_) {}
+      });
+    }
+
+    async function fetchLatestRelease() {
+      try {
+        const cachedRaw = localStorage.getItem(RELEASE_CACHE_KEY);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached && cached.ts && (Date.now() - cached.ts) < 15 * 60 * 1000 && cached.data) {
+            latestRelease = { ...latestRelease, ...cached.data, isLiveFetched: true };
+            applyLanguage(currentLang);
+            return;
+          }
+        }
+      } catch (_) {}
+
+      try {
+        const res = await fetch(RELEASE_API_URL, { headers: { Accept: "application/vnd.github+json" } });
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!json || !json.tag_name) return;
+        const arm64 = Array.isArray(json.assets)
+          ? json.assets.find((a) => /arm64.*\.apk$/i.test(a.name || "")) || json.assets.find((a) => /\.apk$/i.test(a.name || ""))
+          : null;
+        const data = {
+          version: json.tag_name,
+          url: json.html_url || "https://github.com/AprionoN-Officials/Bubble-Android/releases/latest",
+          publishedAt: json.published_at || null,
+          apkSizeMb: arm64 && arm64.size ? (arm64.size / (1024 * 1024)).toFixed(1) : null,
+        };
+        latestRelease = { ...latestRelease, ...data, isLiveFetched: true };
+        try {
+          localStorage.setItem(RELEASE_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+        } catch (_) {}
+        applyLanguage(currentLang);
+      } catch (_) {}
+    }
+
     applyLanguage(currentLang);
+    fetchLatestRelease();
   </script>
 </body>
 </html>
