@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/v1.2/bubble-1.2.2-hero-banner.jpg" alt="Bubble v1.2.2 — Material You 3 Expressive Banner" width="100%" />
+<img src="docs/assets/v1.2/bubble-1.2.3-hero-banner.jpg" alt="Bubble v1.2.2 + v1.2.3 — Material You 3 Expressive Banner" width="100%" />
 
 # Bubble
 
