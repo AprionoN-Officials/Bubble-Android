@@ -40,6 +40,7 @@ class SelectionOverlayView @JvmOverloads constructor(
     interface SelectionListener {
         fun onSelectionInteractionStarted() {}
         fun onSelectionInteractionEnded() {}
+        fun onSelectionInsideTap(x: Float, y: Float): Boolean = false
         fun onSelectionChanged(region: SelectionRegion, wasMoveOnly: Boolean)
         fun onSelectionCleared()
     }
@@ -544,7 +545,15 @@ class SelectionOverlayView @JvmOverloads constructor(
                     rebuildFreeformPath(close = true)
                 }
 
-                if (!hasMovedSignificantly && isDrawingNew) {
+                if (!hasMovedSignificantly && !isDrawingNew && activeHandle == SelectionGestureHandler.HandleType.INSIDE_MOVE) {
+                    val handledTap = event.actionMasked == MotionEvent.ACTION_UP &&
+                        (listener?.onSelectionInsideTap(x, y) == true)
+                    if (handledTap) {
+                        performClick()
+                    } else if (selectionRect.width() >= minSelectionPx && selectionRect.height() >= minSelectionPx) {
+                        listener?.onSelectionChanged(getCurrentRegion(), wasMoveOnly = true)
+                    }
+                } else if (!hasMovedSignificantly && isDrawingNew) {
                     if (event.actionMasked == MotionEvent.ACTION_UP) {
                         performClick()
                     }

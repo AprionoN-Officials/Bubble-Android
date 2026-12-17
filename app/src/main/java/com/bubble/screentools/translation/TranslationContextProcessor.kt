@@ -53,13 +53,13 @@ object TranslationContextProcessor {
             return sortReadingOrder(normalized, verticalManga = false)
         }
 
-        // ACCURATE mode: clean reading order without aggressive cross-block merging (except hyphen breaks)
-        if (qualityMode == TranslationQualityMode.ACCURATE) {
+        // ACCURATE mode: clean reading order; still merge speech bubbles when MANGA_GAME profile is active
+        if (qualityMode == TranslationQualityMode.ACCURATE && contextProfile != TranslationContextProfile.MANGA_GAME) {
             val ordered = sortReadingOrder(normalized, verticalManga = isPredominantlyVerticalCjk(normalized))
             return ordered.map { it.copy(text = repairHyphenatedBreaks(it.text)) }
         }
 
-        // NATURAL mode: full spatial clustering, paragraph/speech-bubble reconstruction, & vertical CJK handling
+        // NATURAL mode (and ACCURATE + MANGA_GAME): full spatial clustering, speech-bubble reconstruction, & vertical CJK handling
         val isVerticalCjk = isPredominantlyVerticalCjk(normalized)
         val ordered = sortReadingOrder(normalized, verticalManga = isVerticalCjk)
         val merged = if (isVerticalCjk) {
@@ -170,26 +170,88 @@ object TranslationContextProcessor {
         }
     }
 
+    private data class BubbleCluster(
+        var block: SpatialTextBlock,
+        var lastLineHeight: Float
+    )
+
     private fun mergeHorizontalParagraphs(
         blocks: List<SpatialTextBlock>,
         tightBubbleClustering: Boolean
     ): List<SpatialTextBlock> {
         if (blocks.size <= 1) return blocks
+
+        // For Manga/Game speech bubbles, multiple bubbles often sit side-by-side at the same Y coordinate.
+        // Process top-to-bottom against all active clusters so side-by-side bubbles don't interleave and break merging.
+        if (tightBubbleClustering) {
+            val topSorted = blocks.sortedWith(compareBy<SpatialTextBlock> { it.top }.thenBy { it.left })
+            val clusters = ArrayList<BubbleCluster>()
+
+            for (next in topSorted) {
+                val nextH = next.height.coerceAtLeast(12f)
+                var bestCluster: BubbleCluster? = null
+                var bestCenterDist = Float.MAX_VALUE
+
+                for (cluster in clusters) {
+                    val cur = cluster.block
+                    val lineH = min(cluster.lastLineHeight, nextH)
+                    val maxH = max(cluster.lastLineHeight, nextH)
+                    val verticalGap = next.top - cur.bottom
+                    if (verticalGap < -lineH * 0.35f || verticalGap > lineH * 1.25f) continue
+                    if ((maxH / lineH) > 1.65f) continue
+
+                    val overlapX = min(cur.right, next.right) - max(cur.left, next.left)
+                    val minWidth = min(cur.width, next.width).coerceAtLeast(1f)
+                    val maxWidth = max(cur.width, next.width).coerceAtLeast(1f)
+                    val centerDist = abs(cur.centerX - next.centerX)
+                    val horizontalAligned = (overlapX > 0f && (overlapX / minWidth >= 0.35f)) ||
+                        centerDist <= maxWidth * 0.48f ||
+                        abs(cur.left - next.left) <= lineH * 0.85f
+
+                    if (horizontalAligned && centerDist < bestCenterDist) {
+                        bestCenterDist = centerDist
+                        bestCluster = cluster
+                    }
+                }
+
+                if (bestCluster != null) {
+                    val cur = bestCluster.block
+                    val joiner = if (containsCjk(cur.text) && containsCjk(next.text)) "" else " "
+                    bestCluster.block = SpatialTextBlock(
+                        text = "${cur.text}$joiner${next.text}",
+                        left = min(cur.left, next.left),
+                        top = min(cur.top, next.top),
+                        right = max(cur.right, next.right),
+                        bottom = max(cur.bottom, next.bottom),
+                        fromAccessibility = cur.fromAccessibility && next.fromAccessibility
+                    )
+                    bestCluster.lastLineHeight = nextH
+                } else {
+                    clusters.add(BubbleCluster(next, nextH))
+                }
+            }
+            return clusters.map { it.block }
+        }
+
         val result = ArrayList<SpatialTextBlock>()
         var current = blocks[0]
+        var lastLineHeight = current.height.coerceAtLeast(12f)
 
         for (i in 1 until blocks.size) {
             val next = blocks[i]
-            val lineH = min(current.height, next.height).coerceAtLeast(12f)
+            val nextH = next.height.coerceAtLeast(12f)
+            val lineH = min(lastLineHeight, nextH)
+            val maxH = max(lastLineHeight, nextH)
             val verticalGap = next.top - current.bottom
-            val maxGap = if (tightBubbleClustering) lineH * 1.15f else lineH * 1.45f
+            val maxGap = lineH * 0.85f
 
             val overlapX = min(current.right, next.right) - max(current.left, next.left)
             val minWidth = min(current.width, next.width).coerceAtLeast(1f)
-            val horizontalAligned = overlapX > 0f && (overlapX / minWidth >= 0.25f) ||
-                abs(current.left - next.left) <= lineH * 1.8f
+            val comparableHeight = (maxH / lineH) <= 1.45f
+            val horizontalAligned = (overlapX > 0f && (overlapX / minWidth >= 0.42f)) ||
+                abs(current.left - next.left) <= lineH * 0.85f
 
-            val sameColumn = verticalGap >= -lineH * 0.45f && verticalGap <= maxGap && horizontalAligned
+            val sameColumn = comparableHeight && verticalGap >= -lineH * 0.30f && verticalGap <= maxGap && horizontalAligned
 
             if (sameColumn) {
                 val joiner = if (containsCjk(current.text) && containsCjk(next.text)) "" else "\n"
@@ -201,9 +263,11 @@ object TranslationContextProcessor {
                     bottom = max(current.bottom, next.bottom),
                     fromAccessibility = current.fromAccessibility && next.fromAccessibility
                 )
+                lastLineHeight = nextH
             } else {
                 result.add(current)
                 current = next
+                lastLineHeight = nextH
             }
         }
         result.add(current)

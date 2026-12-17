@@ -122,7 +122,7 @@ class LanguageManagerActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
         com.bubble.screentools.util.CompatibilityHelper.applySystemBarAppearance(window, this)
 
-        translationManager = TranslationManager(LanguageDetectionManager())
+        translationManager = TranslationManager(LanguageDetectionManager(), this)
         selectedTab = intent.getIntExtra(EXTRA_INITIAL_TAB, 0)
 
         val root = LinearLayout(this).apply {
@@ -209,6 +209,8 @@ class LanguageManagerActivity : AppCompatActivity() {
     }
 
     private fun renderMlKitLanguagesTab() {
+        renderOfflineReadinessCard()
+
         val info = TextView(this).apply {
             text = getString(R.string.lang_manager_info)
             textSize = 13f
@@ -1444,6 +1446,140 @@ class LanguageManagerActivity : AppCompatActivity() {
             card.addView(row)
             contentContainer.addView(card)
         }
+    }
+
+    private fun renderOfflineReadinessCard() {
+        val readiness = com.bubble.screentools.translation.OfflineReadinessChecker.evaluate(
+            context = this,
+            preferences = preferences,
+            downloadedMlKitModels = downloadedMlKitModels
+        )
+
+        val card = createCard().apply {
+            (layoutParams as? LinearLayout.LayoutParams)?.bottomMargin = dp(12)
+        }
+        val inner = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            val pad = dp(14)
+            setPadding(pad, pad, pad, pad)
+        }
+
+        val headerRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        val pairLabel = buildString {
+            append(readiness.sourceLang.uppercase())
+            if (readiness.isAutoSource) append(" (AUTO)")
+            append(" -> ")
+            append(readiness.targetLang.uppercase())
+        }
+        val tvTitle = TextView(this).apply {
+            text = getString(R.string.offline_readiness_card_title_fmt, pairLabel)
+            textSize = 15f
+            setTypeface(null, Typeface.BOLD)
+            layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+        }
+
+        val (badgeText, badgeBg, badgeFg) = when (readiness.state) {
+            com.bubble.screentools.translation.OfflineReadinessChecker.OfflineReadinessState.OFFLINE_READY ->
+                Triple(getString(R.string.offline_readiness_badge_ready), 0xFF1B5E20.toInt(), 0xFFFFFFFF.toInt())
+            com.bubble.screentools.translation.OfflineReadinessChecker.OfflineReadinessState.MISSING_OCR ->
+                Triple(getString(R.string.offline_readiness_badge_missing_ocr), 0xFFB45309.toInt(), 0xFFFFFFFF.toInt())
+            com.bubble.screentools.translation.OfflineReadinessChecker.OfflineReadinessState.MISSING_TRANSLATION ->
+                Triple(getString(R.string.offline_readiness_badge_missing_trans), 0xFFB45309.toInt(), 0xFFFFFFFF.toInt())
+            com.bubble.screentools.translation.OfflineReadinessChecker.OfflineReadinessState.MISSING_BOTH ->
+                Triple(getString(R.string.offline_readiness_badge_missing_both), 0xFFB91C1C.toInt(), 0xFFFFFFFF.toInt())
+        }
+        val tvBadge = TextView(this).apply {
+            text = badgeText
+            textSize = 11.5f
+            setTypeface(null, Typeface.BOLD)
+            setTextColor(badgeFg)
+            setPadding(dp(10), dp(4), dp(10), dp(4))
+            background = GradientDrawable().apply {
+                setColor(badgeBg)
+                cornerRadius = dp(99).toFloat()
+            }
+        }
+        headerRow.addView(tvTitle)
+        headerRow.addView(tvBadge)
+        inner.addView(headerRow)
+
+        val detailText = if (readiness.missingItems.isEmpty()) {
+            getString(
+                R.string.offline_readiness_detail_ready_fmt,
+                readiness.ocrEngineLabel,
+                readiness.translationEngineLabel
+            )
+        } else {
+            getString(
+                R.string.offline_readiness_detail_missing_fmt,
+                readiness.missingItems.joinToString(", ")
+            )
+        }
+        val tvDetail = TextView(this).apply {
+            text = detailText
+            textSize = 12.5f
+            alpha = 0.85f
+            setPadding(0, dp(6), 0, dp(10))
+        }
+        inner.addView(tvDetail)
+
+        val tvResult = TextView(this).apply {
+            textSize = 12.5f
+            visibility = View.GONE
+            setPadding(dp(10), dp(8), dp(10), dp(8))
+            background = GradientDrawable().apply {
+                setColor(0x162196F3)
+                cornerRadius = dp(10).toFloat()
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                bottomMargin = dp(10)
+            }
+        }
+        inner.addView(tvResult)
+
+        val btnTest = MaterialButton(this).apply {
+            text = getString(R.string.offline_readiness_test_btn)
+            isAllCaps = false
+            setOnClickListener {
+                isEnabled = false
+                text = getString(R.string.offline_readiness_testing)
+                tvResult.visibility = View.GONE
+                lifecycleScope.launch {
+                    val result = com.bubble.screentools.translation.OfflineReadinessChecker.runOfflineSelfTest(
+                        context = this@LanguageManagerActivity,
+                        preferences = preferences,
+                        translationManager = translationManager
+                    )
+                    isEnabled = true
+                    text = getString(R.string.offline_readiness_test_btn)
+                    tvResult.visibility = View.VISIBLE
+                    tvResult.text = if (result.success) {
+                        getString(
+                            R.string.offline_readiness_test_pass_fmt,
+                            result.sampleInput,
+                            result.sampleOutput,
+                            result.engineUsed,
+                            result.latencyMs
+                        )
+                    } else {
+                        getString(
+                            R.string.offline_readiness_test_fail_fmt,
+                            result.errorMessage ?: "Unknown error"
+                        )
+                    }
+                }
+            }
+        }
+        inner.addView(btnTest)
+        card.addView(inner)
+        contentContainer.addView(card)
     }
 
     private fun createCard(): MaterialCardView {

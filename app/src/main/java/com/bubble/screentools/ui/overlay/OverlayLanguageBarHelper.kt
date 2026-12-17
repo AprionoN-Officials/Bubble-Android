@@ -56,6 +56,7 @@ class OverlayLanguageBarHelper(
     private val bottomActionRow: View = rootView.findViewById(R.id.bottomActionRow)
     private val bottomControlsPanel: View = rootView.findViewById(R.id.bottomControlsPanel)
     private val btnToggleBottomControls: Button = rootView.findViewById(R.id.btnToggleBottomControls)
+    private val baseMenuLabel: String = btnToggleBottomControls.text?.toString()?.trim()?.ifBlank { "Menu" } ?: "Menu"
 
     private val selectionOverlayView: View = rootView.findViewById(R.id.selectionOverlayView)
     private val selectableTextOverlayView: SelectableTextOverlayView =
@@ -140,7 +141,27 @@ class OverlayLanguageBarHelper(
     private var currentMode: ActionMode = preferences.lastActionMode
     private var hasTranslationResult: Boolean = false
     private var userManuallyExpandedControls: Boolean = false
+    private var actionButtonsAutoHidden: Boolean = preferences.hideActionButtonsDuringSelection
+    private var actionButtonsCountdownRemainingSec: Int = 0
     private var isScanningFullScreenText: Boolean = false
+    private val uiHandler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val reappearActionButtonsRunnable = object : Runnable {
+        override fun run() {
+            if (isTextSelectMode || hasTranslationResult || !actionButtonsAutoHidden) {
+                actionButtonsCountdownRemainingSec = 0
+                return
+            }
+            if (actionButtonsCountdownRemainingSec > 1) {
+                actionButtonsCountdownRemainingSec--
+                applyControlsVisibility()
+                uiHandler.postDelayed(this, 1000L)
+            } else {
+                actionButtonsCountdownRemainingSec = 0
+                actionButtonsAutoHidden = false
+                applyControlsVisibility()
+            }
+        }
+    }
 
     var isTextSelectMode: Boolean = false
         private set
@@ -150,8 +171,19 @@ class OverlayLanguageBarHelper(
         tvSelectedTextPreview.movementMethod = LinkMovementMethod.getInstance()
 
         btnToggleBottomControls.setOnClickListener {
-            userManuallyExpandedControls = !userManuallyExpandedControls
+            uiHandler.removeCallbacks(reappearActionButtonsRunnable)
+            actionButtonsCountdownRemainingSec = 0
+            if (actionButtonsAutoHidden && !hasTranslationResult) {
+                actionButtonsAutoHidden = false
+                userManuallyExpandedControls = true
+            } else {
+                userManuallyExpandedControls = !userManuallyExpandedControls
+            }
             applyControlsVisibility()
+        }
+
+        if (preferences.hideActionButtonsDuringSelection) {
+            scheduleActionButtonsReappear()
         }
 
         btnSelectTextMode.setOnClickListener {
@@ -1202,13 +1234,33 @@ class OverlayLanguageBarHelper(
     fun setDraggingMode(isDragging: Boolean) {
         if (isTextSelectMode) return
         if (isDragging) {
+            uiHandler.removeCallbacks(reappearActionButtonsRunnable)
+            if (preferences.hideActionButtonsDuringSelection) {
+                actionButtonsAutoHidden = true
+                userManuallyExpandedControls = false
+            }
             closePicker()
             topControlsBar.visibility = View.GONE
             bottomActionRow.visibility = View.GONE
         } else {
             topControlsBar.visibility = View.VISIBLE
             bottomActionRow.visibility = View.VISIBLE
+            if (preferences.hideActionButtonsDuringSelection) {
+                actionButtonsAutoHidden = true
+                scheduleActionButtonsReappear()
+            }
             applyControlsVisibility()
+        }
+    }
+
+    private fun scheduleActionButtonsReappear() {
+        uiHandler.removeCallbacks(reappearActionButtonsRunnable)
+        val delaySec = preferences.actionButtonsReappearDelaySec
+        if (delaySec > 0) {
+            actionButtonsCountdownRemainingSec = delaySec
+            uiHandler.postDelayed(reappearActionButtonsRunnable, 1000L)
+        } else {
+            actionButtonsCountdownRemainingSec = 0
         }
     }
 
@@ -1276,7 +1328,8 @@ class OverlayLanguageBarHelper(
             return
         }
 
-        val showBottomPanel = !hasTranslationResult || userManuallyExpandedControls
+        val hideActionRow = actionButtonsAutoHidden && !userManuallyExpandedControls
+        val showBottomPanel = (!hasTranslationResult && !hideActionRow) || userManuallyExpandedControls
         bottomControlsPanel.visibility = if (showBottomPanel) View.VISIBLE else View.GONE
         languageBarContainer.visibility =
             if (currentMode == ActionMode.TRANSLATE) View.VISIBLE else View.GONE
@@ -1285,14 +1338,21 @@ class OverlayLanguageBarHelper(
         searchEngineBarContainer.visibility = if (showEnginePill) View.VISIBLE else View.GONE
         primaryActionButtonsRow.visibility = View.VISIBLE
 
-        if (hasTranslationResult) {
+        if (hasTranslationResult || hideActionRow) {
             btnToggleBottomControls.visibility = View.VISIBLE
+            btnToggleBottomControls.text = when {
+                hideActionRow && actionButtonsCountdownRemainingSec > 0 ->
+                    "$baseMenuLabel · ${actionButtonsCountdownRemainingSec}s"
+                hideActionRow -> "$baseMenuLabel ▸"
+                else -> baseMenuLabel
+            }
             btnToggleBottomControls.setBackgroundResource(
-                if (userManuallyExpandedControls) R.drawable.bg_action_button_active
+                if (userManuallyExpandedControls && !hideActionRow) R.drawable.bg_action_button_active
                 else R.drawable.bg_action_button_inactive
             )
         } else {
             btnToggleBottomControls.visibility = View.GONE
+            btnToggleBottomControls.text = baseMenuLabel
         }
         updateFloatingCardsVisibility()
     }

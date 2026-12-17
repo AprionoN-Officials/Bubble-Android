@@ -109,7 +109,8 @@ enum class OcrEngineMode {
 
 enum class TranslationEngineMode {
     ML_KIT,
-    NEURAL_ONNX
+    NEURAL_ONNX,
+    BYOR_ONLINE
 }
 
 enum class TextAlignMode {

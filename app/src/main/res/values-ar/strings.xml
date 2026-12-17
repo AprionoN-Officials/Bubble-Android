@@ -573,4 +573,84 @@
     <string name="paddle_dialog_delete_msg_fmt">هل تريد حذف \"%1$s\" وملفاته المقترنة نهائيًا؟</string>
     <string name="toast_paddle_model_switched_fmt">تم تبديل النموذج النشط إلى: %1$s</string>
     <string name="toast_paddle_model_deleted_fmt">تم حذف النموذج: %1$s</string>
+
+    <!-- v1.2.2: Issue #20 Expanded Translation Card -->
+    <string name="overlay_expanded_translation_title">الترجمة الكاملة</string>
+    <string name="overlay_expanded_translation_truncated_title">الترجمة الكاملة (موسّعة)</string>
+    <string name="overlay_copy_original">نسخ الأصل</string>
+    <string name="overlay_copy_translation">نسخ الترجمة</string>
+
+    <!-- v1.2.2: Issue #21 Offline Readiness & Airplane Mode Self-Test -->
+    <string name="offline_readiness_card_title_fmt">الجاهزية دون اتصال: %1$s</string>
+    <string name="offline_readiness_badge_ready">جاهز دون اتصال</string>
+    <string name="offline_readiness_badge_missing_ocr">ينقص OCR</string>
+    <string name="offline_readiness_badge_missing_trans">ينقص النموذج</string>
+    <string name="offline_readiness_badge_missing_both">غير جاهز</string>
+    <string name="offline_readiness_detail_ready_fmt">OCR: %1$s · الترجمة: %2$s. جاهز لوضع الطيران.</string>
+    <string name="offline_readiness_detail_missing_fmt">مفقود للاستخدام دون اتصال: %1$s</string>
+    <string name="offline_readiness_test_btn">اختبر دون اتصال الآن (وضع الطيران)</string>
+    <string name="offline_readiness_testing">جارٍ التشغيل دون اتصال 100%…</string>
+    <string name="offline_readiness_test_pass_fmt">ناجح (%3$s · %4$d ms · 100%% دون اتصال)\n%1$s → %2$s</string>
+    <string name="offline_readiness_test_fail_fmt">فشل الاختبار دون اتصال: %1$s</string>
+
+    <!-- v1.2.2: Issue #22 Online Translation via BYOR -->
+    <string name="translator_mode_byor_online">BYOR عبر الإنترنت</string>
+    <string name="translator_engine_byor_fmt">نشط: BYOR عبر الإنترنت (%1$s). مفاتيح API مشفّرة عبر Android Keystore.</string>
+    <string name="translator_engine_byor_missing">لا يوجد ملف BYOR بعد. أضف نقطة نهاية مخصصة أو مفتاح API أدناه.</string>
+    <string name="section_byor_online">الترجمة عبر الإنترنت (BYOR)</string>
+    <string name="byor_section_subtitle">اختياري عبر نقطة نهاية REST مخصصة ومفتاح API. الوضع الافتراضي يبقى دون اتصال 100% مع استبعاد مفاتيح API من النسخ الاحتياطي.</string>
+    <string name="byor_add_profile">+ إضافة ملف BYOR</string>
+    <string name="byor_edit_profile">تعديل ملف BYOR</string>
+    <string name="byor_edit_short">تعديل</string>
+    <string name="byor_save_profile">حفظ</string>
+    <string name="byor_test_connection">اختبار</string>
+    <string name="byor_testing_connection">جارٍ اختبار نقطة النهاية…</string>
+    <string name="byor_test_pass_fmt">ناجح (%2$d ms): %1$s</string>
+    <string name="byor_test_fail_fmt">فشل: %1$s</string>
+    <string name="byor_preset_btn_fmt">القالب: %1$s (اضغط للتغيير)</string>
+    <string name="byor_pick_preset_title">اختر قالبًا مبدئيًا</string>
+    <string name="byor_label_name">اسم الملف</string>
+    <string name="byor_hint_name">مثال: Gemini Flash أو Ollama</string>
+    <string name="byor_label_url">رابط نقطة النهاية (HTTPS افتراضيًا)</string>
+    <string name="byor_label_api_key">مفتاح API (مشفر عبر Android Keystore)</string>
+    <string name="byor_label_model_name">اسم النموذج</string>
+    <string name="byor_hint_model_name">مثال: gemini-2.5-flash أو gpt-4o-mini</string>
+    <string name="byor_advanced_show">إعدادات متقدمة (رابط / JSON مخصص) ▸</string>
+    <string name="byor_advanced_hide">إخفاء الإعدادات المتقدمة ▾</string>
+    <string name="byor_models_detect_btn">اكتشاف النماذج المتاحة</string>
+    <string name="byor_models_detecting">جارٍ اكتشاف النماذج المتاحة…</string>
+    <string name="byor_models_pick_fmt">اختر نموذجًا (تم العثور على %1$d) ▾</string>
+    <string name="byor_models_retry_fmt">إعادة المحاولة (%1$s)</string>
+    <string name="byor_models_picker_title_fmt">نماذج %1$s المتاحة</string>
+
+    <!-- Tahap A3: Auto-Hide Action Buttons during selection -->
+    <string name="panel_hide_actions_during_selection">إخفاء أزرار الإجراءات أثناء التحديد</string>
+    <string name="panel_hide_actions_during_selection_sub">يخفي أزرار الترجمة والبحث بالصورة عند الفتح وأثناء تعديل التحديد لإبقاء الشاشة واضحة.</string>
+    <string name="panel_reappear_timer_label">مؤقت إعادة الظهور عند التوقف</string>
+    <string name="panel_timer_manual">يدوي (القائمة)</string>
+    <string name="byor_hint_key">الصق مفتاح API (اختياري للخوادم المحلية)</string>
+    <string name="byor_hint_key_saved">المفتاح محفوظ في Keystore</string>
+    <string name="byor_label_headers">ترويسات JSON ({{api_key}})</string>
+    <string name="byor_label_body">قالب الطلب ({{text}}, {{source_lang}}, {{target_lang}})</string>
+    <string name="byor_label_json_path">مسار JSON في الاستجابة</string>
+    <string name="byor_allow_local_http">السماح بـ HTTP للشبكة المحلية / localhost</string>
+    <string name="byor_switch_fallback_offline">العودة تلقائيًا للوضع دون اتصال عند انقطاع الشبكة</string>
+    <string name="byor_switch_fallback_offline_sub">التحويل إلى ML Kit / Opus-MT المحلي عند عدم توفر الإنترنت.</string>
+    <string name="byor_switch_manga_vision">وضع المانجا: سياق الرؤية بالذكاء الاصطناعي (640px)</string>
+    <string name="byor_switch_manga_vision_sub">اختياري لوضع المانجا/الألعاب مع Gemini أو ChatGPT. يرسل صورة مضغوطة للوحة مع الحوارات في طلب واحد لترجمة طبيعية.</string>
+    <string name="overlay_byor_translating_fmt">متصل (BYOR · %1$s): جارٍ الترجمة…</string>
+    <string name="overlay_byor_vision_translating_fmt">رؤية المانجا (BYOR · %1$s): قراءة المشهد…</string>
+    <string name="overlay_byor_active_badge_fmt">متصل · BYOR (%1$s)</string>
+    <string name="overlay_byor_fallback_offline">BYOR غير متاح — تم التحويل للوضع دون اتصال</string>
+    <string name="overlay_byor_error_fmt">خطأ BYOR: %1$s</string>
+    <string name="label_engine_mode_simple">وضع الترجمة</string>
+    <string name="translation_mode_simple_offline">غير متصل (سريع ودقيق)</string>
+    <string name="translation_mode_simple_byor">متصل (BYOR)</string>
+    <string name="offline_simple_note">يستخدم ML Kit المدمج افتراضياً للسرعة والدقة. افتح الإعدادات المتقدمة لخيارات ONNX / Tesseract.</string>
+    <string name="offline_simple_status_fmt">النشط: غير متصل (ML Kit) · %1$d لغة جاهزة</string>
+    <string name="btn_advanced_settings">الإعدادات المتقدمة</string>
+    <string name="btn_hide_advanced_settings">إخفاء الإعدادات المتقدمة</string>
+    <string name="search_default_summary_fmt">الافتراضي: %1$s · %2$d نشط</string>
+    <string name="btn_expand_engines_fmt">إدارة المحركات (%1$d)</string>
+    <string name="btn_collapse_engines">إخفاء القائمة</string>
 </resources>

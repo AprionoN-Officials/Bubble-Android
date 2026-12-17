@@ -58,7 +58,8 @@ object BitmapCropHelper {
         viewWidth: Int = 0,
         viewHeight: Int = 0,
         forOcr: Boolean = false,
-        qualityMode: TranslationQualityMode = TranslationQualityMode.NATURAL
+        qualityMode: TranslationQualityMode = TranslationQualityMode.NATURAL,
+        isMangaProfile: Boolean = false
     ): CroppedBitmapResult {
         val safeSource = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && source.config == Bitmap.Config.HARDWARE) {
             source.copy(Bitmap.Config.ARGB_8888, false)
@@ -145,9 +146,9 @@ object BitmapCropHelper {
                 bmpScale = actualScale
             }
 
-            // Apply subtle contrast preprocessing for ACCURATE & NATURAL OCR quality modes
-            if (forOcr && qualityMode != TranslationQualityMode.FAST) {
-                val enhanced = OcrImagePreprocessor.preprocessIfNeeded(cropped, qualityMode)
+            // Apply contrast/grayscale preprocessing for ACCURATE & NATURAL OCR quality modes (or Manga/Game profile)
+            if (forOcr && (qualityMode != TranslationQualityMode.FAST || isMangaProfile)) {
+                val enhanced = OcrImagePreprocessor.preprocessIfNeeded(cropped, qualityMode, isMangaProfile)
                 if (enhanced !== cropped) {
                     cropped.recycle()
                     cropped = enhanced

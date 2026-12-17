@@ -374,8 +374,11 @@ class VisualSearchWebActivity : AppCompatActivity() {
         }
         val js = """
             (function() {
+                if (window.__bubbleAutoUploadDone) return;
                 function tryInject(attempt) {
-                    var inputs = Array.from(document.querySelectorAll('input[type="file"]'));
+                    if (window.__bubbleAutoUploadDone) return;
+                    var imageInputs = Array.from(document.querySelectorAll('input[type="file"][accept*="image" i]'));
+                    var inputs = imageInputs.length > 0 ? imageInputs : Array.from(document.querySelectorAll('input[type="file"]'));
                     if (inputs.length === 0) {
                         var triggers = document.querySelectorAll(
                             'button[aria-label*="image" i], button[aria-label*="camera" i], ' +
@@ -390,6 +393,7 @@ class VisualSearchWebActivity : AppCompatActivity() {
                         return;
                     }
                     try {
+                        window.__bubbleAutoUploadDone = true;
                         var byteChars = atob('$b64');
                         var byteNumbers = new Array(byteChars.length);
                         for (var i = 0; i < byteChars.length; i++) {
@@ -400,13 +404,17 @@ class VisualSearchWebActivity : AppCompatActivity() {
                         var dt = new DataTransfer();
                         dt.items.add(file);
                         var targetInput = inputs[0];
+                        var initialHref = window.location.href;
+                        var navigated = false;
+                        window.addEventListener('beforeunload', function() { navigated = true; }, { once: true });
                         targetInput.files = dt.files;
-                        targetInput.dispatchEvent(new Event('input', { bubbles: true }));
                         targetInput.dispatchEvent(new Event('change', { bubbles: true }));
-                        if (targetInput.form && !window.location.hostname.includes('trace.moe')) {
+                        if (targetInput.form && !targetInput.onchange && !window.location.hostname.includes('trace.moe')) {
                             setTimeout(function() {
-                                try { targetInput.form.submit(); } catch (e) {}
-                            }, 350);
+                                if (!navigated && window.location.href === initialHref) {
+                                    try { targetInput.form.submit(); } catch (e) {}
+                                }
+                            }, 900);
                         }
                     } catch (err) {}
                 }

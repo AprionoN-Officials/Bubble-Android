@@ -419,6 +419,41 @@ object PanelTabBuilder {
             ) { updateLivePreview(config.copy(verticalMarginDp = it)) }
         )
 
+        appBox.addView(UiKit.createDivider(context, palette))
+        appBox.addView(
+            UiKit.createSwitchRow(
+                context = context,
+                label = context.getString(R.string.panel_hide_actions_during_selection),
+                checked = preferences.hideActionButtonsDuringSelection,
+                palette = palette,
+                subtitle = context.getString(R.string.panel_hide_actions_during_selection_sub)
+            ) { checked ->
+                preferences.hideActionButtonsDuringSelection = checked
+                onFullRebindRequested()
+            }
+        )
+        if (preferences.hideActionButtonsDuringSelection) {
+            appBox.addView(UiKit.createLabel(context, context.getString(R.string.panel_reappear_timer_label), palette))
+            appBox.addView(
+                UiKit.createChoiceChips(
+                    context = context,
+                    items = listOf(
+                        0 to context.getString(R.string.panel_timer_manual),
+                        3 to "3s",
+                        5 to "5s",
+                        8 to "8s",
+                        10 to "10s"
+                    ),
+                    selected = preferences.actionButtonsReappearDelaySec,
+                    palette = palette,
+                    scrollable = true
+                ) { sec ->
+                    preferences.actionButtonsReappearDelaySec = sec
+                    onFullRebindRequested()
+                }
+            )
+        }
+
         appBox.addView(
             UiKit.createPillButton(context, context.getString(R.string.btn_reset_default), UiKit.ButtonVariant.OUTLINED, palette) {
                 preferences.resetActionPanelConfig()

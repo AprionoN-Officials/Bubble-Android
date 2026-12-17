@@ -11,10 +11,10 @@ import kotlin.math.min
  */
 object TextBlockRegionFilter {
 
-    const val MIN_OVERLAP_RATIO = 0.50f
-    const val FALLBACK_MIN_OVERLAP_RATIO = 0.60f
-    const val MAX_FALLBACK_AREA_RATIO = 2.5f
-    const val MAX_FALLBACK_AXIS_RATIO = 1.8f
+    const val MIN_OVERLAP_RATIO = 0.55f
+    const val FALLBACK_MIN_OVERLAP_RATIO = 0.70f
+    const val MAX_FALLBACK_AREA_RATIO = 1.8f
+    const val MAX_FALLBACK_AXIS_RATIO = 1.5f
 
     /**
      * Pure geometric check (JVM unit-testable without Android framework).

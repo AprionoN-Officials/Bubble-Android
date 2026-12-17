@@ -610,4 +610,84 @@
     <string name="paddle_dialog_delete_msg_fmt">Delete \"%1$s\" and its paired files permanently?</string>
     <string name="toast_paddle_model_switched_fmt">Switched active model to: %1$s</string>
     <string name="toast_paddle_model_deleted_fmt">Deleted model: %1$s</string>
+
+    <!-- v1.2.2: Issue #20 Expanded Translation Card -->
+    <string name="overlay_expanded_translation_title">Full Translation</string>
+    <string name="overlay_expanded_translation_truncated_title">Full Translation (Expanded)</string>
+    <string name="overlay_copy_original">Copy Original</string>
+    <string name="overlay_copy_translation">Copy Translation</string>
+
+    <!-- v1.2.2: Issue #21 Offline Readiness & Airplane Mode Self-Test -->
+    <string name="offline_readiness_card_title_fmt">Offline Readiness: %1$s</string>
+    <string name="offline_readiness_badge_ready">Offline Ready</string>
+    <string name="offline_readiness_badge_missing_ocr">Missing OCR</string>
+    <string name="offline_readiness_badge_missing_trans">Missing Model</string>
+    <string name="offline_readiness_badge_missing_both">Not Ready</string>
+    <string name="offline_readiness_detail_ready_fmt">OCR: %1$s · Translation: %2$s. Ready for Airplane Mode.</string>
+    <string name="offline_readiness_detail_missing_fmt">Missing for offline use: %1$s</string>
+    <string name="offline_readiness_test_btn">Test Offline Now (Airplane Mode Safe)</string>
+    <string name="offline_readiness_testing">Running 100% offline test…</string>
+    <string name="offline_readiness_test_pass_fmt">PASS (%3$s · %4$d ms · 100%% Offline)\n%1$s → %2$s</string>
+    <string name="offline_readiness_test_fail_fmt">Offline test failed: %1$s</string>
+
+    <!-- v1.2.2: Issue #22 Online Translation via BYOR -->
+    <string name="translator_mode_byor_online">BYOR Online</string>
+    <string name="translator_engine_byor_fmt">Active: Online BYOR (%1$s). API keys are stored encrypted via Android Keystore.</string>
+    <string name="translator_engine_byor_missing">No BYOR profile configured yet. Add a custom endpoint or API key below.</string>
+    <string name="section_byor_online">Online Translation (BYOR)</string>
+    <string name="byor_section_subtitle">Opt-in Bring Your Own Request (Custom REST Endpoint + API Key). Default remains 100% offline; Safe Mode still blocks financial apps and API keys are excluded from backups.</string>
+    <string name="byor_add_profile">+ Add BYOR Profile</string>
+    <string name="byor_edit_profile">Edit BYOR Profile</string>
+    <string name="byor_edit_short">Edit</string>
+    <string name="byor_save_profile">Save</string>
+    <string name="byor_test_connection">Test</string>
+    <string name="byor_testing_connection">Testing endpoint…</string>
+    <string name="byor_test_pass_fmt">OK (%2$d ms): %1$s</string>
+    <string name="byor_test_fail_fmt">Failed: %1$s</string>
+    <string name="byor_preset_btn_fmt">Preset: %1$s (tap to change)</string>
+    <string name="byor_pick_preset_title">Choose Starter Preset</string>
+    <string name="byor_label_name">Profile Name</string>
+    <string name="byor_hint_name">e.g. Gemini Flash or Local Ollama</string>
+    <string name="byor_label_url">Endpoint URL (HTTPS default)</string>
+    <string name="byor_label_api_key">API Key (encrypted via Android Keystore)</string>
+    <string name="byor_label_model_name">Model Name</string>
+    <string name="byor_hint_model_name">e.g. gemini-2.5-flash or gpt-4o-mini</string>
+    <string name="byor_advanced_show">Advanced Settings (Custom URL / JSON) ▸</string>
+    <string name="byor_advanced_hide">Hide Advanced Settings ▾</string>
+    <string name="byor_models_detect_btn">Detect Available Models</string>
+    <string name="byor_models_detecting">Detecting available models…</string>
+    <string name="byor_models_pick_fmt">Choose Model (%1$d detected) ▾</string>
+    <string name="byor_models_retry_fmt">Retry detect (%1$s)</string>
+    <string name="byor_models_picker_title_fmt">Available %1$s Models</string>
+
+    <!-- Tahap A3: Auto-Hide Action Buttons during selection -->
+    <string name="panel_hide_actions_during_selection">Hide action buttons while selecting</string>
+    <string name="panel_hide_actions_during_selection_sub">Hides Translate &amp; Visual Search buttons on launch and while adjusting selection so the screen stays unobstructed.</string>
+    <string name="panel_reappear_timer_label">Reappear delay when idle</string>
+    <string name="panel_timer_manual">Manual (Menu)</string>
+    <string name="byor_hint_key">Paste API key (optional for local servers)</string>
+    <string name="byor_hint_key_saved">Key saved in Keystore (leave unchanged or enter new)</string>
+    <string name="byor_label_headers">Headers JSON ({{api_key}})</string>
+    <string name="byor_label_body">Body Template ({{text}}, {{source_lang}}, {{target_lang}})</string>
+    <string name="byor_label_json_path">Response JSON Path (e.g. choices[0].message.content)</string>
+    <string name="byor_allow_local_http">Allow local LAN / localhost HTTP (self-hosted)</string>
+    <string name="byor_switch_fallback_offline">Fallback to Offline on network error</string>
+    <string name="byor_switch_fallback_offline_sub">Automatically switch to on-device ML Kit / Opus-MT when offline or timed out.</string>
+    <string name="byor_switch_manga_vision">Manga Mode: AI Vision Context (640px Panel)</string>
+    <string name="byor_switch_manga_vision_sub">Opt-in for Manga/Game profile with Gemini or ChatGPT. Sends 1 compressed 640px panel image + bubbles in 1 request for natural scene-aware dialogue.</string>
+    <string name="overlay_byor_translating_fmt">Online (BYOR · %1$s): Translating…</string>
+    <string name="overlay_byor_vision_translating_fmt">Manga Vision (BYOR · %1$s): Reading scene…</string>
+    <string name="overlay_byor_active_badge_fmt">Online · BYOR (%1$s)</string>
+    <string name="overlay_byor_fallback_offline">BYOR unavailable — fell back to Offline</string>
+    <string name="overlay_byor_error_fmt">BYOR error: %1$s</string>
+    <string name="label_engine_mode_simple">Translation Mode</string>
+    <string name="translation_mode_simple_offline">Offline (Fast &amp; Accurate)</string>
+    <string name="translation_mode_simple_byor">Online (BYOR)</string>
+    <string name="offline_simple_note">Uses fast built-in ML Kit offline translation &amp; OCR by default. Open Advanced Settings for ONNX / Tesseract.</string>
+    <string name="offline_simple_status_fmt">Active: Offline (ML Kit) · %1$d language(s) ready</string>
+    <string name="btn_advanced_settings">Advanced Settings</string>
+    <string name="btn_hide_advanced_settings">Hide Advanced Settings</string>
+    <string name="search_default_summary_fmt">Default: %1$s · %2$d active</string>
+    <string name="btn_expand_engines_fmt">Manage Engines (%1$d)</string>
+    <string name="btn_collapse_engines">Hide Engine List</string>
 </resources>

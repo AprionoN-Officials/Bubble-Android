@@ -29,6 +29,9 @@ import kotlin.math.roundToLong
  */
 object SearchTabBuilder {
 
+    private var visualEnginesExpanded = false
+    private var textEnginesExpanded = false
+
     interface Callbacks {
         fun onChanged()
         fun onRequestCustomEngineGate(action: () -> Unit)
@@ -52,6 +55,26 @@ object SearchTabBuilder {
 
         val visualEngines = registry.getVisualEngines(enabledOnly = false)
         val defaultVisualId = preferences.defaultVisualEngineId
+        val defaultVisualName = visualEngines.firstOrNull { it.id == defaultVisualId }?.name
+            ?: visualEngines.firstOrNull()?.name.orEmpty()
+        val enabledVisualCount = visualEngines.count { it.enabled }
+        visualBox.addView(TextView(context).apply {
+            text = context.getString(R.string.search_default_summary_fmt, defaultVisualName, enabledVisualCount)
+            textSize = 13f
+            setTextColor(palette.primary)
+            setPadding(0, dp(2f), 0, dp(4f))
+        })
+
+        val (visualDropdownWrapper, visualDropdownBox) = UiKit.createCollapsibleSection(
+            context = context,
+            collapsedLabel = context.getString(R.string.btn_expand_engines_fmt, visualEngines.size),
+            expandedLabel = context.getString(R.string.btn_collapse_engines),
+            palette = palette,
+            initiallyExpanded = visualEnginesExpanded
+        ) { expanded ->
+            visualEnginesExpanded = expanded
+        }
+
         val visualListContainer = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(
@@ -169,18 +192,18 @@ object SearchTabBuilder {
             }
             visualListContainer.addView(rowWrapper)
         }
-        visualBox.addView(visualListContainer)
-
-        visualBox.addView(
-            UiKit.createPillButton(context, "+ ${context.getString(R.string.btn_add_custom_engine)}", UiKit.ButtonVariant.TONAL, palette) {
+        visualDropdownBox.addView(visualListContainer)
+        visualDropdownBox.addView(
+            UiKit.createPillButton(context, "+ ${context.getString(R.string.btn_add_custom_engine)}", UiKit.ButtonVariant.OUTLINED, palette) {
                 callbacks.onRequestCustomEngineGate {
                     showCustomEngineDialog(context, null, SearchEngineType.VISUAL, registry) { callbacks.onChanged() }
                 }
             }.apply {
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                    .apply { topMargin = dp(12f) }
+                    .apply { topMargin = dp(8f) }
             }
         )
+        visualBox.addView(visualDropdownWrapper)
         container.addView(visualCard)
 
         // 2. Selected-Text Search Engines Card
@@ -190,6 +213,26 @@ object SearchTabBuilder {
 
         val textEngines = registry.getTextEngines(enabledOnly = false)
         val defaultTextId = preferences.defaultTextEngineId
+        val defaultTextName = textEngines.firstOrNull { it.id == defaultTextId }?.name
+            ?: textEngines.firstOrNull()?.name.orEmpty()
+        val enabledTextCount = textEngines.count { it.enabled }
+        textBox.addView(TextView(context).apply {
+            text = context.getString(R.string.search_default_summary_fmt, defaultTextName, enabledTextCount)
+            textSize = 13f
+            setTextColor(palette.primary)
+            setPadding(0, dp(2f), 0, dp(4f))
+        })
+
+        val (textDropdownWrapper, textDropdownBox) = UiKit.createCollapsibleSection(
+            context = context,
+            collapsedLabel = context.getString(R.string.btn_expand_engines_fmt, textEngines.size),
+            expandedLabel = context.getString(R.string.btn_collapse_engines),
+            palette = palette,
+            initiallyExpanded = textEnginesExpanded
+        ) { expanded ->
+            textEnginesExpanded = expanded
+        }
+
         val textListContainer = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = LinearLayout.LayoutParams(
@@ -292,18 +335,18 @@ object SearchTabBuilder {
             }
             textListContainer.addView(rowWrapper)
         }
-        textBox.addView(textListContainer)
-
-        textBox.addView(
+        textDropdownBox.addView(textListContainer)
+        textDropdownBox.addView(
             UiKit.createPillButton(context, "+ ${context.getString(R.string.btn_add_custom_engine)}", UiKit.ButtonVariant.OUTLINED, palette) {
                 callbacks.onRequestCustomEngineGate {
                     showCustomEngineDialog(context, null, SearchEngineType.TEXT, registry) { callbacks.onChanged() }
                 }
             }.apply {
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
-                    .apply { topMargin = dp(10f) }
+                    .apply { topMargin = dp(8f) }
             }
         )
+        textBox.addView(textDropdownWrapper)
         container.addView(textCard)
 
         // 3. Search Pipeline Optimization Card

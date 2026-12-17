@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/v1.2/bubble-1.2-hero-banner.png" alt="Bubble 1.2 — Material 3 Expressive Banner" width="100%" />
+<img src="docs/assets/v1.2/bubble-1.2.2-hero-banner.jpg" alt="Bubble v1.2.2 — Material You 3 Expressive Banner" width="100%" />
 
 # Bubble
 
@@ -11,19 +11,31 @@ A lightweight, privacy-first Android screen assistant for seamless in-place adap
 **English** | [Bahasa Indonesia](README_ID.md)
 
 [![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024%E2%80%9335)-3DDC84?style=flat-square&logo=android&logoColor=white)](app/build.gradle.kts)
-[![Version](https://img.shields.io/badge/Version-1.2.1-2196F3?style=flat-square)](app/build.gradle.kts)
+[![Version](https://img.shields.io/badge/Version-1.2.2-2196F3?style=flat-square)](app/build.gradle.kts)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](build.gradle.kts)
 [![Gradle](https://img.shields.io/badge/Gradle-8.9-02303A?style=flat-square&logo=gradle&logoColor=white)](gradle/wrapper/gradle-wrapper.properties)
 [![Releases](https://img.shields.io/badge/Download-GitHub%20Releases-181717?style=flat-square&logo=github)](https://github.com/AprionoN-Officials/Bubble-Android/releases)
 [![Telegram](https://img.shields.io/badge/Telegram-Community%20Group-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/BubbleAndroid)
-[![Translate](https://img.shields.io/badge/Translate-Studio%201%3A1%20(v1.2.1)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://bubble.is-a.si/live.html)
+[![Translate](https://img.shields.io/badge/Translate-Studio%201%3A1%20(v1.2.2)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://bubble.is-a.si/live.html)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue?style=flat-square)](LICENSE)
 
 </div>
 
 ---
 
-## What's New in v1.2.1 (Includes All v1.2.0 Features) — Imported Model Manager, Adaptive Overlay, Offline Neural AI & Smart Detection
+## What's New in v1.2.2 — Adaptive Overlay Expand, Offline-Ready Manager, BYOR AI & Material You 3 UX Polish
+
+- **Readable Adaptive Overlay & Tap-to-Expand (`#20`, `#24`):** Enforces a `10.5dp` minimum readable font floor on tight UI buttons with clean clamping/truncation, plus 1-tap expandable full translation cards (`ExpandedTranslationCardHelper`) — inspired by feedback from `@littleglitchdev`.
+- **Offline-Ready Status & Airplane Mode Self-Test (`#21`, `#24`):** Displays explicit per-language-pair **Offline-Ready** badges inside the Language Manager alongside a 1-tap **Test Offline Now (Airplane Mode Safe)** verification button — inspired by feedback from `@codeonroids`.
+- **BYOR Online Translation (Gemini & ChatGPT) + Token Saver (`#22`, `#24`):** Opt-in Bring Your Own Request custom endpoint support with **Android Keystore (`AES/GCM`)** API key encryption, built-in Gemini & ChatGPT templates with automatic model discovery, Smart Batching, `429/503` retry, a shared 1,024-entry normalized RAM cache, and **Smart Network-Aware Routing** (Online when connected → seamless Offline fallback).
+- **Material You 3 Expressive UX & Stability Improvements (`#24`):**
+  - Simplified **Translation** tab (`Offline (Fast & Accurate)` vs `Online (BYOR)` with ML Kit default) while moving ONNX / PaddleOCR / Tesseract controls into a clean collapsible **Advanced Settings** drawer.
+  - Compact collapsible **Manage Engines** dropdowns for Visual & Text Search engines.
+  - **5-second Auto-Hide selection bar** with a live corner countdown indicator (`Menu · 5s`) while dragging/resizing selection boxes, strict selection-scoped OCR + `selectionGeneration` race guards, and anti-duplicate image upload protection in `VisualSearchWebActivity` while respecting user-chosen browsers (Firefox, Iceraven, etc.).
+
+---
+
+## Previous Highlights (v1.2.1 / v1.2.0)
 
 - **Imported Model Manager `[NEW]` & Persistent PaddleOCR Import Dialog (`#18`):** Manage active & imported PaddleOCR ONNX Detection/Recognition models (switch, delete, download, and check for updates), bind paired `.onnx` + `.txt` recognition dictionaries together as 1 validated model with ONNX vocab verification, and choose Detection or Recognition inside a persistent import dialog before importing.
 - **Smart Detection Controls, Standalone Mode & Deduplicated Popups (`#16`, `#19`):** Optional **Pause Auto-Translate when Smart Detection finds items** toggle, standalone **Smart Detection** button in the Action Panel, automatic Visual Search countdown cancellation on Smart Detection interaction, **max 1 popup per selection** with QR/URL/Email/Phone deduplication + `All (N) ▾` pill on the QR card, plus **Search Engine Delete** with a minimum-1-engine safeguard.

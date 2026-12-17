@@ -2,6 +2,27 @@
 
 All notable changes to **Bubble Android** (`com.bubble.screentools`) are documented in this file.
 
+## [1.2.2] — Adaptive Overlay Expand, Offline-Ready Manager, BYOR AI & Material You 3 UX Polish (`versionCode = 20`, Released 2026-12-17)
+
+### Added
+- **Readable Adaptive Overlay & Tap-to-Expand (`#20`, `#24`)**:
+  - Enforces a `10.5dp` minimum readable font floor on tight UI elements with clean truncation and 1-tap expandable full translation cards (`ExpandedTranslationCardHelper`), crediting `@littleglitchdev`.
+- **Offline-Ready Status & Airplane Mode Self-Test (`#21`, `#24`)**:
+  - Added `OfflineReadinessChecker` with clear per-language-pair **Offline-Ready** status badges and a strict offline self-test (`Test Offline Now`) inside `LanguageManagerActivity`, crediting `@codeonroids`.
+- **BYOR Online Translation (`#22`, `#24`)**:
+  - Added opt-in Bring Your Own Request client (`ByorTranslationClient`) with **Android Keystore (`AES/GCM/NoPadding`)** secret storage (`ByorSecretStore`), Gemini & ChatGPT templates with automatic model discovery, Smart Batching, `429/503` retry, local LAN HTTP opt-in via `network_security_config.xml`, and simplified profile editor UI (`ByorProfileDialogHelper`).
+- **Token Saver, Smart Network Routing & Selection Auto-Hide (`#24`)**:
+  - Added shared 1,024-entry normalized RAM `LruCache` with deduplication (`TranslationManager`), `NetworkStatusHelper` (Online BYOR when Wi-Fi/Data active → seamless Offline fallback), invalid text filter (`TranslationTextValidator`), and 5-second Auto-Hide bottom action bar during selection with live corner countdown (`Menu · 5s`).
+
+### Improved & Fixed
+- **Material You 3 Expressive QoL Redesign**:
+  - Simplified `TranslationTabBuilder` main card to `Offline (Fast & Accurate)` vs `Online (BYOR)` (defaulting to fast ML Kit) and moved ONNX / PaddleOCR / Tesseract options into a collapsible **Advanced Settings** section (`UiKit.createCollapsibleSection`).
+  - Made Visual & Text Search engine lists collapsible (`Manage Engines ▾`) in `SearchTabBuilder`.
+- **Visual Search Upload & Browser Respect**:
+  - Preserved user-chosen external browsers (Firefox, Iceraven, etc.) in `LensIntegrationManager` with clipboard + URI permission handoff, and fixed duplicate image submission in `VisualSearchWebActivity` (`window.__bubbleAutoUploadDone` guard + smart form-submit check).
+- **Selection Stability**:
+  - Added `selectionGeneration` race guards, strict selection-scoped OCR filtering, and anti-merge height checks in `TranslationContextProcessor`.
+
 ## [1.2.1] — Imported Model Manager, Smart Detection Controls, AUTO CJK & Engine Delete (`versionCode = 19`, Released 2026-12-01)
 
 ### Added

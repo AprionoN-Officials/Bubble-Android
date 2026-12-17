@@ -112,8 +112,18 @@ class LensIntegrationManager(private val context: Context) {
                     )
                 }
                 if (!BrowserIntegrationHelper.shouldUseBubbleWebView(preferences)) {
-                    // Copy cropped image to clipboard so user can paste/upload cleanly in Firefox/Brave Custom Tabs
+                    // Respect user's selected browser (e.g. Iceraven / Firefox): copy image to clipboard & grant URI access
                     val copied = com.bubble.screentools.ui.overlay.OverlayExtraActionsHelper.copyImageToClipboard(context, croppedBitmap)
+                    val targetBrowser = BrowserIntegrationHelper.resolvePreferredBrowser(context, preferences.preferredSearchBrowser)
+                    if (targetBrowser != null) {
+                        runCatching {
+                            context.grantUriPermission(
+                                targetBrowser.packageName,
+                                prepared.uri,
+                                Intent.FLAG_GRANT_READ_URI_PERMISSION
+                            )
+                        }
+                    }
                     launchBrowserOrFallback(
                         url = engineItem.baseUrl,
                         uri = prepared.uri,

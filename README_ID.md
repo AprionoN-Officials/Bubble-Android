@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/v1.2/bubble-1.2-hero-banner.png" alt="Bubble 1.2 — Banner Material 3 Expressive" width="100%" />
+<img src="docs/assets/v1.2/bubble-1.2.2-hero-banner.jpg" alt="Bubble v1.2.2 — Banner Material You 3 Expressive" width="100%" />
 
 # Bubble
 
@@ -11,19 +11,31 @@ Asisten layar Android yang ringan dan mengutamakan privasi untuk penerjemahan la
 [English](README.md) | **Bahasa Indonesia**
 
 [![Android](https://img.shields.io/badge/Android-7.0%2B%20(API%2024%E2%80%9335)-3DDC84?style=flat-square&logo=android&logoColor=white)](app/build.gradle.kts)
-[![Versi](https://img.shields.io/badge/Versi-1.2.1-2196F3?style=flat-square)](app/build.gradle.kts)
+[![Versi](https://img.shields.io/badge/Versi-1.2.2-2196F3?style=flat-square)](app/build.gradle.kts)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.0.21-7F52FF?style=flat-square&logo=kotlin&logoColor=white)](build.gradle.kts)
 [![Gradle](https://img.shields.io/badge/Gradle-8.9-02303A?style=flat-square&logo=gradle&logoColor=white)](gradle/wrapper/gradle-wrapper.properties)
 [![Rilis](https://img.shields.io/badge/Unduh-GitHub%20Releases-181717?style=flat-square&logo=github)](https://github.com/AprionoN-Officials/Bubble-Android/releases)
 [![Telegram](https://img.shields.io/badge/Telegram-Grup%20Komunitas-26A5E4?style=flat-square&logo=telegram&logoColor=white)](https://t.me/BubbleAndroid)
-[![Terjemahkan](https://img.shields.io/badge/Terjemahkan-Studio%201%3A1%20(v1.2.1)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://bubble.is-a.si/live.html)
+[![Terjemahkan](https://img.shields.io/badge/Terjemahkan-Studio%201%3A1%20(v1.2.2)-0EA5E9?style=flat-square&logo=googletranslate&logoColor=white)](https://bubble.is-a.si/live.html)
 [![Lisensi: GPL v3](https://img.shields.io/badge/Lisensi-GPLv3-blue?style=flat-square)](LICENSE)
 
 </div>
 
 ---
 
-## Pembaruan v1.2.1 (Mencakup Seluruh Fitur v1.2.0) — Imported Model Manager, Adaptive Overlay, Offline Neural AI & Smart Detection
+## Pembaruan v1.2.2 — Adaptive Overlay Expand, Manajer Siap Offline, BYOR AI & Penyempurnaan UX Material You 3
+
+- **Adaptive Overlay Terbaca & Tap-to-Expand (`#20`, `#24`):** Batas minimum huruf `10.5dp` pada tombol UI sempit dengan pemotongan rapi, serta kartu terjemahan lengkap 1 ketuk (`ExpandedTranslationCardHelper`) — terinspirasi dari masukan `@littleglitchdev`.
+- **Status Siap Offline & Uji Mode Pesawat (`#21`, `#24`):** Badge **Offline-Ready** per pasangan bahasa di Manajer Bahasa lengkap dengan tombol **Tes Offline Sekarang (Aman Mode Pesawat)** — terinspirasi dari masukan `@codeonroids`.
+- **Terjemahan Online BYOR (Gemini & ChatGPT) + Hemat Token (`#22`, `#24`):** Dukungan endpoint kustom opt-in dengan enkripsi API key **Android Keystore (`AES/GCM`)**, template Gemini & ChatGPT lengkap dengan deteksi model otomatis, Smart Batching, retry `429/503`, cache RAM 1.024 entri, serta **Smart Network-Aware Routing** (Online saat terhubung → fallback Offline otomatis).
+- **Penyempurnaan UX Material You 3 Expressive & Stabilitas (`#24`):**
+  - Tab **Terjemahan** disederhanakan (`Offline (Cepat & Akurat)` vs `Online (BYOR)` dengan default ML Kit), sementara opsi lanjutan ONNX / PaddleOCR / Tesseract dirapikan di dalam dropdown **Pengaturan Lanjutan**.
+  - Daftar **Mesin Pencari Visual & Teks** kini ringkas di dalam dropdown **Kelola Mesin**.
+  - **Auto-Hide panel seleksi 5 detik** dengan indikator hitung mundur di pojok (`Menu · 5s`), pengaman race condition seleksi (`selectionGeneration`), serta perbaikan anti upload ganda di `VisualSearchWebActivity` sambil tetap menghormati browser pilihan (Firefox, Iceraven, dll.).
+
+---
+
+## Pembaruan Sebelumnya (v1.2.1 / v1.2.0)
 
 - **Imported Model Manager `[BARU]` & Dialog Impor PaddleOCR Persisten (`#18`):** Kelola model Deteksi & Rekognisi PaddleOCR ONNX aktif maupun yang diimpor (ganti model, hapus, unduh, dan cek pembaruan), ikat pasangan `.onnx` + `.txt` rekognisi menjadi 1 model tervalidasi (pengecekan `vocabSize` vs kamus), serta pilih jenis model Deteksi atau Rekognisi di dalam dialog impor yang tidak langsung menutup.
 - **Kontrol Deteksi Pintar, Mode Mandiri & Popup Bebas Duplikat (`#16`, `#19`):** Opsi **Jeda Terjemah Otomatis saat Deteksi Pintar menemukan item**, tombol mandiri **Deteksi Pintar** di Panel Aksi, pembatalan otomatis timer Pencarian Visual saat berinteraksi dengan Deteksi Pintar, **jaminan maksimal 1 popup per seleksi** lengkap dengan deduplikasi QR/URL/Email/Telepon + pill `Semua (N) ▾` di kartu QR, serta tombol **Hapus Mesin Pencari** dengan pengaman minimal 1 mesin.

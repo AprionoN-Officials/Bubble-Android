@@ -96,6 +96,7 @@ class BubbleOverlayController(
     private var tvModelDownloadConfirmMsg: TextView? = null
     private var btnConfirmModelDownload: TextView? = null
     private var languageBarHelper: OverlayLanguageBarHelper? = null
+    private var expandedCardHelper: ExpandedTranslationCardHelper? = null
 
     private var sessionSnapshot: Bitmap? = null
     private var activeServiceRef: AccessibilityService? = null
@@ -113,6 +114,7 @@ class BubbleOverlayController(
     private var pendingModelDownloadLangs: Set<String> = emptySet()
     private var pendingModelDownloadRetry: (() -> Unit)? = null
     private var showOriginalText = false
+    private var selectionGeneration = 0L
     private var lastInsetLeft = 0
     private var lastInsetTop = 0
     private var lastInsetRight = 0
@@ -225,6 +227,7 @@ class BubbleOverlayController(
 
         view.onBackPressedListener = {
             when {
+                expandedCardHelper?.dismiss() == true -> Unit
                 modelDownloadConfirmCard?.visibility == View.VISIBLE -> {
                     clearModelDownloadPrompt()
                     updateStatusHint(null)
@@ -366,11 +369,22 @@ class BubbleOverlayController(
         }
         languageBarHelper?.setVisibleForMode(activeMode)
 
+        expandedCardHelper = ExpandedTranslationCardHelper(localizedContext, view)
         selectionView?.listener = object : SelectionOverlayView.SelectionListener {
             override fun onSelectionInteractionStarted() {
+                selectionGeneration++
+                expandedCardHelper?.dismiss()
                 debounceJob?.cancel()
+                activeTaskJob?.cancel()
+                fullScreenTextJob?.cancel()
                 qrScanJob?.cancel()
                 regionSmartScanJob?.cancel()
+                translationRenderer?.clear()
+                btnToggleOriginal?.visibility = View.GONE
+                btnCopyResultText?.visibility = View.GONE
+                languageBarHelper?.setTranslationResultVisible(false)
+                languageBarHelper?.hideQrCard()
+                languageBarHelper?.clearDetectedCards()
                 uploadConfirmCard?.visibility = View.GONE
                 clearModelDownloadPrompt()
                 updateStatusHint(null)
@@ -379,6 +393,12 @@ class BubbleOverlayController(
 
             override fun onSelectionInteractionEnded() {
                 languageBarHelper?.setDraggingMode(false)
+            }
+
+            override fun onSelectionInsideTap(x: Float, y: Float): Boolean {
+                val hit = translationRenderer?.hitTestBlock(x, y) ?: return false
+                expandedCardHelper?.show(hit.block, hit.isTruncated)
+                return true
             }
 
             override fun onSelectionChanged(region: SelectionRegion, wasMoveOnly: Boolean) {
@@ -410,7 +430,11 @@ class BubbleOverlayController(
             }
 
             override fun onSelectionCleared() {
+                selectionGeneration++
+                expandedCardHelper?.dismiss()
                 debounceJob?.cancel()
+                activeTaskJob?.cancel()
+                fullScreenTextJob?.cancel()
                 qrScanJob?.cancel()
                 regionSmartScanJob?.cancel()
                 translationRenderer?.clear()
@@ -770,10 +794,11 @@ class BubbleOverlayController(
     private fun runRegionSmartDetectionScan(region: SelectionRegion, debounceMs: Long = 260L) {
         val snapshot = sessionSnapshot ?: return
         if (snapshot.isRecycled || !region.isValid()) return
+        val myGen = selectionGeneration
         regionSmartScanJob?.cancel()
         regionSmartScanJob = scope.launch {
             if (debounceMs > 0L) delay(debounceMs)
-            if (!isShowing || snapshot.isRecycled) return@launch
+            if (!isShowing || snapshot.isRecycled || myGen != selectionGeneration) return@launch
             val vw = selectionView?.width ?: 0
             val vh = selectionView?.height ?: 0
             val cropped = withContext(Dispatchers.Default) {
@@ -802,9 +827,14 @@ class BubbleOverlayController(
             } finally {
                 if (!cropped.bitmap.isRecycled) cropped.bitmap.recycle()
             }
-            if (!isShowing) return@launch
-            languageBarHelper?.updateDetectedFromRegionBlocks(regionBlocks)
-            if (cachedA11yBlocks.isNotEmpty()) {
+            if (!isShowing || myGen != selectionGeneration) return@launch
+            val scopedBlocks = com.bubble.screentools.ocr.TextBlockRegionFilter.filterBlocksInRegion(
+                blocks = regionBlocks,
+                regionBounds = region.bounds,
+                marginPx = 2f * context.resources.displayMetrics.density
+            )
+            languageBarHelper?.updateDetectedFromRegionBlocks(scopedBlocks)
+            if (scopedBlocks.isEmpty() && cachedA11yBlocks.isNotEmpty()) {
                 languageBarHelper?.mergeRegionScopedFallbackBlocks(cachedA11yBlocks)
             }
         }
@@ -816,6 +846,7 @@ class BubbleOverlayController(
             languageBarHelper?.hideQrCard()
             return
         }
+        val myGen = selectionGeneration
         qrScanJob?.cancel()
         qrScanJob = scope.launch {
             val vw = selectionView?.width ?: 0
@@ -840,7 +871,7 @@ class BubbleOverlayController(
             } finally {
                 if (!cropped.bitmap.isRecycled) cropped.bitmap.recycle()
             }
-            if (isShowing) {
+            if (isShowing && myGen == selectionGeneration) {
                 if (found.isNotEmpty()) {
                     languageBarHelper?.showDetectedQrs(found) { sessionSnapshot }
                 } else {
@@ -1022,9 +1053,21 @@ class BubbleOverlayController(
         clearModelDownloadPrompt()
         fullScreenTextJob?.cancel()
         regionSmartScanJob?.cancel()
+        val myGen = selectionGeneration
         activeTaskJob?.cancel()
         activeTaskJob = scope.launch {
             updateStatusHint(locCtx().getString(R.string.overlay_translating_fmt, blocks.size))
+            val activeByorProfile = preferences.getActiveByorProfile()
+            val isNetworkOnline = com.bubble.screentools.util.NetworkStatusHelper.isNetworkConnected(context)
+            val isByorMode = preferences.translationEngineMode == com.bubble.screentools.model.TranslationEngineMode.BYOR_ONLINE
+            val byorKey = if (activeByorProfile != null) {
+                com.bubble.screentools.translation.byor.ByorSecretStore(context).getApiKey(activeByorProfile.id).orEmpty()
+            } else {
+                ""
+            }
+            if (isByorMode && activeByorProfile != null && isNetworkOnline) {
+                updateStatusHint(locCtx().getString(R.string.overlay_byor_translating_fmt, activeByorProfile.name))
+            }
             val batchResult = translationManager.translateBlocksDetailed(
                 blocks = blocks,
                 sourceLangPref = preferences.sourceLanguageCode,
@@ -1038,6 +1081,10 @@ class BubbleOverlayController(
                 ocrLangHint = activeOcrLanguageHint(),
                 translationEngineMode = preferences.translationEngineMode,
                 allowAutoModelDownload = bypassDownloadConfirmation || !preferences.confirmBeforeModelDownload,
+                byorProfile = activeByorProfile,
+                byorApiKey = byorKey,
+                byorFallbackToOffline = preferences.byorFallbackToOffline,
+                isNetworkConnected = isNetworkOnline,
                 onDownloadingModel = { src, tgt ->
                     scope.launch(Dispatchers.Main) {
                         if (isShowing) {
@@ -1052,7 +1099,7 @@ class BubbleOverlayController(
                     }
                 }
             )
-            if (!isShowing) return@launch
+            if (!isShowing || myGen != selectionGeneration) return@launch
             if (batchResult.confirmationRequiredLangs.isNotEmpty()) {
                 showModelDownloadPrompt(batchResult.confirmationRequiredLangs) {
                     translateExplicitBlocks(blocks, bypassDownloadConfirmation = true)
@@ -1065,6 +1112,7 @@ class BubbleOverlayController(
             val translated = withContext(Dispatchers.Default) {
                 AdaptiveOverlayColorSampler.enrichWithAdaptiveStyles(batchResult.blocks, sessionSnapshot, vw, vh)
             }
+            if (!isShowing || myGen != selectionGeneration) return@launch
             val targetNorm = preferences.targetLanguageCode.lowercase()
             languageBarHelper?.lastDetectedSourceLang = translated
                 .firstOrNull { !it.detectedLangCode.equals(targetNorm, ignoreCase = true) }
@@ -1081,7 +1129,15 @@ class BubbleOverlayController(
             btnToggleOriginal?.visibility = View.VISIBLE
             btnCopyResultText?.visibility = View.VISIBLE
             languageBarHelper?.setTranslationResultVisible(true)
-            if (batchResult.missingModelLangs.isNotEmpty()) {
+            if (batchResult.byorErrorMessage != null) {
+                val msg = locCtx().getString(R.string.overlay_byor_error_fmt, batchResult.byorErrorMessage)
+                updateStatusHint(msg)
+                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+            } else if (batchResult.byorFallbackUsed) {
+                updateStatusHint(locCtx().getString(R.string.overlay_byor_fallback_offline))
+            } else if (batchResult.usedByorOnline && activeByorProfile != null) {
+                updateStatusHint(locCtx().getString(R.string.overlay_byor_active_badge_fmt, activeByorProfile.name))
+            } else if (batchResult.missingModelLangs.isNotEmpty()) {
                 val missingNames = batchResult.missingModelLangs.joinToString(", ") {
                     SupportedLanguages.displayNameFor(it)
                 }
@@ -1108,6 +1164,7 @@ class BubbleOverlayController(
         clearModelDownloadPrompt()
         fullScreenTextJob?.cancel()
         regionSmartScanJob?.cancel()
+        val myGen = selectionGeneration
         activeTaskJob?.cancel()
         activeTaskJob = scope.launch {
             currentState = BubbleOverlayState.Scanning(ActionMode.TRANSLATE, region)
@@ -1120,8 +1177,21 @@ class BubbleOverlayController(
                 entireScreen = preferences.translateEntireScreen,
                 forOcr = true
             )
+            val activeByorProfile = preferences.getActiveByorProfile()
+            val isNetworkOnline = com.bubble.screentools.util.NetworkStatusHelper.isNetworkConnected(context)
+            val wantMangaVision = preferences.mangaVisionContextEnabled &&
+                preferences.translationContextProfile == com.bubble.screentools.model.TranslationContextProfile.MANGA_GAME &&
+                activeByorProfile != null &&
+                com.bubble.screentools.translation.byor.ByorTranslationClient.supportsVisionContext(activeByorProfile.preset) &&
+                isNetworkOnline
+            var panelVisionBase64: String? = null
             val ocrBlocks = if (cropped != null) {
                 try {
+                    if (wantMangaVision) {
+                        panelVisionBase64 = withContext(Dispatchers.Default) {
+                            com.bubble.screentools.translation.byor.ByorTranslationClient.encodePanelBitmapToBase64Jpeg(cropped.bitmap)
+                        }
+                    }
                     ocrManager.recognizeBitmap(
                         bitmap = cropped.bitmap,
                         cropOffsetLeft = cropped.cropLeft,
@@ -1140,9 +1210,19 @@ class BubbleOverlayController(
                 emptyList()
             }
 
-            val usedA11yFallback = ocrBlocks.isEmpty()
-            val blocks = if (ocrBlocks.isNotEmpty()) {
+            val scopedOcrBlocks = if (preferences.translateEntireScreen) {
                 ocrBlocks
+            } else {
+                com.bubble.screentools.ocr.TextBlockRegionFilter.filterBlocksInRegion(
+                    blocks = ocrBlocks,
+                    regionBounds = region.bounds,
+                    marginPx = 2f * context.resources.displayMetrics.density
+                )
+            }
+            if (!isShowing || myGen != selectionGeneration) return@launch
+            val usedA11yFallback = scopedOcrBlocks.isEmpty()
+            val blocks = if (scopedOcrBlocks.isNotEmpty()) {
+                scopedOcrBlocks
             } else {
                 withContext(Dispatchers.Default) {
                     textExtractor.extractFromAccessibilityTree(
@@ -1160,12 +1240,81 @@ class BubbleOverlayController(
             )
 
             if (blocks.isEmpty()) {
+                if (wantMangaVision && !panelVisionBase64.isNullOrBlank() && activeByorProfile != null) {
+                    val byorKey = com.bubble.screentools.translation.byor.ByorSecretStore(context).getApiKey(activeByorProfile.id).orEmpty()
+                    if (byorKey.isNotBlank()) {
+                        updateStatusHint(locCtx().getString(R.string.overlay_byor_vision_translating_fmt, activeByorProfile.name))
+                        val srcForVision = if (preferences.autoDetectLanguage) "auto" else preferences.sourceLanguageCode
+                        val visionRes = com.bubble.screentools.translation.byor.ByorTranslationClient.detectAndTranslateMangaWithVision(
+                            profile = activeByorProfile,
+                            apiKey = byorKey,
+                            panelJpegBase64 = panelVisionBase64,
+                            sourceLang = srcForVision,
+                            targetLang = preferences.targetLanguageCode
+                        )
+                        if (!isShowing || myGen != selectionGeneration) return@launch
+                        if (visionRes.success && visionRes.items.isNotEmpty()) {
+                            val dm = context.resources.displayMetrics
+                            val vw = (selectionView?.width ?: 0).takeIf { it > 0 } ?: dm.widthPixels
+                            val vh = (selectionView?.height ?: 0).takeIf { it > 0 } ?: dm.heightPixels
+                            val visionBounds = if (preferences.translateEntireScreen) {
+                                RectF(0f, 0f, vw.toFloat(), vh.toFloat())
+                            } else {
+                                region.bounds
+                            }
+                            val rawTranslated = com.bubble.screentools.translation.byor.ByorTranslationClient.mapVisionBubblesToTranslatedBlocks(
+                                items = visionRes.items,
+                                regionBounds = visionBounds,
+                                detectedLangCode = srcForVision
+                            )
+                            val translated = withContext(Dispatchers.Default) {
+                                AdaptiveOverlayColorSampler.enrichWithAdaptiveStyles(rawTranslated, sessionSnapshot, vw, vh)
+                            }
+                            if (!isShowing || myGen != selectionGeneration) return@launch
+                            if (translated.isNotEmpty()) {
+                                languageBarHelper?.lastDetectedSourceLang = srcForVision
+                                showOriginalText = false
+                                currentState = BubbleOverlayState.Result(ActionMode.TRANSLATE, translated, showOriginal = false)
+                                translationRenderer?.setTranslations(
+                                    translated,
+                                    showOriginalText = false,
+                                    style = preferences.translationOverlayStyle
+                                )
+                                btnToggleOriginal?.text = locCtx().getString(R.string.overlay_original)
+                                btnToggleOriginal?.visibility = View.VISIBLE
+                                btnCopyResultText?.visibility = View.VISIBLE
+                                languageBarHelper?.setTranslationResultVisible(true)
+                                updateStatusHint(locCtx().getString(R.string.overlay_byor_active_badge_fmt, activeByorProfile.name))
+                                return@launch
+                            }
+                        } else if (!visionRes.errorMessage.isNullOrBlank()) {
+                            val msg = locCtx().getString(R.string.overlay_byor_error_fmt, visionRes.errorMessage)
+                            updateStatusHint(msg)
+                            return@launch
+                        }
+                    }
+                }
                 updateStatusHint(locCtx().getString(R.string.overlay_no_text_found))
                 return@launch
             }
 
             currentState = BubbleOverlayState.Translating(region, blocks.size)
             updateStatusHint(locCtx().getString(R.string.overlay_translating_fmt, blocks.size))
+
+            val isByorMode = preferences.translationEngineMode == com.bubble.screentools.model.TranslationEngineMode.BYOR_ONLINE
+            val byorKey = if (activeByorProfile != null) {
+                com.bubble.screentools.translation.byor.ByorSecretStore(context).getApiKey(activeByorProfile.id).orEmpty()
+            } else {
+                ""
+            }
+            if (isByorMode && activeByorProfile != null && isNetworkOnline) {
+                updateStatusHint(
+                    locCtx().getString(
+                        if (panelVisionBase64 != null) R.string.overlay_byor_vision_translating_fmt else R.string.overlay_byor_translating_fmt,
+                        activeByorProfile.name
+                    )
+                )
+            }
 
             val batchResult = translationManager.translateBlocksDetailed(
                 blocks = blocks,
@@ -1180,6 +1329,11 @@ class BubbleOverlayController(
                 ocrLangHint = if (ocrBlocks.isNotEmpty()) activeOcrLanguageHint() else null,
                 translationEngineMode = preferences.translationEngineMode,
                 allowAutoModelDownload = bypassDownloadConfirmation || !preferences.confirmBeforeModelDownload,
+                byorProfile = activeByorProfile,
+                byorApiKey = byorKey,
+                byorFallbackToOffline = preferences.byorFallbackToOffline,
+                isNetworkConnected = isNetworkOnline,
+                visionPanelJpegBase64 = panelVisionBase64,
                 onDownloadingModel = { src, tgt ->
                     scope.launch(Dispatchers.Main) {
                         if (isShowing) {
@@ -1194,7 +1348,7 @@ class BubbleOverlayController(
                     }
                 }
             )
-            if (!isShowing) return@launch
+            if (!isShowing || myGen != selectionGeneration) return@launch
             if (batchResult.confirmationRequiredLangs.isNotEmpty()) {
                 showModelDownloadPrompt(batchResult.confirmationRequiredLangs) {
                     translateExplicitBlocks(blocks, bypassDownloadConfirmation = true)
@@ -1207,6 +1361,7 @@ class BubbleOverlayController(
             val translated = withContext(Dispatchers.Default) {
                 AdaptiveOverlayColorSampler.enrichWithAdaptiveStyles(batchResult.blocks, sessionSnapshot, vw, vh)
             }
+            if (!isShowing || myGen != selectionGeneration) return@launch
 
             val targetNorm = preferences.targetLanguageCode.lowercase()
             languageBarHelper?.lastDetectedSourceLang = translated
@@ -1224,7 +1379,15 @@ class BubbleOverlayController(
             btnToggleOriginal?.visibility = View.VISIBLE
             btnCopyResultText?.visibility = View.VISIBLE
             languageBarHelper?.setTranslationResultVisible(true)
-            if (batchResult.missingModelLangs.isNotEmpty()) {
+            if (batchResult.byorErrorMessage != null) {
+                val msg = locCtx().getString(R.string.overlay_byor_error_fmt, batchResult.byorErrorMessage)
+                updateStatusHint(msg)
+                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+            } else if (batchResult.byorFallbackUsed) {
+                updateStatusHint(locCtx().getString(R.string.overlay_byor_fallback_offline))
+            } else if (batchResult.usedByorOnline && activeByorProfile != null) {
+                updateStatusHint(locCtx().getString(R.string.overlay_byor_active_badge_fmt, activeByorProfile.name))
+            } else if (batchResult.missingModelLangs.isNotEmpty()) {
                 val missingNames = batchResult.missingModelLangs.joinToString(", ") {
                     SupportedLanguages.displayNameFor(it)
                 }
@@ -1322,7 +1485,8 @@ class BubbleOverlayController(
                     viewWidth = vw,
                     viewHeight = vh,
                     forOcr = forOcr,
-                    qualityMode = qualityMode
+                    qualityMode = qualityMode,
+                    isMangaProfile = preferences.translationContextProfile == com.bubble.screentools.model.TranslationContextProfile.MANGA_GAME
                 )
             }
         }
@@ -1354,7 +1518,8 @@ class BubbleOverlayController(
                             viewWidth = vw,
                             viewHeight = vh,
                             forOcr = forOcr,
-                            qualityMode = qualityMode
+                            qualityMode = qualityMode,
+                            isMangaProfile = preferences.translationContextProfile == com.bubble.screentools.model.TranslationContextProfile.MANGA_GAME
                         )
                     }
                 }

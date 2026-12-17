@@ -185,6 +185,48 @@ class BubblePreferences(context: Context) {
         get() = prefs.getBoolean(KEY_CONFIRM_BEFORE_MODEL_DOWNLOAD, true)
         set(value) = prefs.edit().putBoolean(KEY_CONFIRM_BEFORE_MODEL_DOWNLOAD, value).apply()
 
+    // --- Online Translation via BYOR (Issue #22; API keys live only in ByorSecretStore) ---
+    var byorProfilesJson: String?
+        get() = prefs.getString(KEY_BYOR_PROFILES_JSON, null)
+        set(value) = prefs.edit().putString(KEY_BYOR_PROFILES_JSON, value).apply()
+
+    var activeByorProfileId: String
+        get() = prefs.getString(KEY_BYOR_ACTIVE_PROFILE_ID, "") ?: ""
+        set(value) = prefs.edit().putString(KEY_BYOR_ACTIVE_PROFILE_ID, value).apply()
+
+    var byorFallbackToOffline: Boolean
+        get() = prefs.getBoolean(KEY_BYOR_FALLBACK_OFFLINE, true)
+        set(value) = prefs.edit().putBoolean(KEY_BYOR_FALLBACK_OFFLINE, value).apply()
+
+    // Opt-in Manga Mode AI Vision Context (Phase 3 / Issue #24): temporarily disabled
+    var mangaVisionContextEnabled: Boolean
+        get() = false
+        set(value) = prefs.edit().putBoolean(KEY_MANGA_VISION_CONTEXT_ENABLED, value).apply()
+
+    // --- Tahap A3: Auto-Hide Action Buttons (Translate / Search with Image) during selection ---
+    var hideActionButtonsDuringSelection: Boolean
+        get() = prefs.getBoolean(KEY_HIDE_ACTION_BUTTONS_DURING_SELECTION, true)
+        set(value) = prefs.edit().putBoolean(KEY_HIDE_ACTION_BUTTONS_DURING_SELECTION, value).apply()
+
+    // Seconds before hidden action buttons reappear when selection is idle (0 = manual via Menu button)
+    var actionButtonsReappearDelaySec: Int
+        get() = prefs.getInt(KEY_ACTION_BUTTONS_REAPPEAR_DELAY_SEC, 5).coerceIn(0, 15)
+        set(value) = prefs.edit().putInt(KEY_ACTION_BUTTONS_REAPPEAR_DELAY_SEC, value.coerceIn(0, 15)).apply()
+
+    fun getByorProfiles(): List<com.bubble.screentools.translation.byor.ByorProfile> =
+        com.bubble.screentools.translation.byor.ByorProfile.deserializeList(byorProfilesJson)
+
+    fun saveByorProfiles(profiles: List<com.bubble.screentools.translation.byor.ByorProfile>) {
+        byorProfilesJson = com.bubble.screentools.translation.byor.ByorProfile.serializeList(profiles)
+    }
+
+    fun getActiveByorProfile(): com.bubble.screentools.translation.byor.ByorProfile? {
+        val list = getByorProfiles()
+        if (list.isEmpty()) return null
+        val id = activeByorProfileId
+        return list.firstOrNull { it.id == id } ?: list.first()
+    }
+
     // --- Visual Search (Lens & Search Engines) ---
     var visualSearchEngine: VisualSearchEngine
         get() = runCatching {
@@ -789,6 +831,12 @@ class BubblePreferences(context: Context) {
         private const val KEY_SAFE_MODE_ENABLED = "safe_mode_enabled"
         private const val KEY_LAST_BLOCKED_PACKAGE = "last_blocked_package"
         private const val KEY_EXCLUDED_PACKAGES = "excluded_packages"
+        private const val KEY_BYOR_PROFILES_JSON = "byor_profiles_json"
+        private const val KEY_BYOR_ACTIVE_PROFILE_ID = "byor_active_profile_id"
+        private const val KEY_BYOR_FALLBACK_OFFLINE = "byor_fallback_offline"
+        private const val KEY_MANGA_VISION_CONTEXT_ENABLED = "manga_vision_context_enabled"
+        private const val KEY_HIDE_ACTION_BUTTONS_DURING_SELECTION = "hide_action_buttons_during_selection"
+        private const val KEY_ACTION_BUTTONS_REAPPEAR_DELAY_SEC = "action_buttons_reappear_delay_sec"
 
         fun mapLegacyEngineToId(engine: VisualSearchEngine): String = when (engine) {
             VisualSearchEngine.GOOGLE_LENS -> "visual_google_lens"

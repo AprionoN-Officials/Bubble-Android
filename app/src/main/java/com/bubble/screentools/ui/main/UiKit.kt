@@ -822,4 +822,60 @@ object UiKit {
             }
         }
     }
+
+    /**
+     * Material 3 Expressive collapsible/dropdown section with a tonal pill toggle
+     * and an expandable surfaceContainerHigh content container.
+     */
+    fun createCollapsibleSection(
+        context: Context,
+        collapsedLabel: String,
+        expandedLabel: String,
+        palette: ThemePaletteGenerator.BubblePalette,
+        initiallyExpanded: Boolean = false,
+        onToggle: ((Boolean) -> Unit)? = null
+    ): Pair<LinearLayout, LinearLayout> {
+        var expanded = initiallyExpanded
+        val wrapper = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(context, 8f) }
+        }
+        val contentBox = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = if (expanded) View.VISIBLE else View.GONE
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(context, 18f).toFloat()
+                setColor(palette.surfaceContainerHigh)
+                setStroke(dp(context, 1f), palette.outlineVariant)
+            }
+            setPadding(dp(context, 12f), dp(context, 10f), dp(context, 12f), dp(context, 10f))
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(context, 8f) }
+        }
+        val toggleBtn = createPillButton(
+            context = context,
+            label = if (expanded) "$expandedLabel  ▴" else "$collapsedLabel  ▾",
+            variant = if (expanded) ButtonVariant.OUTLINED else ButtonVariant.TONAL,
+            palette = palette
+        ) {}
+        toggleBtn.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        )
+        toggleBtn.setOnClickListener {
+            expanded = !expanded
+            contentBox.visibility = if (expanded) View.VISIBLE else View.GONE
+            toggleBtn.text = if (expanded) "$expandedLabel  ▴" else "$collapsedLabel  ▾"
+            onToggle?.invoke(expanded)
+        }
+        wrapper.addView(toggleBtn)
+        wrapper.addView(contentBox)
+        return wrapper to contentBox
+    }
 }

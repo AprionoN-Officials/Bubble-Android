@@ -610,4 +610,84 @@
     <string name="paddle_dialog_delete_msg_fmt">Hapus \"%1$s\" beserta berkas pasangannya secara permanen?</string>
     <string name="toast_paddle_model_switched_fmt">Model aktif diganti ke: %1$s</string>
     <string name="toast_paddle_model_deleted_fmt">Model dihapus: %1$s</string>
+
+    <!-- v1.2.2: Issue #20 Expanded Translation Card -->
+    <string name="overlay_expanded_translation_title">Terjemahan Penuh</string>
+    <string name="overlay_expanded_translation_truncated_title">Terjemahan Penuh (Diperluas)</string>
+    <string name="overlay_copy_original">Salin Asli</string>
+    <string name="overlay_copy_translation">Salin Terjemahan</string>
+
+    <!-- v1.2.2: Issue #21 Offline Readiness & Airplane Mode Self-Test -->
+    <string name="offline_readiness_card_title_fmt">Kesiapan Offline: %1$s</string>
+    <string name="offline_readiness_badge_ready">Siap Offline</string>
+    <string name="offline_readiness_badge_missing_ocr">OCR Kurang</string>
+    <string name="offline_readiness_badge_missing_trans">Model Kurang</string>
+    <string name="offline_readiness_badge_missing_both">Belum Siap</string>
+    <string name="offline_readiness_detail_ready_fmt">OCR: %1$s · Terjemahan: %2$s. Siap untuk Mode Pesawat.</string>
+    <string name="offline_readiness_detail_missing_fmt">Belum tersedia offline: %1$s</string>
+    <string name="offline_readiness_test_btn">Tes Offline Sekarang (Aman di Mode Pesawat)</string>
+    <string name="offline_readiness_testing">Menjalankan tes 100% offline…</string>
+    <string name="offline_readiness_test_pass_fmt">BERHASIL (%3$s · %4$d ms · 100%% Offline)\n%1$s → %2$s</string>
+    <string name="offline_readiness_test_fail_fmt">Tes offline gagal: %1$s</string>
+
+    <!-- v1.2.2: Issue #22 Online Translation via BYOR -->
+    <string name="translator_mode_byor_online">BYOR Online</string>
+    <string name="translator_engine_byor_fmt">Aktif: Online BYOR (%1$s). API key disimpan terenkripsi via Android Keystore.</string>
+    <string name="translator_engine_byor_missing">Belum ada profil BYOR. Tambahkan endpoint kustom atau API key di bawah.</string>
+    <string name="section_byor_online">Terjemahan Online (BYOR)</string>
+    <string name="byor_section_subtitle">Opt-in Bring Your Own Request (Custom REST Endpoint + API Key). Default tetap 100% offline; Safe Mode tetap memblokir aplikasi keuangan dan API key tidak ikut di backup.</string>
+    <string name="byor_add_profile">+ Tambah Profil BYOR</string>
+    <string name="byor_edit_profile">Edit Profil BYOR</string>
+    <string name="byor_edit_short">Edit</string>
+    <string name="byor_save_profile">Simpan</string>
+    <string name="byor_test_connection">Tes</string>
+    <string name="byor_testing_connection">Menguji endpoint…</string>
+    <string name="byor_test_pass_fmt">OK (%2$d ms): %1$s</string>
+    <string name="byor_test_fail_fmt">Gagal: %1$s</string>
+    <string name="byor_preset_btn_fmt">Preset: %1$s (ketuk untuk ubah)</string>
+    <string name="byor_pick_preset_title">Pilih Preset Awal</string>
+    <string name="byor_label_name">Nama Profil</string>
+    <string name="byor_hint_name">mis. Gemini Flash atau Ollama Lokal</string>
+    <string name="byor_label_url">URL Endpoint (default HTTPS)</string>
+    <string name="byor_label_api_key">API Key (terenkripsi via Android Keystore)</string>
+    <string name="byor_label_model_name">Nama Model</string>
+    <string name="byor_hint_model_name">mis. gemini-2.5-flash atau gpt-4o-mini</string>
+    <string name="byor_advanced_show">Pengaturan Lanjutan (URL / JSON Kustom) ▸</string>
+    <string name="byor_advanced_hide">Sembunyikan Pengaturan Lanjutan ▾</string>
+    <string name="byor_models_detect_btn">Deteksi Model Tersedia</string>
+    <string name="byor_models_detecting">Mendeteksi model tersedia…</string>
+    <string name="byor_models_pick_fmt">Pilih Model (%1$d ditemukan) ▾</string>
+    <string name="byor_models_retry_fmt">Coba deteksi lagi (%1$s)</string>
+    <string name="byor_models_picker_title_fmt">Model %1$s Tersedia</string>
+
+    <!-- Tahap A3: Auto-Hide Action Buttons during selection -->
+    <string name="panel_hide_actions_during_selection">Sembunyikan tombol aksi saat seleksi</string>
+    <string name="panel_hide_actions_during_selection_sub">Menyembunyikan tombol Translate &amp; Search with Image saat awal buka Bubble dan saat mengubah seleksi agar layar tetap lega.</string>
+    <string name="panel_reappear_timer_label">Timer muncul kembali saat diam</string>
+    <string name="panel_timer_manual">Manual (Menu)</string>
+    <string name="byor_hint_key">Tempel API key (opsional untuk server lokal)</string>
+    <string name="byor_hint_key_saved">Key tersimpan di Keystore (biarkan atau isi baru)</string>
+    <string name="byor_label_headers">Headers JSON ({{api_key}})</string>
+    <string name="byor_label_body">Template Body ({{text}}, {{source_lang}}, {{target_lang}})</string>
+    <string name="byor_label_json_path">Response JSON Path (mis. choices[0].message.content)</string>
+    <string name="byor_allow_local_http">Izinkan HTTP lokal LAN / localhost (self-hosted)</string>
+    <string name="byor_switch_fallback_offline">Fallback ke Offline jika jaringan bermasalah</string>
+    <string name="byor_switch_fallback_offline_sub">Otomatis beralih ke ML Kit / Opus-MT lokal saat offline atau timeout.</string>
+    <string name="byor_switch_manga_vision">Manga Mode: Konteks AI Vision (Panel 640px)</string>
+    <string name="byor_switch_manga_vision_sub">Opt-in untuk profil Manga/Game dengan Gemini atau ChatGPT. Mengirim 1 gambar panel terkompresi 640px + dialog dalam 1 request agar terjemahan sesuai adegan.</string>
+    <string name="overlay_byor_translating_fmt">Online (BYOR · %1$s): Menerjemahkan…</string>
+    <string name="overlay_byor_vision_translating_fmt">Manga Vision (BYOR · %1$s): Membaca adegan…</string>
+    <string name="overlay_byor_active_badge_fmt">Online · BYOR (%1$s)</string>
+    <string name="overlay_byor_fallback_offline">BYOR tidak tersedia — beralih ke Offline</string>
+    <string name="overlay_byor_error_fmt">Error BYOR: %1$s</string>
+    <string name="label_engine_mode_simple">Mode Terjemahan</string>
+    <string name="translation_mode_simple_offline">Offline (Cepat &amp; Akurat)</string>
+    <string name="translation_mode_simple_byor">Online (BYOR)</string>
+    <string name="offline_simple_note">Secara default memakai ML Kit offline yang cepat &amp; akurat. Buka Pengaturan Lanjutan untuk ONNX / Tesseract.</string>
+    <string name="offline_simple_status_fmt">Aktif: Offline (ML Kit) · %1$d bahasa siap</string>
+    <string name="btn_advanced_settings">Pengaturan Lanjutan</string>
+    <string name="btn_hide_advanced_settings">Tutup Pengaturan Lanjutan</string>
+    <string name="search_default_summary_fmt">Default: %1$s · %2$d aktif</string>
+    <string name="btn_expand_engines_fmt">Kelola Mesin (%1$d)</string>
+    <string name="btn_collapse_engines">Tutup Daftar Mesin</string>
 </resources>

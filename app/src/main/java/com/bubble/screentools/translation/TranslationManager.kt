@@ -46,7 +46,11 @@ class TranslationManager(
         val blocks: List<TranslatedBlock>,
         val missingModelLangs: Set<String> = emptySet(),
         val confirmationRequiredLangs: Set<String> = emptySet(),
-        val translatedCount: Int = 0
+        val translatedCount: Int = 0,
+        val usedByorOnline: Boolean = false,
+        val usedMangaVision: Boolean = false,
+        val byorFallbackUsed: Boolean = false,
+        val byorErrorMessage: String? = null
     )
 
     private sealed class SegmentTranslationOutcome {
@@ -96,7 +100,12 @@ class TranslationManager(
         ocrLangHint: String? = null,
         translationEngineMode: TranslationEngineMode = TranslationEngineMode.ML_KIT,
         allowAutoModelDownload: Boolean = true,
-        onDownloadingModel: ((sourceLangCode: String, targetLangCode: String) -> Unit)? = null
+        onDownloadingModel: ((sourceLangCode: String, targetLangCode: String) -> Unit)? = null,
+        byorProfile: com.bubble.screentools.translation.byor.ByorProfile? = null,
+        byorApiKey: String = "",
+        byorFallbackToOffline: Boolean = true,
+        isNetworkConnected: Boolean = true,
+        visionPanelJpegBase64: String? = null
     ): TranslationBatchResult = withContext(Dispatchers.Default) {
         val startedAtMs = System.currentTimeMillis()
         val targetMlKit = mapToMlKitLanguage(targetLangPref) ?: TranslateLanguage.INDONESIAN
@@ -125,12 +134,162 @@ class TranslationManager(
         var translatedCount = 0
         var usedNeuralCount = 0
         var primaryDetectedSource = sourceLangPref
+        var byorFallbackUsed = false
+
+        // Smart Network-Aware Priority (Issue #22 + Tahap A):
+        // - If BYOR_ONLINE is active and Wi-Fi/Data is available: prioritize BYOR Online immediately.
+        // - If BYOR_ONLINE is active and NO Wi-Fi/Data is detected: skip HTTP immediately (0 ms timeout) -> Offline.
+        val shouldTryByorFirst = translationEngineMode == TranslationEngineMode.BYOR_ONLINE &&
+            byorProfile != null && isNetworkConnected
+
+        if (translationEngineMode == TranslationEngineMode.BYOR_ONLINE && byorProfile != null && !isNetworkConnected) {
+            if (byorFallbackToOffline) {
+                byorFallbackUsed = true
+            } else {
+                val passthrough = processedSpatial.map { b ->
+                    TranslatedBlock(b.text, b.text, sourceLangPref, RectF(b.left, b.top, b.right, b.bottom))
+                }
+                return@withContext TranslationBatchResult(
+                    blocks = passthrough,
+                    translatedCount = 0,
+                    usedByorOnline = false,
+                    byorErrorMessage = "No internet connection"
+                )
+            }
+        }
+
+        if (shouldTryByorFirst && byorProfile != null) {
+            val prebuilt = arrayOfNulls<TranslatedBlock>(processedSpatial.size)
+            val srcForByor = if (sourceLangPref.equals("auto", ignoreCase = true) || sourceLangPref.isBlank()) {
+                "auto"
+            } else {
+                sourceLangPref
+            }
+            val tgtForByor = targetLangPref.ifBlank { targetMlKit }
+
+            // Deduplicate identical uncached strings so e.g. 5x "Follow" buttons cost 1 API entry
+            val uncachedTextToIndices = LinkedHashMap<String, MutableList<Int>>()
+            var byorTranslatedCount = 0
+
+            for (idx in processedSpatial.indices) {
+                val block = processedSpatial[idx]
+                val box = RectF(block.left, block.top, block.right, block.bottom)
+                if (!TranslationTextValidator.isTranslatable(block.text)) {
+                    prebuilt[idx] = TranslatedBlock(block.text, block.text, targetMlKit, box)
+                    continue
+                }
+                val normText = normalizeCacheText(block.text)
+                val cacheKey = "BYOR|${byorProfile.id}|${byorProfile.modelName}|$srcForByor->$tgtForByor:$normText"
+                val sharedKey = "SHARED|$tgtForByor:$normText"
+                val cached = if (useCache) (memoryCache.get(cacheKey) ?: memoryCache.get(sharedKey)) else null
+                if (cached != null) {
+                    prebuilt[idx] = TranslatedBlock(block.text, cached, srcForByor, box)
+                    byorTranslatedCount++
+                } else {
+                    uncachedTextToIndices.getOrPut(block.text) { ArrayList() }.add(idx)
+                }
+            }
+
+            if (uncachedTextToIndices.isEmpty()) {
+                return@withContext TranslationBatchResult(
+                    blocks = prebuilt.filterNotNull(),
+                    translatedCount = byorTranslatedCount,
+                    usedByorOnline = true
+                )
+            }
+
+            val uniqueTexts = uncachedTextToIndices.keys.toList()
+            val canUseMangaVision = contextProfile == TranslationContextProfile.MANGA_GAME &&
+                !visionPanelJpegBase64.isNullOrBlank() &&
+                com.bubble.screentools.translation.byor.ByorTranslationClient.supportsVisionContext(byorProfile.preset)
+
+            var usedVision = false
+            val byorRes = if (canUseMangaVision && visionPanelJpegBase64 != null) {
+                val visionRes = com.bubble.screentools.translation.byor.ByorTranslationClient.translateMangaWithVision(
+                    profile = byorProfile,
+                    apiKey = byorApiKey,
+                    panelJpegBase64 = visionPanelJpegBase64,
+                    texts = uniqueTexts,
+                    sourceLang = srcForByor,
+                    targetLang = tgtForByor
+                )
+                if (visionRes.success && visionRes.translatedTexts.size == uniqueTexts.size) {
+                    usedVision = true
+                    visionRes
+                } else {
+                    // Graceful fallback to text-only BYOR batch if Vision fails
+                    com.bubble.screentools.translation.byor.ByorTranslationClient.translateBatch(
+                        profile = byorProfile,
+                        apiKey = byorApiKey,
+                        texts = uniqueTexts,
+                        sourceLang = srcForByor,
+                        targetLang = tgtForByor
+                    )
+                }
+            } else {
+                com.bubble.screentools.translation.byor.ByorTranslationClient.translateBatch(
+                    profile = byorProfile,
+                    apiKey = byorApiKey,
+                    texts = uniqueTexts,
+                    sourceLang = srcForByor,
+                    targetLang = tgtForByor
+                )
+            }
+            if (byorRes.success && byorRes.translatedTexts.size == uniqueTexts.size) {
+                for (j in uniqueTexts.indices) {
+                    val originalText = uniqueTexts[j]
+                    val sanitized = TranslationTextValidator.sanitizeOutput(originalText, byorRes.translatedTexts[j])
+                        ?: originalText
+                    if (useCache && sanitized != originalText) {
+                        val normText = normalizeCacheText(originalText)
+                        val cacheKey = "BYOR|${byorProfile.id}|${byorProfile.modelName}|$srcForByor->$tgtForByor:$normText"
+                        val sharedKey = "SHARED|$tgtForByor:$normText"
+                        memoryCache.put(cacheKey, sanitized)
+                        memoryCache.put(sharedKey, sanitized)
+                    }
+                    val indices = uncachedTextToIndices[originalText].orEmpty()
+                    for (idx in indices) {
+                        val block = processedSpatial[idx]
+                        val box = RectF(block.left, block.top, block.right, block.bottom)
+                        prebuilt[idx] = TranslatedBlock(
+                            originalText = block.text,
+                            translatedText = sanitized,
+                            detectedLangCode = srcForByor,
+                            boundingBox = box
+                        )
+                        byorTranslatedCount++
+                    }
+                }
+                return@withContext TranslationBatchResult(
+                    blocks = prebuilt.filterNotNull(),
+                    translatedCount = byorTranslatedCount,
+                    usedByorOnline = true,
+                    usedMangaVision = usedVision
+                )
+            } else if (!byorFallbackToOffline) {
+                for (indices in uncachedTextToIndices.values) {
+                    for (idx in indices) {
+                        val block = processedSpatial[idx]
+                        val box = RectF(block.left, block.top, block.right, block.bottom)
+                        prebuilt[idx] = TranslatedBlock(block.text, block.text, srcForByor, box)
+                    }
+                }
+                return@withContext TranslationBatchResult(
+                    blocks = prebuilt.filterNotNull(),
+                    translatedCount = byorTranslatedCount,
+                    usedByorOnline = false,
+                    byorErrorMessage = byorRes.errorMessage ?: "BYOR translation failed"
+                )
+            } else {
+                byorFallbackUsed = true
+            }
+        }
 
         for (block in processedSpatial) {
             val box = RectF(block.left, block.top, block.right, block.bottom)
 
-            // Skip purely numeric/symbolic tokens (e.g. "12:30", "+25%", "---") without calling translator
-            if (!block.text.any { it.isLetter() }) {
+            // Skip non-translatable UI tokens (clocks, percentages, URLs, handles, 1-char artifacts)
+            if (!TranslationTextValidator.isTranslatable(block.text)) {
                 out.add(
                     TranslatedBlock(
                         originalText = block.text,
@@ -175,8 +334,10 @@ class TranslationManager(
             val useNeuralForPair = translationEngineMode == TranslationEngineMode.NEURAL_ONNX &&
                 (getOrCreateNeuralNmt()?.canTranslate(sourceMlKit, targetMlKit) == true)
             val engineTag = if (useNeuralForPair) "NEURAL" else "MLKIT"
-            val cacheKey = "$engineTag|$sourceMlKit->$targetMlKit|${qualityMode.name}|${contextProfile.name}:${block.text}"
-            val cached = if (useCache) memoryCache.get(cacheKey) else null
+            val normOfflineText = normalizeCacheText(block.text)
+            val cacheKey = "$engineTag|$sourceMlKit->$targetMlKit|${qualityMode.name}|${contextProfile.name}:$normOfflineText"
+            val sharedOfflineKey = "SHARED|$targetMlKit:$normOfflineText"
+            val cached = if (useCache) (memoryCache.get(cacheKey) ?: memoryCache.get(sharedOfflineKey)) else null
 
             val translated = if (cached != null) {
                 translatedCount++
@@ -272,7 +433,10 @@ class TranslationManager(
                 val joined = translatedSegments.joinToString(" ")
                 if (allSegmentsSucceeded) {
                     translatedCount++
-                    if (useCache) memoryCache.put(cacheKey, joined)
+                    if (useCache) {
+                        memoryCache.put(cacheKey, joined)
+                        memoryCache.put(sharedOfflineKey, joined)
+                    }
                 }
                 joined
             }
@@ -303,6 +467,31 @@ class TranslationManager(
         )
 
         if (confirmationRequiredLangs.isNotEmpty()) {
+            // Smart Offline -> BYOR Online Fallback: if local model isn't downloaded yet, device is online,
+            // and user has a configured BYOR profile, seamlessly fulfill via BYOR instead of blocking on 30MB download.
+            if (byorProfile != null && isNetworkConnected && translationEngineMode != TranslationEngineMode.BYOR_ONLINE) {
+                val onlineFallback = translateBlocksDetailed(
+                    blocks = blocks,
+                    sourceLangPref = sourceLangPref,
+                    targetLangPref = targetLangPref,
+                    autoDetect = autoDetect,
+                    useCache = useCache,
+                    qualityMode = qualityMode,
+                    contextProfile = contextProfile,
+                    preferredSources = preferredSources,
+                    fallbackSourceLang = fallbackSourceLang,
+                    ocrLangHint = ocrLangHint,
+                    translationEngineMode = TranslationEngineMode.BYOR_ONLINE,
+                    allowAutoModelDownload = false,
+                    byorProfile = byorProfile,
+                    byorApiKey = byorApiKey,
+                    byorFallbackToOffline = false,
+                    isNetworkConnected = true
+                )
+                if (onlineFallback.usedByorOnline && onlineFallback.translatedCount > 0) {
+                    return@withContext onlineFallback
+                }
+            }
             return@withContext TranslationBatchResult(
                 blocks = emptyList(),
                 missingModelLangs = emptySet(),
@@ -315,7 +504,8 @@ class TranslationManager(
             blocks = out,
             missingModelLangs = missingModelLangs,
             confirmationRequiredLangs = emptySet(),
-            translatedCount = translatedCount
+            translatedCount = translatedCount,
+            byorFallbackUsed = byorFallbackUsed
         )
     }
 
@@ -465,7 +655,10 @@ class TranslationManager(
 
     companion object {
         const val ESTIMATED_MLKIT_MODEL_SIZE_MB = 30
-        private val memoryCache = LruCache<String, String>(256)
+        private val memoryCache = LruCache<String, String>(1024)
+
+        internal fun normalizeCacheText(raw: String): String =
+            raw.trim().replace(Regex("\\s+"), " ")
 
         fun clearMemoryCache() {
             memoryCache.evictAll()
