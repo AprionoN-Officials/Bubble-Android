@@ -152,7 +152,8 @@ object QrCodeParser {
             lower.startsWith("shopeepay://") ||
             lower.startsWith("linkaja://") ||
             lower.startsWith("bitcoin:") ||
-            lower.startsWith("ethereum:")
+            lower.startsWith("ethereum:") ||
+            lower.startsWith("nano:")
         ) {
             return parsePaymentUri(trimmed)
         }
@@ -285,8 +286,12 @@ object QrCodeParser {
             if (idx <= 0) null else part.substring(0, idx).lowercase(Locale.ROOT) to part.substring(idx + 1)
         }.toMap()
 
+        // Nano (`nano:`) puts the payee in `label` and the amount in raw.
+        val nano = scheme == "NANO"
         val merchant = params["pn"] ?: params["pa"] ?: params["merchant"]
-        val amount = params["am"] ?: params["amount"]
+            ?: if (nano) params["label"] else null
+        val rawAmount = params["am"] ?: params["amount"]
+        val amount = if (nano) rawAmount?.let { nanoRawToXno(it) } else rawAmount
         return ParsedQr.Payment(
             rawValue = raw,
             scheme = scheme,
@@ -295,6 +300,18 @@ object QrCodeParser {
             formattedAmount = amount,
             isDirectUri = true
         )
+    }
+
+    /**
+     * A Nano amount in raw (1 XNO = 10^30 raw) as XNO, e.g. "1.5 XNO", shifted as text so nothing is
+     * rounded; null if it is not a whole number of raw.
+     */
+    internal fun nanoRawToXno(raw: String): String? {
+        if (raw.isEmpty() || raw.length > 39 || !raw.all { it in '0'..'9' }) return null
+        val padded = raw.padStart(31, '0')
+        val whole = padded.dropLast(30).trimStart('0').ifEmpty { "0" }
+        val fraction = padded.takeLast(30).trimEnd('0')
+        return (if (fraction.isEmpty()) whole else "$whole.$fraction") + " XNO"
     }
 
     private fun parseWifi(raw: String): ParsedQr.Wifi? {
