@@ -87,6 +87,25 @@ class BubbleCoreLogicTest {
     }
 
     @Test
+    fun qrCodeParserParsesNanoPaymentUri() {
+        val nano = QrCodeParser.parse(
+            "nano:nano_3wm37qz19zhei7nzscjcopbrbnnachs4p1gnwo5oroi3qonw6inwgoeuufdp" +
+                "?amount=1500000000000000000000000000000&label=Developers%20Fund"
+        )
+        assertTrue(nano is QrCodeParser.ParsedQr.Payment)
+        val p = nano as QrCodeParser.ParsedQr.Payment
+        assertEquals("NANO", p.scheme)
+        assertEquals("Developers Fund", p.merchantName)
+        assertEquals("1.5 XNO", p.formattedAmount)
+        assertEquals(true, p.isDirectUri)
+
+        assertEquals("1 XNO", QrCodeParser.nanoRawToXno("1000000000000000000000000000000"))
+        assertEquals("0.000000000000000000000000001 XNO", QrCodeParser.nanoRawToXno("1000"))
+        assertEquals("0 XNO", QrCodeParser.nanoRawToXno("0"))
+        assertEquals(null, QrCodeParser.nanoRawToXno("1.5"))
+    }
+
+    @Test
     fun localeHelperUsesSingleNonDuplicateLanguageTags() {
         assertEquals("id", com.bubble.screentools.util.LocaleHelper.resolveLanguageTag(com.bubble.screentools.util.LocaleHelper.LANG_INDONESIAN))
         assertEquals("en", com.bubble.screentools.util.LocaleHelper.resolveLanguageTag(com.bubble.screentools.util.LocaleHelper.LANG_ENGLISH))
